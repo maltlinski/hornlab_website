@@ -1,0 +1,14 @@
+nummer: "02"
+titel: "Luftmenge und Luftgeschwindigkeit"
+titel_en: "Air volume and air speed"
+kurz: "Luftgeschwindigkeit"
+kurz_en: "Air speed"
+beschreibung: "Die Tonhöhe ändert sich über die Geschwindigkeit, nicht über die Menge."
+beschreibung_en: "Pitch changes through speed, not volume."
+status: locked
+# Videos sind Platzhalter, bis die Lektion produziert ist
+videos:
+  - { nummer: "02.1", phase: understand, titel: "Erklärung", titel_en: "Explanation", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "02.2", phase: explore, titel: "Erkunden", titel_en: "Exploring", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "02.3", phase: train, titel: "Übung", titel_en: "Exercise", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "02.4", phase: apply, titel: "Am Horn", titel_en: "On the horn", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }

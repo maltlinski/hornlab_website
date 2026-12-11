@@ -1,0 +1,165 @@
+---
+/**
+ * Startseite: Hero (eine Hauptaktion), drei Einstiege, die Methode in drei Sätzen mit Spür-Moment,
+ * die vier Phasen, der Lernpfad. Methode vor Person: keine Gesichter, keine Namen.
+ */
+import Page from '../layouts/Page.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import AudienceCard from '../components/ui/AudienceCard.astro';
+import FeelCue from '../components/ui/FeelCue.astro';
+import PhaseTag from '../components/ui/PhaseTag.astro';
+import LessonCard from '../components/ui/LessonCard.astro';
+import PathProgress from '../components/ui/PathProgress.astro';
+import Cover from '../components/sections/Cover.astro';
+import { PHASEN } from '../lib/phasen';
+import { getLang, loc, url } from '../lib/i18n';
+import { fuellen, texte } from '../lib/texte';
+import { getLektionen, gesamtdauer, istFrei, stationen, vorgaenger } from '../lib/lektionen';
+
+const lang = getLang(Astro);
+const hero = texte(lang, 'startseite', 'hero');
+const ein = texte(lang, 'startseite', 'einstiege');
+const pr = texte(lang, 'startseite', 'prinzip');
+const ph = texte(lang, 'startseite', 'phasen');
+const phText = texte(lang, 'phasen', 'beschreibung');
+const pf = texte(lang, 'startseite', 'pfad');
+const kursT = texte(lang, 'kurs', 'pfad');
+const st = texte(lang, 'allgemein', 'status');
+
+const lektionen = await getLektionen();
+const erste = lektionen[0];
+const vorschau = lektionen.slice(0, 3);
+const prinzipien = [
+  { icon: 'air', titel: pr.luft_titel, text: pr.luft_text },
+  { icon: 'tongue-seal', titel: pr.zunge_titel, text: pr.zunge_text },
+  { icon: 'angle-45', titel: pr.winkel_titel, text: pr.winkel_text },
+] as const;
+---
+<Page route="home">
+  <section class="hero">
+    <div class="wrap hero__inner">
+      <div class="hero__text">
+        <span class="eyebrow eyebrow--brass">{hero.eyebrow}</span>
+        <h1 class="display-xl">{hero.titel}</h1>
+        <p class="lead hero__lead">{hero.lead}</p>
+        <div class="knoepfe hero__knoepfe">
+          <Button size="l" icon="play" href={url(lang, 'kurs', `${erste.nummer}/`)}>{hero.start}</Button>
+          <Button size="l" variant="secondary" icon="arrow" href={url(lang, 'methode')}>{hero.methode}</Button>
+        </div>
+      </div>
+      <div class="hero__bild"><Cover /></div>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="einstiege">
+    <div class="wrap">
+      <div class="abschnitt__kopf">
+        <span class="eyebrow">{ein.eyebrow}</span>
+        <h2 class="heading-2" id="einstiege">{ein.titel}</h2>
+      </div>
+      <div class="raster-3">
+        <AudienceCard tone="clay" eyebrow={ein.profi_eyebrow} title={ein.profi_titel} cta={ein.profi_cta} href={url(lang, 'ueber')}>{ein.profi_text}</AudienceCard>
+        <AudienceCard tone="brass" eyebrow={ein.ambi_eyebrow} title={ein.ambi_titel} cta={ein.ambi_cta} href={url(lang, 'kurs')}>{ein.ambi_text}</AudienceCard>
+        <AudienceCard tone="air" eyebrow={ein.selbst_eyebrow} title={ein.selbst_titel} cta={ein.selbst_cta} href={url(lang, 'kurs', `${erste.nummer}/`)}>{ein.selbst_text}</AudienceCard>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--sunken" aria-labelledby="prinzip">
+    <div class="wrap">
+      <div class="abschnitt__kopf">
+        <span class="eyebrow">{pr.eyebrow}</span>
+        <h2 class="heading-2" id="prinzip">{pr.titel}</h2>
+      </div>
+      <ul class="raster-3 prinzipien">
+        {prinzipien.map((p) => (
+          <li class="prinzip">
+            <span class="prinzip__icon"><Icon name={p.icon} /></span>
+            <h3 class="heading-4">{p.titel}</h3>
+            <p class="body-s muted">{p.text}</p>
+          </li>
+        ))}
+      </ul>
+      <FeelCue eyebrow={pr.spuer_eyebrow}>
+        {pr.spuer_text}
+        <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'methode')}>{pr.spuer_aktion}</Button>
+      </FeelCue>
+    </div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="phasen">
+    <div class="wrap">
+      <div class="abschnitt__kopf">
+        <span class="eyebrow">{ph.eyebrow}</span>
+        <h2 class="heading-2" id="phasen">{ph.titel}</h2>
+        <p class="lead">{ph.lead}</p>
+      </div>
+      <ol class="phasen">
+        {PHASEN.map((p, i) => (
+          <li class="phase">
+            <span class="data muted">0{i + 1}</span>
+            <PhaseTag phase={p} />
+            <p class="body-s">{phText[p]}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--sunken" aria-labelledby="pfad">
+    <div class="wrap">
+      <div class="abschnitt__kopf">
+        <span class="eyebrow">{pf.eyebrow}</span>
+        <h2 class="heading-2" id="pfad">{pf.titel}</h2>
+        <p class="lead">{pf.lead}</p>
+      </div>
+      <div class="pfad" tabindex="0" role="region" aria-label={kursT.titel}>
+        <PathProgress label={kursT.titel} steps={stationen(lektionen).map(({ lektion, status }) => ({
+          number: lektion.nummer, label: loc(lektion, 'kurz', lang), status,
+        }))} />
+      </div>
+      <div class="raster-3 pfad__karten">
+        {vorschau.map((l) => (
+          <LessonCard number={l.nummer} title={loc(l, 'titel', lang)} duration={gesamtdauer(l)} status={l.status}
+            href={istFrei(l) ? url(lang, 'kurs', `${l.nummer}/`) : undefined}
+            lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
+        ))}
+      </div>
+      <div class="knoepfe pfad__mehr">
+        <Button variant="secondary" icon="arrow" href={url(lang, 'kurs')}>{fuellen(pf.alle, { n: lektionen.length })}</Button>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .hero { padding-block: var(--space-10) var(--space-9); overflow: hidden; }
+  .hero__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); align-items: end; }
+  .hero__text { display: grid; gap: var(--space-5); }
+  .hero__text h1 { max-width: 12ch; }
+  .hero__lead { color: var(--ink-muted); max-width: 38ch; }
+  .hero__knoepfe { margin-top: var(--space-3); }
+  .hero__bild { padding-bottom: var(--space-2); }
+  @media (max-width: 900px) {
+    .hero { padding-block: var(--space-8); }
+    .hero__inner { grid-template-columns: 1fr; }
+    .hero__bild { max-width: 420px; }
+  }
+
+  .prinzipien { list-style: none; margin: 0; padding: 0; }
+  .prinzip { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .prinzip__icon { display: grid; place-items: center; width: var(--control-m); height: var(--control-m); border-radius: 50%; background: var(--surface-sunken); color: var(--ink); }
+  .prinzip__icon :global(svg) { width: 24px; height: 24px; }
+  .prinzipien + :global(.hl-feel) { margin-top: var(--space-7); }
+
+  .phasen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); counter-reset: none; }
+  .phase { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding-top: var(--space-4); border-top: 1px solid var(--line-strong); }
+  @media (max-width: 900px) { .phasen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .phasen { grid-template-columns: 1fr; } }
+
+  .pfad { padding: var(--space-6); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow-x: auto; }
+  .pfad :global(.hl-path) { min-width: 560px; }
+  .pfad__karten { margin-top: var(--space-5); }
+  .pfad__mehr { margin-top: var(--space-6); }
+</style>

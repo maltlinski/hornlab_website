@@ -1,0 +1,145 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Icons": {
+      "files": {
+        "air.svg": {
+          "blob": "690cd739d7aacf8817ae597b1c1e5d70",
+          "name": "air.svg",
+          "size": 275,
+          "type": "image/svg+xml"
+        },
+        "angle-45.svg": {
+          "blob": "b52f74105eee81f7846373cf41f51aab",
+          "name": "angle-45.svg",
+          "size": 243,
+          "type": "image/svg+xml"
+        },
+        "arrow.svg": {
+          "blob": "9671fe843efef1daf0132f99ff012f82",
+          "name": "arrow.svg",
+          "size": 208,
+          "type": "image/svg+xml"
+        },
+        "check.svg": {
+          "blob": "db637909e966505fff2a4e17673653c4",
+          "name": "check.svg",
+          "size": 197,
+          "type": "image/svg+xml"
+        },
+        "lock.svg": {
+          "blob": "bc07372bcfcc24dce1800316e5c4dcc4",
+          "name": "lock.svg",
+          "size": 247,
+          "type": "image/svg+xml"
+        },
+        "play.svg": {
+          "blob": "a709108e416fc6ada1feaa8be6ff5f88",
+          "name": "play.svg",
+          "size": 192,
+          "type": "image/svg+xml"
+        },
+        "sound.svg": {
+          "blob": "5cb3dfb9fa721f21ec7436c54c0f5532",
+          "name": "sound.svg",
+          "size": 267,
+          "type": "image/svg+xml"
+        },
+        "tongue-seal.svg": {
+          "blob": "c3eba3bb78a43dfc03059d8c6b45fe12",
+          "name": "tongue-seal.svg",
+          "size": 301,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Icons",
+      "order": [
+        "air.svg",
+        "tongue-seal.svg",
+        "angle-45.svg",
+        "sound.svg",
+        "play.svg",
+        "arrow.svg",
+        "lock.svg",
+        "check.svg"
+      ],
+      "tile": "s"
+    },
+    "Logos": {
+      "files": {
+        "hornlab-app-icon-light.svg": {
+          "blob": "3d5b06bf39a7e2ccf5f2aefc8438271c",
+          "name": "hornlab-app-icon-light.svg",
+          "size": 510,
+          "type": "image/svg+xml"
+        },
+        "hornlab-app-icon.svg": {
+          "blob": "f07db16a4c46d0533788a88932bd899e",
+          "name": "hornlab-app-icon.svg",
+          "size": 510,
+          "type": "image/svg+xml"
+        },
+        "hornlab-mark-inverse.svg": {
+          "blob": "4986dbac1882ceb8ef78730226792852",
+          "name": "hornlab-mark-inverse.svg",
+          "size": 405,
+          "type": "image/svg+xml"
+        },
+        "hornlab-mark-mono.svg": {
+          "blob": "29a19491491c7718bc1ad2ebbce23eb2",
+          "name": "hornlab-mark-mono.svg",
+          "size": 462,
+          "type": "image/svg+xml"
+        },
+        "hornlab-mark.svg": {
+          "blob": "7840f8046106f997f54206a5f25e794c",
+          "name": "hornlab-mark.svg",
+          "size": 405,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logos",
+      "order": [
+        "hornlab-mark.svg",
+        "hornlab-mark-inverse.svg",
+        "hornlab-mark-mono.svg",
+        "hornlab-app-icon.svg",
+        "hornlab-app-icon-light.svg"
+      ],
+      "tile": "m"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-11T14:24:43Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Logos",
+    "Icons"
+  ],
+  "lastChange": {
+    "at": "2026-12-11T14:24:43Z",
+    "by": "Malte Leonard Herz",
+    "note": "Designsystem aus dem hornlab-Branding angelegt",
+    "via": "Claude (chat)"
+  },
+  "layout": "files",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "namespace": "HornLab",
+  "sections": {},
+  "title": "hornlab"
+}

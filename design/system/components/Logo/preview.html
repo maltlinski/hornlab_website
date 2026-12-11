@@ -1,0 +1,17 @@
+<!-- @dsCard group="Marke" height=200 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Logo — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'hl-row', style: { gap: 'var(--space-7)' } },
+    h(H.Logo, { size: 72 }),
+    h(H.Logo, { size: 40 }),
+    h(H.Logo, { size: 40, wordmark: false }),
+    h(H.Logo, { size: 28, variant: 'mono' }),
+    h('div', { style: { background: 'var(--surface-inverse)', padding: 'var(--space-5)', borderRadius: 'var(--radius-lg)' } }, h(H.Logo, { size: 40, variant: 'inverse' }))));
+</script>
+</body>
+</html>

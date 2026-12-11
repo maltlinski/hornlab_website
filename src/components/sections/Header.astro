@@ -1,0 +1,105 @@
+---
+/**
+ * Kopfleiste: Logo, Hauptnavigation, Sprachumschalter, Anmelden. Auf surface-raised mit Haarlinie (Designsystem
+ * „Raum und Layout“, Höhe nav-height). Auf schmalen Bildschirmen klappt die Navigation über „Menü“ auf.
+ */
+import Logo from '../ui/Logo.astro';
+import Button from '../ui/Button.astro';
+import type { Alternates } from '../../layouts/Base.astro';
+import { getLang, langNames, tr, url } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+
+interface Props { alternates?: Alternates }
+const { alternates = {} } = Astro.props;
+const lang = getLang(Astro);
+const other = lang === 'de' ? 'en' : 'de';
+const otherUrl = alternates[other] ?? url(other, 'home');
+const t = {
+  ...texte(lang, 'allgemein', 'kopf'),
+  ...tr(lang, {
+    de: { home: 'hornlab – zur Startseite', mainNav: 'Hauptnavigation', switchTo: 'Switch to English' },
+    en: { home: 'hornlab – home', mainNav: 'Main navigation', switchTo: 'Auf Deutsch wechseln' },
+  }),
+};
+const nav = [
+  { href: url(lang, 'methode'), label: t.methode },
+  { href: url(lang, 'kurs'), label: t.kurs },
+  { href: url(lang, 'wiki'), label: t.wiki },
+  { href: url(lang, 'ueber'), label: t.ueber },
+];
+const pfad = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="site-header" data-header>
+  <div class="wrap site-header__inner">
+    <a href={url(lang, 'home')} class="site-header__logo" aria-label={t.home}>
+      <Logo size={32} />
+    </a>
+    <button type="button" class="site-header__toggle hl-btn hl-btn--quiet hl-btn--s" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+      <span>{t.menue}</span>
+      <span class="site-header__burger" aria-hidden="true"><span></span><span></span></span>
+    </button>
+    <div class="site-header__menu" id="site-menu" data-menu>
+      <nav class="site-nav" aria-label={t.mainNav}>
+        {nav.map((item) => (
+          <a class="nav site-nav__link" href={item.href} aria-current={pfad.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+        ))}
+      </nav>
+      <div class="site-header__aktionen">
+        <a class="nav site-header__sprache" href={otherUrl} hreflang={other} lang={other} aria-label={t.switchTo}>
+          <span aria-hidden="true">{other.toUpperCase()}</span><span class="site-header__sprache-lang">{langNames[other]}</span>
+        </a>
+        <Button variant="secondary" size="s" href={url(lang, 'kurs')}>{t.anmelden}</Button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+  .site-header__inner { display: flex; align-items: center; gap: var(--space-5); min-height: var(--nav-height); }
+  .site-header__logo { display: inline-flex; color: var(--ink); text-decoration: none; margin-right: auto; padding-block: var(--space-2); }
+  .site-header__menu { display: flex; align-items: center; gap: var(--space-6); }
+  .site-nav { display: flex; gap: var(--space-1); }
+  .site-nav__link { display: inline-flex; align-items: center; min-height: var(--control-m); padding-inline: var(--space-3); border-radius: var(--radius-pill);
+    color: var(--ink-muted); text-decoration: none; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+  .site-nav__link:hover { color: var(--ink); background: var(--surface-sunken); }
+  .site-nav__link[aria-current='page'] { color: var(--ink); font-weight: 500; background: var(--surface-sunken); }
+  .site-header__aktionen { display: flex; align-items: center; gap: var(--space-3); }
+  .site-header__sprache { display: inline-flex; align-items: center; min-height: var(--control-m); padding-inline: var(--space-2); color: var(--ink-muted); text-decoration: none; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; }
+  .site-header__sprache:hover { color: var(--ink); }
+  .site-header__sprache-lang { display: none; }
+  .site-header__toggle { display: none; }
+  .site-header__burger { display: inline-grid; gap: 5px; width: 18px; }
+  .site-header__burger span { display: block; height: 1.75px; background: currentColor; border-radius: 1px; transition: transform var(--duration-base) var(--ease-standard); }
+
+  @media (max-width: 860px) {
+    .site-header__toggle { display: inline-flex; }
+    .site-header__menu { display: none; position: absolute; inset: 100% 0 auto 0; flex-direction: column; align-items: stretch; gap: var(--space-5);
+      padding: var(--space-4) var(--gutter) var(--space-6); background: var(--surface-raised); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+    :global(.js) .site-header__menu.is-open { display: flex; }
+    :global(html:not(.js)) .site-header__menu { display: flex; position: static; box-shadow: none; padding-inline: 0; }
+    :global(html:not(.js)) .site-header__inner { flex-wrap: wrap; }
+    .site-nav { flex-direction: column; }
+    .site-nav__link { font-size: 20px; line-height: 26px; padding-inline: var(--space-3); }
+    .site-header__aktionen { justify-content: space-between; }
+    .site-header__sprache-lang { display: inline; margin-left: var(--space-2); font-family: var(--font-display); font-size: 15px; letter-spacing: 0; }
+    .site-header__toggle[aria-expanded='true'] .site-header__burger span:first-child { transform: translateY(3.4px) rotate(45deg); }
+    .site-header__toggle[aria-expanded='true'] .site-header__burger span:last-child { transform: translateY(-3.4px) rotate(-45deg); }
+  }
+</style>
+
+<script>
+  // Menü auf schmalen Bildschirmen: auf/zu, Escape schließt und gibt den Fokus zurück
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (toggle && menu) {
+    const setzen = (offen: boolean) => {
+      toggle.setAttribute('aria-expanded', String(offen));
+      menu.classList.toggle('is-open', offen);
+    };
+    toggle.addEventListener('click', () => setzen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) { setzen(false); toggle.focus(); }
+    });
+  }
+</script>

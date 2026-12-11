@@ -1,0 +1,28 @@
+---
+/**
+ * Icons aus dem Designsystem (design/system/assets/Icons): 24px-Raster, Strich 1,75px, eine Farbe.
+ * Hier inline und in `currentColor`, damit sie auf jeder Fläche und im dunklen Theme die Schriftfarbe annehmen.
+ * Icons stehen neben einem Wort (darum aria-hidden), außer Play auf Thumbnails.
+ */
+import air from '../../../design/system/assets/Icons/air.svg?raw';
+import tongueSeal from '../../../design/system/assets/Icons/tongue-seal.svg?raw';
+import angle45 from '../../../design/system/assets/Icons/angle-45.svg?raw';
+import sound from '../../../design/system/assets/Icons/sound.svg?raw';
+import play from '../../../design/system/assets/Icons/play.svg?raw';
+import arrow from '../../../design/system/assets/Icons/arrow.svg?raw';
+import lock from '../../../design/system/assets/Icons/lock.svg?raw';
+import check from '../../../design/system/assets/Icons/check.svg?raw';
+
+const icons = { air, 'tongue-seal': tongueSeal, 'angle-45': angle45, sound, play, arrow, lock, check };
+export type IconName = keyof typeof icons;
+
+interface Props { name: IconName; class?: string; filled?: boolean }
+const { name, class: className = 'hl-icon', filled = name === 'play' } = Astro.props;
+
+const svg = icons[name]
+  .replace(/#2B2420/gi, 'currentColor')
+  .replace('<svg ', `<svg aria-hidden="true" focusable="false" class="${className}" `)
+  // Play ist in Bausteinen gefüllt (wie im Designsystem)
+  .replace(filled ? /<path d="M8 5\.5v13l10-6\.5z"/ : /$^/, '<path fill="currentColor" d="M8 5.5v13l10-6.5z"');
+---
+<Fragment set:html={svg} />

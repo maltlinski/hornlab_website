@@ -1,0 +1,8 @@
+/* ============================================================
+   Bewusste Abweichungen der Website vom Designsystem.
+   ------------------------------------------------------------
+   Alles hier überschreibt Tokens aus design/system/tokens.css.
+   So wenig wie möglich! Besser: im Designsystem ändern und neu
+   importieren. `npm run design:check` listet diese Abweichungen
+   bei jedem Build auf. Derzeit: keine.
+============================================================ */

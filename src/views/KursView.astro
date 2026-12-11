@@ -1,0 +1,56 @@
+---
+/**
+ * Kurs (Technik-Bibliothek): Lernpfad und alle Lektionen. Gesperrte Lektionen sind Karten ohne Link mit einem Satz,
+ * wann sie frei werden. Der Fortschritt ist im Mockup ein Beispielstand (status in src/content/lektionen/).
+ */
+import Page from '../layouts/Page.astro';
+import PageIntro from '../components/sections/PageIntro.astro';
+import LessonCard from '../components/ui/LessonCard.astro';
+import PathProgress from '../components/ui/PathProgress.astro';
+import { getLang, loc, url } from '../lib/i18n';
+import { fuellen, texte } from '../lib/texte';
+import { getLektionen, gesamtdauer, istFrei, stationen, vorgaenger } from '../lib/lektionen';
+
+const lang = getLang(Astro);
+const k = texte(lang, 'kurs', 'kopf');
+const p = texte(lang, 'kurs', 'pfad');
+const b = texte(lang, 'kurs', 'bibliothek');
+const st = texte(lang, 'allgemein', 'status');
+const lektionen = await getLektionen();
+---
+<Page route="kurs" title={k.titel} description={k.lead} uebungsmodus>
+  <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
+
+  <section class="abschnitt abschnitt--kurz" aria-labelledby="pfad">
+    <div class="wrap">
+      <h2 class="heading-3" id="pfad">{p.titel}</h2>
+      <div class="pfad" tabindex="0" role="region" aria-label={p.titel}>
+        <PathProgress label={p.titel} steps={stationen(lektionen).map(({ lektion, status }) => ({
+          number: lektion.nummer, label: loc(lektion, 'kurz', lang), status,
+          href: istFrei(lektion) ? url(lang, 'kurs', `${lektion.nummer}/`) : undefined,
+        }))} />
+      </div>
+      <p class="caption muted">{p.demo}</p>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--sunken" aria-labelledby="bibliothek">
+    <div class="wrap">
+      <h2 class="heading-2 bibliothek__titel" id="bibliothek">{b.titel}</h2>
+      <div class="raster-karten">
+        {lektionen.map((l) => (
+          <LessonCard number={l.nummer} title={loc(l, 'titel', lang)} duration={gesamtdauer(l)} status={l.status}
+            href={istFrei(l) ? url(lang, 'kurs', `${l.nummer}/`) : undefined}
+            lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
+        ))}
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .abschnitt--kurz { padding-block: var(--space-8); }
+  .pfad { margin-block: var(--space-5) var(--space-3); padding: var(--space-6); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow-x: auto; }
+  .pfad :global(.hl-path) { min-width: 560px; }
+  .bibliothek__titel { margin-bottom: var(--space-7); }
+</style>

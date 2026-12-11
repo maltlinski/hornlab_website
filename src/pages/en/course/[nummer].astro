@@ -1,0 +1,11 @@
+---
+import View from '../../../views/LektionView.astro';
+import { getLektionen, istFrei } from '../../../lib/lektionen';
+
+// eine Seite je freier Lektion; gesperrte haben keine Seite (die Karte ist kein Link)
+export async function getStaticPaths() {
+  return (await getLektionen()).filter(istFrei).map((lektion) => ({ params: { nummer: lektion.nummer }, props: { lektion } }));
+}
+const { lektion } = Astro.props;
+---
+<View lektion={lektion} />

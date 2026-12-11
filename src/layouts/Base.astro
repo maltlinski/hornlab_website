@@ -1,0 +1,88 @@
+---
+/**
+ * Grundgerüst jeder Seite: Kopf (Titel, Beschreibung, hreflang, Open Graph, Favicon, Schriften vorab),
+ * Tokens und Bausteine aus dem Designsystem, Sprungmarke zum Inhalt.
+ * Übernommen aus der TanzNetzDresden-Website (View Transitions, Vorausladen, ld+json mit jsonImHtml()).
+ */
+import '../styles/global.css';
+// Stile der Bausteine (hl-*) direkt aus dem Designsystem; die Google-Fonts-Zeile darin entfernt astro.config.mjs
+import '../../design/system/components/bundle.css';
+// die zwei Schnitte, die jede Seite sofort braucht (Überschrift, Fließtext), lädt der Browser vorab
+import schriftTitel from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import schriftText from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import { getLang, htmlLang, tr } from '../lib/i18n';
+import { texte } from '../lib/texte';
+import { jsonImHtml } from '../lib/json-im-html';
+import { gestaltung } from '../settings/gestaltung';
+
+export interface Alternates { de?: string | null; en?: string | null }
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** Adressen derselben Seite in den Sprachen (für hreflang und den Sprachumschalter) */
+  alternates?: Alternates;
+  /** Kursbereich: Übungsmodus (dunkles Theme) möglich, gespeicherte Wahl gilt schon vor dem ersten Bild */
+  uebungsmodus?: boolean;
+}
+
+const lang = getLang(Astro);
+const b = texte(lang, 'allgemein', 'browser');
+const { title: pageTitle, description = b.beschreibung, noindex = false, alternates = {}, uebungsmodus = false } = Astro.props;
+const t = tr(lang, { de: { skip: 'Zum Inhalt springen' }, en: { skip: 'Skip to content' } });
+const title = pageTitle ? `${pageTitle} · hornlab` : `hornlab · ${b.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const abs = (p?: string | null) => (p ? new URL(p, Astro.site).toString() : null);
+const alt = { de: abs(alternates.de), en: abs(alternates.en) };
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: 'hornlab',
+  description: b.beschreibung,
+  inLanguage: ['de', 'en'],
+  url: Astro.site?.toString(),
+};
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Seitenwechsel mit Überblenden: die Regel steht direkt im Kopf, damit der Browser sie beim Ankommen sofort kennt -->
+    <style is:inline>@view-transition{navigation:auto}</style>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="designer" content={gestaltung.name} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {alt.de && <link rel="alternate" hreflang="de" href={alt.de} />}
+    {alt.en && <link rel="alternate" hreflang="en" href={alt.en} />}
+    {alt.de && <link rel="alternate" hreflang="x-default" href={alt.de} />}
+    <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <link rel="preload" as="font" type="font/woff2" href={schriftTitel} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={schriftText} crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'de_DE'} />
+    <meta property="og:site_name" content="hornlab" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {uebungsmodus && (
+      <script is:inline>
+        // Übungsmodus (dunkles Theme) nur im Kursbereich; die Wahl gilt schon vor dem ersten Bild (kein Aufblitzen)
+        try { if (localStorage.getItem('hornlab-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+      </script>
+    )}
+    <script type="application/ld+json" set:html={jsonImHtml(jsonLd)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">{t.skip}</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,16 @@
+---
+/**
+ * FeelCue (design/system/components/FeelCue/README.md): der Spür-Moment am Ende einer Erklärung.
+ * Fläche air-soft, Anweisung in der zweiten Person, ein bis zwei Sätze. Höchstens einer pro Abschnitt.
+ * Slot „action“: meist ein quiet-Button („Zum Übungsvideo“).
+ */
+import Icon from './Icon.astro';
+interface Props { eyebrow: string; class?: string }
+const { eyebrow, class: className } = Astro.props;
+---
+<aside class:list={['hl-feel', className]}>
+  <span class="hl-feel-icon" aria-hidden="true"><Icon name="air" /></span>
+  <span class="hl-feel-eyebrow">{eyebrow}</span>
+  <p class="hl-feel-text"><slot /></p>
+  {Astro.slots.has('action') && <div class="hl-feel-action"><slot name="action" /></div>}
+</aside>

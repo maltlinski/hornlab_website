@@ -1,0 +1,646 @@
+{
+  "_hinweis": "Feste Texte der Website: Seite → Abschnitt → Text, je Deutsch (de) und Englisch (en). Englisch leer = Deutsch. Gelesen mit texte(lang, seite, abschnitt) aus src/lib/texte.ts. Inhalte im Mockup sind Platzhalter (docs/inhalte.md).",
+  "allgemein": {
+    "titel": "Alle Seiten",
+    "abschnitte": {
+      "browser": {
+        "texte": {
+          "tagline": {
+            "de": "Funktionales Horntraining",
+            "en": "Functional horn training"
+          },
+          "beschreibung": {
+            "de": "hornlab ist ein Online-Kurs für funktionales Horntraining. Die Methode denkt das Hornspielen vom Mundraum aus.",
+            "en": "hornlab is an online course in functional horn training. The method thinks of horn playing from the oral cavity outwards."
+          }
+        }
+      },
+      "kopf": {
+        "texte": {
+          "methode": {
+            "de": "Methode",
+            "en": "Method"
+          },
+          "kurs": {
+            "de": "Kurs",
+            "en": "Course"
+          },
+          "wiki": {
+            "de": "Wiki",
+            "en": "Wiki"
+          },
+          "ueber": {
+            "de": "Über uns",
+            "en": "About"
+          },
+          "anmelden": {
+            "de": "Anmelden",
+            "en": "Sign in"
+          },
+          "menue": {
+            "de": "Menü",
+            "en": "Menu"
+          }
+        }
+      },
+      "fuss": {
+        "texte": {
+          "claim": {
+            "de": "Spiel mit deinem Körper, nicht gegen ihn.",
+            "en": "Play with your body, not against it."
+          },
+          "kurs": {
+            "de": "Kurs",
+            "en": "Course"
+          },
+          "rechtliches": {
+            "de": "Rechtliches",
+            "en": "Legal"
+          },
+          "impressum": {
+            "de": "Impressum",
+            "en": "Legal notice"
+          },
+          "datenschutz": {
+            "de": "Datenschutz",
+            "en": "Privacy"
+          },
+          "gestaltung": {
+            "de": "Gestaltung",
+            "en": "Design"
+          },
+          "entwurf": {
+            "de": "Entwurf. Texte und Lektionen sind Platzhalter.",
+            "en": "Draft. Texts and lessons are placeholders."
+          }
+        }
+      },
+      "status": {
+        "texte": {
+          "done": {
+            "de": "Erledigt",
+            "en": "Done"
+          },
+          "new": {
+            "de": "Neu",
+            "en": "New"
+          },
+          "locked": {
+            "de": "Gesperrt",
+            "en": "Locked"
+          },
+          "current": {
+            "de": "aktuell",
+            "en": "current"
+          },
+          "frei_nach": {
+            "de": "Wird nach Lektion {n} freigeschaltet.",
+            "en": "Unlocks after lesson {n}."
+          }
+        }
+      }
+    }
+  },
+  "startseite": {
+    "titel": "Startseite",
+    "abschnitte": {
+      "hero": {
+        "texte": {
+          "eyebrow": {
+            "de": "Funktionales Horntraining",
+            "en": "Functional horn training"
+          },
+          "titel": {
+            "de": "Hornspielen schneller richtig lernen.",
+            "en": "Learn to play the horn properly, sooner."
+          },
+          "lead": {
+            "de": "Die Tonhöhe entsteht im Mundraum: Die Zunge hebt sich und dichtet an den Backenzähnen ab. hornlab zeigt dir Schritt für Schritt, wie das funktioniert.",
+            "en": "Pitch is made in the oral cavity: the tongue rises and seals against the molars. hornlab shows you step by step how this works."
+          },
+          "start": {
+            "de": "Mit Video 0 beginnen",
+            "en": "Start with video 0"
+          },
+          "methode": {
+            "de": "Wie die Methode funktioniert",
+            "en": "How the method works"
+          }
+        }
+      },
+      "einstiege": {
+        "texte": {
+          "eyebrow": {
+            "de": "Drei Einstiege",
+            "en": "Three ways in"
+          },
+          "titel": {
+            "de": "Wo stehst du gerade?",
+            "en": "Where are you right now?"
+          },
+          "profi_eyebrow": {
+            "de": "Profis",
+            "en": "Professionals"
+          },
+          "profi_titel": {
+            "de": "Dein Ansatz streikt.",
+            "en": "Your embouchure is failing you."
+          },
+          "profi_text": {
+            "de": "Für Hornist:innen im Beruf, die ihren Ansatz komplett und betreut umbauen wollen.",
+            "en": "For working horn players who want to rebuild their embouchure completely, with guidance."
+          },
+          "profi_cta": {
+            "de": "Begleitete Umstellung",
+            "en": "Guided rebuild"
+          },
+          "ambi_eyebrow": {
+            "de": "Ambitionierte",
+            "en": "Ambitious players"
+          },
+          "ambi_titel": {
+            "de": "Du willst es wirklich verstehen.",
+            "en": "You want to really understand it."
+          },
+          "ambi_text": {
+            "de": "Für alle, die Zeit haben, die Methode Schritt für Schritt aufzubauen.",
+            "en": "For everyone with time to build the method step by step."
+          },
+          "ambi_cta": {
+            "de": "Den Kurs ansehen",
+            "en": "See the course"
+          },
+          "selbst_eyebrow": {
+            "de": "Selbstlernende",
+            "en": "Self-learners"
+          },
+          "selbst_titel": {
+            "de": "Kein Lehrer in der Nähe.",
+            "en": "No teacher nearby."
+          },
+          "selbst_text": {
+            "de": "Für alle, die ohne regelmäßigen Unterricht sauber weiterkommen wollen.",
+            "en": "For everyone who wants to make clean progress without regular lessons."
+          },
+          "selbst_cta": {
+            "de": "Mit Video 0 beginnen",
+            "en": "Start with video 0"
+          }
+        }
+      },
+      "prinzip": {
+        "texte": {
+          "eyebrow": {
+            "de": "Die Methode in drei Sätzen",
+            "en": "The method in three sentences"
+          },
+          "titel": {
+            "de": "Der Ton entsteht nicht an der Lippe.",
+            "en": "The tone is not made at the lips."
+          },
+          "luft_titel": {
+            "de": "Luftgeschwindigkeit",
+            "en": "Air speed"
+          },
+          "luft_text": {
+            "de": "Die Tonhöhe ändert sich über die Luftgeschwindigkeit, nicht über die Lippenspannung.",
+            "en": "Pitch changes through air speed, not through lip tension."
+          },
+          "zunge_titel": {
+            "de": "Zungendichtung",
+            "en": "Tongue seal"
+          },
+          "zunge_text": {
+            "de": "Die Zungenränder dichten an den oberen Backenzähnen ab. So bleibt der Druck im Mundraum konstant.",
+            "en": "The edges of the tongue seal against the upper molars. This keeps the pressure in the oral cavity constant."
+          },
+          "winkel_titel": {
+            "de": "Die 45°-Achse",
+            "en": "The 45° axis"
+          },
+          "winkel_text": {
+            "de": "Zunge nach hinten oben, Kiefer nach vorne unten: Beide arbeiten im 45°-Winkel. Die Lippen bleiben passive Membran.",
+            "en": "Tongue back and up, jaw forward and down: both work at a 45° angle. The lips stay a passive membrane."
+          },
+          "spuer_eyebrow": {
+            "de": "Spür-Moment",
+            "en": "Feel it"
+          },
+          "spuer_text": {
+            "de": "Leg die Zungenränder an die oberen Backenzähne und atme langsam aus. Spür, wo die Luft vorbeigeht.",
+            "en": "Place the edges of your tongue against your upper molars and breathe out slowly. Feel where the air passes."
+          },
+          "spuer_aktion": {
+            "de": "Zur Methode",
+            "en": "To the method"
+          }
+        }
+      },
+      "phasen": {
+        "texte": {
+          "eyebrow": {
+            "de": "Aufbau jeder Lektion",
+            "en": "How every lesson works"
+          },
+          "titel": {
+            "de": "Vier Phasen, immer in derselben Reihenfolge.",
+            "en": "Four phases, always in the same order."
+          },
+          "lead": {
+            "de": "Erst verstehen, dann im eigenen Körper suchen, dann üben, dann am Horn anwenden.",
+            "en": "First understand, then search in your own body, then practise, then apply it on the horn."
+          }
+        }
+      },
+      "pfad": {
+        "texte": {
+          "eyebrow": {
+            "de": "Lernpfad",
+            "en": "Learning path"
+          },
+          "titel": {
+            "de": "Ein Weg, der bei der Physik beginnt.",
+            "en": "A path that starts with physics."
+          },
+          "lead": {
+            "de": "Jede Lektion baut auf der vorigen auf. Der Pfad beginnt immer bei Video 0.",
+            "en": "Each lesson builds on the one before. The path always starts with video 0."
+          },
+          "alle": {
+            "de": "Alle {n} Lektionen ansehen",
+            "en": "See all {n} lessons"
+          }
+        }
+      }
+    }
+  },
+  "phasen": {
+    "titel": "Die vier Phasen",
+    "abschnitte": {
+      "beschreibung": {
+        "texte": {
+          "understand": {
+            "de": "Verstehen, was physikalisch passiert. Ein Erklärvideo mit Querschnitt.",
+            "en": "Understand what happens physically. An explainer video with a cross-section."
+          },
+          "explore": {
+            "de": "Im eigenen Körper suchen. Es darf anfangs blöd klingen.",
+            "en": "Search in your own body. It is allowed to sound silly at first."
+          },
+          "train": {
+            "de": "Kurze Übungen, die du jeden Tag wiederholst.",
+            "en": "Short exercises you repeat every day."
+          },
+          "apply": {
+            "de": "Am Horn anwenden, in Stücken und Etüden.",
+            "en": "Apply it on the horn, in pieces and études."
+          }
+        }
+      }
+    }
+  },
+  "methode": {
+    "titel": "Methode",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Methode",
+            "en": "Method"
+          },
+          "titel": {
+            "de": "Spiel mit deinem Körper, nicht gegen ihn.",
+            "en": "Play with your body, not against it."
+          },
+          "lead": {
+            "de": "hornlab denkt das Hornspielen vom Mundraum aus. Zunge, Kiefer und Luft machen die Arbeit, die Lippen reagieren.",
+            "en": "hornlab thinks of horn playing from the oral cavity outwards. Tongue, jaw and air do the work; the lips respond."
+          }
+        }
+      },
+      "mundraum": {
+        "texte": {
+          "titel": {
+            "de": "Was im Mundraum passiert",
+            "en": "What happens in the oral cavity"
+          },
+          "text1": {
+            "de": "Die Zunge hebt sich nach hinten oben, bis ihre Ränder an den oberen Backenzähnen anliegen. Diese Zungendichtung trennt den hinteren Mundraum vom vorderen.",
+            "en": "The tongue rises back and up until its edges rest against the upper molars. This tongue seal separates the back of the oral cavity from the front."
+          },
+          "text2": {
+            "de": "Vor der Dichtung bleibt ein schmaler Kanal. Je enger er ist, desto schneller strömt die Luft – und desto höher klingt der Ton. Die Luftmenge bleibt dabei fast gleich.",
+            "en": "In front of the seal a narrow channel remains. The narrower it is, the faster the air flows – and the higher the note. The air volume stays almost the same."
+          },
+          "abb": {
+            "de": "Abb. 1 · Querschnitt Mundraum: Zunge (Terrakotta) und Kiefer im 45°-Winkel, Luftstrom (Hellblau) zum Mundstück",
+            "en": "Fig. 1 · Cross-section of the oral cavity: tongue (terracotta) and jaw at 45°, air stream (light blue) to the mouthpiece"
+          },
+          "label_luft": {
+            "de": "Luftstrom",
+            "en": "Air stream"
+          },
+          "label_zunge": {
+            "de": "Zunge",
+            "en": "Tongue"
+          },
+          "label_kiefer": {
+            "de": "Kiefer",
+            "en": "Jaw"
+          }
+        }
+      },
+      "lippen": {
+        "texte": {
+          "titel": {
+            "de": "Die Lippen als passive Membran",
+            "en": "The lips as a passive membrane"
+          },
+          "text": {
+            "de": "Die Lippen schwingen, weil Luft durch sie strömt. Du spannst sie nicht an, um die Tonhöhe zu ändern. Sie reagieren auf den Luftstrom, aber du setzt sie nicht aktiv ein.",
+            "en": "The lips vibrate because air flows through them. You don't tense them to change pitch. They respond to the air stream, but you don't use them actively."
+          }
+        }
+      },
+      "spuer": {
+        "texte": {
+          "text": {
+            "de": "Sag lautlos „i“ und dann „u“. Spür, wie sich die Zunge hinten hebt und senkt, während der Kiefer still bleibt.",
+            "en": "Silently say “ee” and then “oo”. Feel how the back of your tongue rises and falls while your jaw stays still."
+          },
+          "aktion": {
+            "de": "Zu Lektion 00",
+            "en": "To lesson 00"
+          }
+        }
+      },
+      "phasen": {
+        "texte": {
+          "titel": {
+            "de": "So ist jede Lektion aufgebaut",
+            "en": "How each lesson is built"
+          },
+          "lead": {
+            "de": "Die vier Phasen heißen in beiden Sprachen gleich, weil sie Teil der Kursstruktur sind.",
+            "en": "The four phases have the same names in both languages because they are part of the course structure."
+          }
+        }
+      }
+    }
+  },
+  "kurs": {
+    "titel": "Kurs",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Technik-Bibliothek",
+            "en": "Technique library"
+          },
+          "titel": {
+            "de": "Der Kurs",
+            "en": "The course"
+          },
+          "lead": {
+            "de": "Sechs Lektionen, jede mit vier Phasen. Du gehst sie der Reihe nach durch; die nächste wird frei, wenn du die vorige abgeschlossen hast.",
+            "en": "Six lessons, each with four phases. You work through them in order; the next unlocks when you have finished the previous one."
+          }
+        }
+      },
+      "pfad": {
+        "texte": {
+          "titel": {
+            "de": "Dein Lernpfad",
+            "en": "Your learning path"
+          },
+          "demo": {
+            "de": "Beispielstand: Lektion 00 erledigt, Lektion 01 ist die nächste.",
+            "en": "Example progress: lesson 00 done, lesson 01 is next."
+          }
+        }
+      },
+      "bibliothek": {
+        "texte": {
+          "titel": {
+            "de": "Alle Lektionen",
+            "en": "All lessons"
+          }
+        }
+      }
+    }
+  },
+  "lektion": {
+    "titel": "Lektion",
+    "abschnitte": {
+      "seite": {
+        "texte": {
+          "eyebrow": {
+            "de": "Lektion {n}",
+            "en": "Lesson {n}"
+          },
+          "zurueck": {
+            "de": "Technik-Bibliothek",
+            "en": "Technique library"
+          },
+          "video_folgt": {
+            "de": "Video folgt",
+            "en": "Video coming soon"
+          },
+          "untertitel": {
+            "de": "Untertitel auf Deutsch und Englisch, Transkript unter dem Video.",
+            "en": "Subtitles in German and English, transcript below the video."
+          },
+          "uebungsmodus": {
+            "de": "Übungsmodus",
+            "en": "Practice mode"
+          },
+          "uebungsmodus_text": {
+            "de": "Dunkle Ansicht für Abende und Notenpult-Tablets.",
+            "en": "Dark view for evenings and music-stand tablets."
+          },
+          "videos": {
+            "de": "Alle Videos dieser Lektion",
+            "en": "All videos in this lesson"
+          },
+          "weiter": {
+            "de": "Nächste Lektion",
+            "en": "Next lesson"
+          },
+          "spuer": {
+            "de": "Spür-Moment",
+            "en": "Feel it"
+          },
+          "zum_uebungsvideo": {
+            "de": "Zum Übungsvideo",
+            "en": "To the practice video"
+          }
+        }
+      }
+    }
+  },
+  "wiki": {
+    "titel": "Wiki",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Wiki",
+            "en": "Wiki"
+          },
+          "titel": {
+            "de": "Begriffe der Methode",
+            "en": "Terms of the method"
+          },
+          "lead": {
+            "de": "Jeder Fachbegriff heißt überall gleich. Hier steht, was er bedeutet.",
+            "en": "Every technical term means the same everywhere. Here is what it means."
+          },
+          "siehe": {
+            "de": "Siehe auch",
+            "en": "See also"
+          }
+        }
+      }
+    }
+  },
+  "ueber": {
+    "titel": "Über uns",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Über uns",
+            "en": "About"
+          },
+          "titel": {
+            "de": "Menschen hinter der Technik",
+            "en": "The people behind the technique"
+          },
+          "lead": {
+            "de": "hornlab steht für eine Methode, nicht für eine Person. Diese Menschen haben sie entwickelt und prüfen jede Lektion.",
+            "en": "hornlab stands for a method, not a person. These people developed it and review every lesson."
+          }
+        }
+      },
+      "team": {
+        "texte": {
+          "titel": {
+            "de": "Das Team",
+            "en": "The team"
+          },
+          "rolle1": {
+            "de": "Horn und Methodik",
+            "en": "Horn and methodology"
+          },
+          "rolle2": {
+            "de": "Physiotherapie",
+            "en": "Physiotherapy"
+          },
+          "rolle3": {
+            "de": "Akustik und Physik",
+            "en": "Acoustics and physics"
+          },
+          "name": {
+            "de": "Name folgt",
+            "en": "Name to follow"
+          },
+          "text": {
+            "de": "Kurzbiografie folgt.",
+            "en": "Short biography to follow."
+          }
+        }
+      },
+      "haltung": {
+        "texte": {
+          "titel": {
+            "de": "Wie wir arbeiten",
+            "en": "How we work"
+          },
+          "text1": {
+            "de": "Wir beschreiben, was passiert, und versprechen nicht, was es bringt. Jede Erklärung endet mit einem Spür-Moment: der Stelle, an der sie in den Körper übergeht.",
+            "en": "We describe what happens and do not promise what it will achieve. Every explanation ends with a moment to feel it: the point where it passes into the body."
+          },
+          "text2": {
+            "de": "Klang ist in den ersten Lektionen kein Maßstab. Die Texte lenken auf das Spüren, nicht auf das Hören.",
+            "en": "In the first lessons, sound is not the measure. The texts guide you towards feeling, not listening."
+          }
+        }
+      }
+    }
+  },
+  "impressum": {
+    "titel": "Impressum",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Rechtliches",
+            "en": "Legal"
+          },
+          "titel": {
+            "de": "Impressum",
+            "en": "Legal notice"
+          },
+          "anbieter": {
+            "de": "Anbieter",
+            "en": "Provider"
+          },
+          "platzhalter": {
+            "de": "Angaben nach § 5 DDG folgen.",
+            "en": "Details according to § 5 DDG to follow."
+          }
+        }
+      }
+    }
+  },
+  "datenschutz": {
+    "titel": "Datenschutz",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Rechtliches",
+            "en": "Legal"
+          },
+          "titel": {
+            "de": "Datenschutz",
+            "en": "Privacy"
+          },
+          "text1": {
+            "de": "Diese Website lädt keine Inhalte von anderen Anbietern. Schriften liegen auf unserem eigenen Server, es gibt keine Statistik und keine Cookies.",
+            "en": "This website loads no content from other providers. Fonts are on our own server; there are no statistics and no cookies."
+          },
+          "text2": {
+            "de": "Die vollständige Datenschutzerklärung folgt.",
+            "en": "The full privacy policy will follow."
+          }
+        }
+      }
+    }
+  },
+  "fehler": {
+    "titel": "Seite nicht gefunden",
+    "abschnitte": {
+      "kopf": {
+        "texte": {
+          "eyebrow": {
+            "de": "Fehler 404",
+            "en": "Error 404"
+          },
+          "titel": {
+            "de": "Diese Seite gibt es nicht.",
+            "en": "This page does not exist."
+          },
+          "lead": {
+            "de": "Vielleicht hat sie sich verschoben. Auf der Startseite findest du alle Einstiege.",
+            "en": "Maybe it has moved. The home page has all the ways in."
+          },
+          "start": {
+            "de": "Zur Startseite",
+            "en": "To the home page"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+---
+/**
+ * Eine Lektion: Titel, Übungsmodus (dunkles Theme, nur im Kursbereich), PhaseNav über dem Video,
+ * je Phase Video, Erklärung und Spür-Moment, darunter alle Videos der Lektion und die nächste Lektion.
+ */
+import Page from '../layouts/Page.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import FeelCue from '../components/ui/FeelCue.astro';
+import LessonCard from '../components/ui/LessonCard.astro';
+import PhaseNav from '../components/ui/PhaseNav.astro';
+import PhaseTag from '../components/ui/PhaseTag.astro';
+import { PHASEN, type Phase } from '../lib/phasen';
+import { getLang, loc, tr, url } from '../lib/i18n';
+import { fuellen, texte } from '../lib/texte';
+import { getLektionen, gesamtdauer, istFrei, type Lektion } from '../lib/lektionen';
+
+interface Props { lektion: Lektion }
+const { lektion } = Astro.props;
+const lang = getLang(Astro);
+const t = texte(lang, 'lektion', 'seite');
+const st = texte(lang, 'allgemein', 'status');
+const sr = tr(lang, { de: { phasen: 'Phasen dieser Lektion', video: 'Video' }, en: { phasen: 'Phases of this lesson', video: 'Video' } });
+const alle = await getLektionen();
+const naechste = alle[alle.findIndex((l) => l.nummer === lektion.nummer) + 1];
+const fertig = lektion.status === 'done';
+const done: Phase[] = fertig ? [...PHASEN] : [];
+const current: Phase = 'understand';
+const videoStatus = (i: number) => (fertig ? 'done' : lektion.status === 'new' && i === 0 ? 'new' : 'open') as 'done' | 'new' | 'open';
+const train = lektion.videos.find((v) => v.phase === 'train');
+---
+<Page route="kurs" rest={`${lektion.nummer}/`} title={loc(lektion, 'titel', lang)} description={loc(lektion, 'beschreibung', lang)} uebungsmodus>
+  <section class="lektion">
+    <div class="wrap">
+      <div class="lektion__leiste">
+        <Button variant="quiet" size="s" href={url(lang, 'kurs')}><span aria-hidden="true">←</span> {t.zurueck}</Button>
+        <label class="modus">
+          <input type="checkbox" class="modus__schalter" data-uebungsmodus />
+          <span class="modus__text"><span class="label">{t.uebungsmodus}</span><span class="caption muted">{t.uebungsmodus_text}</span></span>
+        </label>
+      </div>
+
+      <header class="lektion__kopf">
+        <span class="eyebrow eyebrow--brass">{fuellen(t.eyebrow, { n: lektion.nummer })} · <span class="data">{gesamtdauer(lektion)} min</span></span>
+        <h1 class="heading-1">{loc(lektion, 'titel', lang)}</h1>
+        <p class="lead muted">{loc(lektion, 'beschreibung', lang)}</p>
+      </header>
+
+      <PhaseNav current={current} done={done} label={sr.phasen} />
+
+      {lektion.videos.map((v) => (
+        <section class="panel" id={`phase-${v.phase}`} data-phase-panel={v.phase} aria-labelledby={`titel-${v.phase}`}>
+          <div class="video" role="img" aria-label={`${sr.video} ${v.nummer}: ${t.video_folgt}`}>
+            <span class="video__play" aria-hidden="true"><Icon name="play" /></span>
+            <span class="video__num numeral" aria-hidden="true">{v.nummer}</span>
+            <span class="video__zeit timecode" aria-hidden="true">0:00 / {v.dauer}</span>
+            <span class="video__hinweis caption" aria-hidden="true">{t.video_folgt}</span>
+          </div>
+          <div class="panel__text">
+            <div class="panel__meta"><PhaseTag phase={v.phase} /><span class="data muted">{v.nummer} · {v.dauer} min</span></div>
+            <h2 class="heading-2" id={`titel-${v.phase}`}>{loc(v, 'titel', lang)}</h2>
+            <p class="body panel__absatz">{loc(v, 'text', lang)}</p>
+            <p class="caption muted">{t.untertitel}</p>
+            {v.spuer && (
+              <FeelCue eyebrow={t.spuer}>
+                {loc(v, 'spuer', lang)}
+                {train && train.phase !== v.phase && <Button slot="action" variant="quiet" icon="arrow" href={`#phase-${train.phase}`} data-phase-link={train.phase}>{t.zum_uebungsvideo}</Button>}
+              </FeelCue>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--sunken" aria-labelledby="videos">
+    <div class="wrap">
+      <h2 class="heading-3 videos__titel" id="videos">{t.videos}</h2>
+      <div class="raster-karten">
+        {lektion.videos.map((v, i) => (
+          <LessonCard number={v.nummer} title={loc(v, 'titel', lang)} phase={v.phase} duration={v.dauer} status={videoStatus(i)} href={`#phase-${v.phase}`} />
+        ))}
+      </div>
+      {naechste && (
+        <div class="weiter">
+          <span class="eyebrow">{t.weiter}</span>
+          <LessonCard number={naechste.nummer} title={loc(naechste, 'titel', lang)} duration={gesamtdauer(naechste)} status={naechste.status}
+            href={istFrei(naechste) ? url(lang, 'kurs', `${naechste.nummer}/`) : undefined}
+            lockedHint={fuellen(st.frei_nach, { n: lektion.nummer })}>{loc(naechste, 'beschreibung', lang)}</LessonCard>
+        </div>
+      )}
+    </div>
+  </section>
+</Page>
+
+<style>
+  .lektion { padding-block: var(--space-6) var(--space-9); }
+  .lektion__leiste { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); }
+  .lektion__kopf { display: grid; gap: var(--space-3); max-width: var(--measure); margin-block: var(--space-7); }
+
+  /* Übungsmodus: Schalter (Checkbox als Schiebeschalter), Zustand gespeichert für den ganzen Kursbereich */
+  .modus { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; min-height: var(--control-m); }
+  .modus__text { display: grid; }
+  .modus__schalter { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; border-radius: var(--radius-pill); background: var(--surface-sunken); border: 1.5px solid var(--line-control); position: relative; cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard); }
+  .modus__schalter::after { content: ''; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--ink); transition: transform var(--duration-base) var(--ease-standard); }
+  .modus__schalter:checked { background: var(--ink); border-color: var(--ink); }
+  .modus__schalter:checked::after { transform: translateX(18px); background: var(--surface); }
+  .modus__schalter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :global(html:not(.js)) .modus { display: none; }
+
+  .panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); margin-top: var(--space-6); scroll-margin-top: calc(var(--nav-height) + var(--space-5)); }
+  :global(.js) .panel[hidden] { display: none; }
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background: var(--surface-sunken); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
+  .video__play { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .video__play :global(svg) { width: 28px; height: 28px; }
+  .video__num { position: absolute; left: var(--space-5); bottom: var(--space-5); }
+  .video__zeit { position: absolute; right: var(--space-5); bottom: var(--space-5); padding: 4px 8px; border-radius: var(--radius-xs); background: var(--surface-raised); }
+  .video__hinweis { position: absolute; left: var(--space-5); top: var(--space-4); color: var(--ink-muted); }
+  .panel__text { display: grid; gap: var(--space-4); align-content: start; }
+  .panel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .panel__absatz { hyphens: auto; }
+  @media (max-width: 900px) { .panel { grid-template-columns: 1fr; gap: var(--space-5); } }
+
+  .videos__titel { margin-bottom: var(--space-6); }
+  .weiter { display: grid; gap: var(--space-4); margin-top: var(--space-8); max-width: 380px; }
+</style>
+
+<script>
+  // Phasen umschalten (PhaseNav): ein Panel sichtbar, aria-current="step" am Knopf, Adresse #phase-… merkt sich die Phase
+  const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('[data-phase-knopf]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-phase-panel]')];
+  const zeigen = (phase: string, fokus = false) => {
+    if (!panels.some((p) => p.dataset.phasePanel === phase)) return;
+    for (const k of knoepfe) {
+      if (k.dataset.phaseKnopf === phase) k.setAttribute('aria-current', 'step');
+      else k.removeAttribute('aria-current');
+    }
+    for (const p of panels) p.hidden = p.dataset.phasePanel !== phase;
+    // nach einem Link auf eine Phase: zur Leiste der Phasen, damit man sieht, wo man ist
+    if (fokus) document.querySelector('.hl-phasenav')?.scrollIntoView({ block: 'start' });
+  };
+  for (const k of knoepfe) k.addEventListener('click', () => { zeigen(k.dataset.phaseKnopf!); history.replaceState(null, '', `#phase-${k.dataset.phaseKnopf}`); });
+  const ausAdresse = (fokus: boolean) => zeigen(location.hash.replace('#phase-', '') || knoepfe.find((k) => k.getAttribute('aria-current'))?.dataset.phaseKnopf || 'understand', fokus);
+  window.addEventListener('hashchange', () => ausAdresse(true));
+  ausAdresse(false);
+
+  // Übungsmodus: dunkles Theme für den Kursbereich, gespeichert (Base.astro setzt es vor dem ersten Bild)
+  const schalter = document.querySelector<HTMLInputElement>('[data-uebungsmodus]');
+  if (schalter) {
+    schalter.checked = document.documentElement.dataset.theme === 'dark';
+    schalter.addEventListener('change', () => {
+      if (schalter.checked) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('hornlab-theme', schalter.checked ? 'dark' : 'light'); } catch {}
+    });
+  }
+</script>

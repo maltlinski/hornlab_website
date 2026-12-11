@@ -1,0 +1,85 @@
+---
+/**
+ * Methode: was im Mundraum passiert (Querschnitt), die Lippen als passive Membran, Spür-Moment,
+ * der Aufbau jeder Lektion in vier Phasen.
+ */
+import Page from '../layouts/Page.astro';
+import PageIntro from '../components/sections/PageIntro.astro';
+import Mundraum from '../components/sections/Mundraum.astro';
+import FeelCue from '../components/ui/FeelCue.astro';
+import Button from '../components/ui/Button.astro';
+import PhaseTag from '../components/ui/PhaseTag.astro';
+import { PHASEN } from '../lib/phasen';
+import { getLang, url } from '../lib/i18n';
+import { texte } from '../lib/texte';
+
+const lang = getLang(Astro);
+const k = texte(lang, 'methode', 'kopf');
+const m = texte(lang, 'methode', 'mundraum');
+const li = texte(lang, 'methode', 'lippen');
+const sp = texte(lang, 'methode', 'spuer');
+const ph = texte(lang, 'methode', 'phasen');
+const phText = texte(lang, 'phasen', 'beschreibung');
+const spuerT = texte(lang, 'lektion', 'seite');
+const w = texte(lang, 'startseite', 'prinzip');
+const labels = {
+  dichtung: w.zunge_titel,
+  luft: m.label_luft,
+  zunge: m.label_zunge,
+  kiefer: m.label_kiefer,
+};
+---
+<Page route="methode" title={k.eyebrow} description={k.lead}>
+  <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
+
+  <section class="abschnitt" aria-labelledby="mundraum">
+    <div class="wrap zwei">
+      <div class="prose">
+        <h2 class="heading-2" id="mundraum">{m.titel}</h2>
+        <p>{m.text1}</p>
+        <p>{m.text2}</p>
+        <h3 class="heading-3">{li.titel}</h3>
+        <p>{li.text}</p>
+      </div>
+      <figure class="abb">
+        <Mundraum labels={labels} titel={m.abb} />
+        <figcaption class="caption muted">{m.abb}</figcaption>
+      </figure>
+    </div>
+    <div class="wrap">
+      <FeelCue eyebrow={spuerT.spuer}>
+        {sp.text}
+        <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'kurs', '00/')}>{sp.aktion}</Button>
+      </FeelCue>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--sunken" aria-labelledby="phasen">
+    <div class="wrap">
+      <div class="abschnitt__kopf">
+        <h2 class="heading-2" id="phasen">{ph.titel}</h2>
+        <p class="lead">{ph.lead}</p>
+      </div>
+      <ol class="phasenliste">
+        {PHASEN.map((p, i) => (
+          <li>
+            <span class="numeral">0{i + 1}</span>
+            <div><PhaseTag phase={p} /><p>{phText[p]}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .zwei { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-8); align-items: start; }
+  .abb { margin: 0; padding: var(--space-6); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); display: grid; gap: var(--space-4); }
+  .wrap > :global(.hl-feel) { margin-top: var(--space-8); }
+  .phasenliste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .phasenliste li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--space-5); align-items: center; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .phasenliste li div { display: grid; gap: var(--space-2); justify-items: start; }
+  .phasenliste .numeral { color: var(--ink-subtle); }
+  @media (max-width: 900px) { .zwei { grid-template-columns: 1fr; gap: var(--space-7); } }
+  @media (max-width: 520px) { .phasenliste li { grid-template-columns: 1fr; gap: var(--space-3); } }
+</style>

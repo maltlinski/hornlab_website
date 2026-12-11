@@ -1,0 +1,12 @@
+---
+/**
+ * PhaseTag (design/system/components/PhaseTag/README.md): Farbe UND Form je Phase, Label immer dabei.
+ * Englische Labels sind Standard, auch auf der deutschen Seite (Teil der Kursstruktur).
+ */
+import type { Phase } from '../../lib/phasen';
+interface Props { phase: Phase; outline?: boolean; class?: string }
+const { phase, outline = false, class: className } = Astro.props;
+---
+<span class:list={['hl-phase', `hl-phase--${phase}`, outline && 'hl-phase--outline', className]}>
+  <span class={`hl-glyph hl-glyph--${phase}`} aria-hidden="true"></span>{phase}
+</span>

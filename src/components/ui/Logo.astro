@@ -1,0 +1,28 @@
+---
+/**
+ * Logo (design/system/components/Logo/README.md): links der halbe Erlenmeyerkolben aus Glas mit Flüssigkeit,
+ * rechts der halbe Schallbecher aus Messing, daneben „hornlab“ in Outfit Medium.
+ * Farben über Tokens (logo-glass, logo-liquid, brass): passt sich dem dunklen Theme an.
+ * Mindestgröße: 20px Zeichen allein, 24px mit Wortmarke.
+ */
+interface Props {
+  /** Höhe des Zeichens in px */
+  size?: number;
+  variant?: 'color' | 'inverse' | 'mono';
+  wordmark?: boolean;
+  class?: string;
+}
+const { size = 40, variant = 'color', wordmark = true, class: className } = Astro.props;
+// Pfade wie in design/system/assets/Logos/hornlab-mark.svg
+const GLASS = 'M50 8 H38 Q36 8 36 10.5 Q36 13 38.5 13 H41 V38 L16.5 83 Q14 89 20.5 89 H50 Z';
+const LIQUID = 'M50 66 H25.8 L16.5 83 Q14 89 20.5 89 H50 Z';
+const BELL = 'M50 8 H59 Q61 8 61 10.5 Q61 13 58.5 13 H57 V30 C57 58 64 74 84 84 Q87.5 85.8 86.8 88 Q86.3 89 84 89 H50 Z';
+---
+<span class:list={['hl-logo', `hl-logo--${variant}`, className]} style={`--hl-logo-size: ${size}px`}>
+  <svg class="hl-mark" viewBox="0 0 100 100" width={size} height={size} role={wordmark ? undefined : 'img'} aria-label={wordmark ? undefined : 'hornlab'} aria-hidden={wordmark ? 'true' : undefined}>
+    <path class="hl-mark-glass" d={GLASS} />
+    <path class="hl-mark-liquid" d={LIQUID} />
+    <path class="hl-mark-brass" d={BELL} />
+  </svg>
+  {wordmark && <span class="hl-logo-word">hornlab</span>}
+</span>

@@ -1,0 +1,50 @@
+# Begriffe der Methode (Wiki). Jeder Fachbegriff heißt überall gleich (design/system/README.md, „Inhalt und Sprache“).
+# id = Sprungmarke (/wiki/#zungendichtung). Reihenfolge egal: das Wiki sortiert nach dem Begriff der Sprache.
+- id: zungendichtung
+  begriff: "Zungendichtung"
+  begriff_en: "Tongue seal"
+  text: "Die Zungenränder liegen an den oberen Backenzähnen an und trennen den hinteren vom vorderen Mundraum. So bleibt der Druck konstant."
+  text_en: "The edges of the tongue rest against the upper molars and separate the back of the oral cavity from the front. This keeps the pressure constant."
+  siehe: [mundraum, achse-45]
+- id: mundraum
+  begriff: "Mundraum"
+  begriff_en: "Oral cavity"
+  text: "Der Raum zwischen Lippen, Zunge, Gaumen und Backenzähnen. Hier entsteht bei hornlab die Tonhöhe."
+  text_en: "The space between lips, tongue, palate and molars. In hornlab, this is where pitch is made."
+  siehe: [zungendichtung, luftgeschwindigkeit]
+- id: luftmenge
+  begriff: "Luftmenge"
+  begriff_en: "Air volume"
+  text: "Wie viel Luft du bewegst. Sie bestimmt vor allem die Lautstärke, kaum die Tonhöhe."
+  text_en: "How much air you move. It mainly affects volume, hardly pitch."
+  siehe: [luftgeschwindigkeit]
+- id: luftgeschwindigkeit
+  begriff: "Luftgeschwindigkeit"
+  begriff_en: "Air speed"
+  text: "Wie schnell die Luft durch den Kanal vor der Zungendichtung strömt. Schnellere Luft ergibt einen höheren Ton."
+  text_en: "How fast the air flows through the channel in front of the tongue seal. Faster air gives a higher note."
+  siehe: [luftmenge, naturtoene]
+- id: naturtoene
+  begriff: "Naturtöne"
+  begriff_en: "Partials"
+  text: "Die Töne, die das Horn ohne Ventile spielen kann. Von einem zum nächsten wechselst du über die Luftgeschwindigkeit."
+  text_en: "The notes the horn can play without valves. You move from one to the next through air speed."
+  siehe: [luftgeschwindigkeit]
+- id: passive-membran
+  begriff: "Passive Membran"
+  begriff_en: "Passive membrane"
+  text: "Die Lippen schwingen, weil Luft durch sie strömt. Du spannst sie nicht an, um die Tonhöhe zu ändern."
+  text_en: "The lips vibrate because air flows through them. You don't tense them to change pitch."
+  siehe: [luftgeschwindigkeit]
+- id: achse-45
+  begriff: "45°-Achse"
+  begriff_en: "45° axis"
+  text: "Zunge nach hinten oben, Kiefer nach vorne unten: Beide bewegen sich im 45°-Winkel gegeneinander."
+  text_en: "Tongue back and up, jaw forward and down: both move against each other at a 45° angle."
+  siehe: [zungendichtung]
+- id: spuer-moment
+  begriff: "Spür-Moment"
+  begriff_en: "Feel-it moment"
+  text: "Die Stelle, an der eine Erklärung in den Körper übergeht. Er schließt jedes Erklärvideo ab und verweist aufs Übungsvideo."
+  text_en: "The point where an explanation passes into the body. It ends every explainer video and points to the practice video."
+  siehe: []

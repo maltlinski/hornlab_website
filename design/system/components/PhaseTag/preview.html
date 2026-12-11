@@ -1,0 +1,14 @@
+<!-- @dsCard group="Methode" height=120 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>PhaseTag — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'hl-stack', style: { gap: 'var(--space-3)' } },
+    h('div', { className: 'hl-row', style: { padding: 0 } }, ['understand','explore','train','apply'].map(function (p) { return h(H.PhaseTag, { key: p, phase: p }); })),
+    h('div', { className: 'hl-row', style: { padding: 0 } }, ['understand','explore','train','apply'].map(function (p) { return h(H.PhaseTag, { key: p, phase: p, lang: 'de', outline: true }); }))));
+</script>
+</body>
+</html>

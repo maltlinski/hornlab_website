@@ -1,0 +1,16 @@
+<!-- @dsCard group="Methode" height=120 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>PhaseNav — preview</title></head>
+<body>
+<div id="root" class="hl-stack" style="max-width:760px"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  function Demo() {
+    var s = React.useState('explore');
+    return h(H.PhaseNav, { current: s[0], done: ['understand'], onChange: s[1] });
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

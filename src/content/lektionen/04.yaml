@@ -1,0 +1,14 @@
+nummer: "04"
+titel: "Naturtöne verbinden"
+titel_en: "Connecting partials"
+kurz: "Naturtöne"
+kurz_en: "Partials"
+beschreibung: "Von Naturton zu Naturton nur über die Luft."
+beschreibung_en: "From partial to partial through the air alone."
+status: locked
+# Videos sind Platzhalter, bis die Lektion produziert ist
+videos:
+  - { nummer: "04.1", phase: understand, titel: "Erklärung", titel_en: "Explanation", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "04.2", phase: explore, titel: "Erkunden", titel_en: "Exploring", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "04.3", phase: train, titel: "Übung", titel_en: "Exercise", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "04.4", phase: apply, titel: "Am Horn", titel_en: "On the horn", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }

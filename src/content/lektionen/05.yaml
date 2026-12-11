@@ -1,0 +1,14 @@
+nummer: "05"
+titel: "Die Lippen als passive Membran"
+titel_en: "The lips as a passive membrane"
+kurz: "Passive Membran"
+kurz_en: "Passive membrane"
+beschreibung: "Die Lippen reagieren auf den Luftstrom, du setzt sie nicht aktiv ein."
+beschreibung_en: "The lips respond to the air stream; you don't use them actively."
+status: locked
+# Videos sind Platzhalter, bis die Lektion produziert ist
+videos:
+  - { nummer: "05.1", phase: understand, titel: "Erklärung", titel_en: "Explanation", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "05.2", phase: explore, titel: "Erkunden", titel_en: "Exploring", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "05.3", phase: train, titel: "Übung", titel_en: "Exercise", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "05.4", phase: apply, titel: "Am Horn", titel_en: "On the horn", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }

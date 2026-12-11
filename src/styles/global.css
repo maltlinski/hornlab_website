@@ -1,0 +1,105 @@
+/* ============================================================
+   hornlab — Website · globale Schicht
+   Tokens kommen direkt aus design/system/tokens.css, die Stile der
+   Bausteine (hl-*) aus design/system/components/bundle.css (eingebunden
+   in src/layouts/Base.astro). Hier stehen nur: selbst gehostete Schriften,
+   Seitenraster, Typografie fürs Web (Mobilgrößen mit clamp) und
+   gemeinsame Bausteine der Website.
+   Hausregeln (design/system/README.md): Ruhe vor Reiz, Linien vor Schatten,
+   eine Hauptaktion pro Ansicht, keine Verläufe.
+============================================================ */
+@import '../../design/system/tokens.css';
+@import './fonts.css';
+@import './overrides.css';
+
+:root {
+  /* Seitenraster: Inhalt höchstens --container breit, Gutter space-5 (mobil space-4) */
+  --gutter: var(--space-5);
+  /* Abschnitte atmen: space-9 zwischen Abschnitten (mobil space-8) */
+  --abschnitt-y: var(--space-9);
+  color-scheme: light;
+}
+[data-theme='dark'] { color-scheme: dark; }
+@media (max-width: 720px) {
+  :root { --gutter: var(--space-4); --abschnitt-y: var(--space-8); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Seitenwechsel: weiches Überblenden (View Transitions). Eingeschaltet im Kopf jeder Seite (Base.astro);
+   die Kopfleiste bleibt stehen, nur der Inhalt blendet um. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--duration-slow); animation-timing-function: var(--ease-out); }
+.site-header { view-transition-name: kopfleiste; }
+::view-transition-group(kopfleiste) { animation: none; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-height) + var(--space-4)); }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 28px;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+  transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
+}
+img, svg { max-width: 100%; }
+a { color: var(--clay-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Typografie fürs Web: Überschriften ausgeglichen, Absätze schön umbrochen, Silbentrennung im Fließtext.
+   Mobilgrößen aus den Notizen der Stile (tokens.json → type), dazwischen mit clamp() skaliert. */
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.prose p, .lead, .body { hyphens: auto; }
+.display-xl { font-size: clamp(44px, 6.4vw, 72px); line-height: 1; }
+.display-l { font-size: clamp(38px, 5vw, 56px); line-height: 1.07; }
+.heading-1 { font-size: clamp(34px, 4vw, 44px); line-height: 1.14; }
+.heading-2 { font-size: clamp(28px, 3vw, 32px); line-height: 1.19; }
+@media (max-width: 720px) {
+  .lead { font-size: 19px; line-height: 30px; }
+}
+.eyebrow { text-transform: uppercase; color: var(--ink-muted); display: block; }
+.eyebrow--brass { color: var(--brass-ink); }
+.muted { color: var(--ink-muted); }
+.data, .numeral, .timecode { font-variant-numeric: tabular-nums; }
+
+/* Seitenraster */
+.wrap { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.abschnitt { padding-block: var(--abschnitt-y); }
+.abschnitt--sunken { background: var(--surface-sunken); }
+.abschnitt__kopf { display: grid; gap: var(--space-3); max-width: var(--measure); margin-bottom: var(--space-7); }
+.abschnitt__kopf .lead { color: var(--ink-muted); }
+.raster-3 { display: grid; gap: var(--space-5); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.raster-karten { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (max-width: 900px) { .raster-3 { grid-template-columns: 1fr; } }
+
+.prose { max-width: var(--measure); }
+.prose > * + * { margin-top: var(--space-4); }
+.prose h2 { margin-top: var(--space-7); }
+.prose h3 { margin-top: var(--space-6); }
+.prose ul, .prose ol { padding-left: 1.2em; }
+
+.knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+
+/* Sprungmarke für Tastatur und Screenreader */
+.skip-link { position: absolute; left: var(--space-4); top: -100px; z-index: 100; padding: var(--space-2) var(--space-4); background: var(--surface-raised); color: var(--ink); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+.skip-link:focus { top: var(--space-4); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+main:focus { outline: none; }
+
+/* Gesperrt (Zustand aus dem Designsystem): 45°-Schraffur in line-strong, Schloss, ein Satz, wann es frei wird */
+.schraffur { background-color: var(--surface-sunken); background-image: repeating-linear-gradient(45deg, var(--line-strong) 0 1px, transparent 1px 12px); }
+
+/* Nichts bewegt sich von selbst: bei „Bewegung reduzieren“ alle Übergänge aus */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Icons (src/components/ui/Icon.astro): Standardgröße neben Text; Bausteine des Designsystems setzen eigene Größen */
+.hl-icon { width: 1.25em; height: 1.25em; flex: none; }
+.hl-btn-icon > svg { display: block; width: 100%; height: 100%; }

@@ -1,0 +1,50 @@
+---
+/**
+ * LessonCard (design/system/components/LessonCard/README.md): Nummer, Titel, Phase, Dauer, Status.
+ * Ohne Thumbnail steht die Nummer groß auf surface-sunken – gewollt, kein Platzhalter.
+ * Gesperrt: 45°-Schraffur, Schloss und ein Satz, wann sie frei wird; gesperrte Karten sind kein Link.
+ */
+import Icon from './Icon.astro';
+import PhaseTag from './PhaseTag.astro';
+import type { Phase } from '../../lib/phasen';
+import { getLang } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+
+interface Props {
+  number: string;
+  title: string;
+  phase?: Phase;
+  duration?: string;
+  status?: 'done' | 'new' | 'open' | 'locked';
+  href?: string;
+  lockedHint?: string;
+  /** Überschriften-Ebene im Seitenaufbau */
+  level?: 2 | 3;
+}
+const { number, title, phase, duration, status = 'open', href, lockedHint, level = 3 } = Astro.props;
+const t = texte(getLang(Astro), 'allgemein', 'status');
+const locked = status === 'locked';
+const Tag = href && !locked ? 'a' : 'article';
+const H = `h${level}` as 'h2' | 'h3';
+const statusText = status === 'done' ? t.done : status === 'new' ? t.new : locked ? t.locked : '';
+---
+<Tag class:list={['hl-card', locked && 'hl-card--locked']} href={Tag === 'a' ? href : undefined} data-status={status}>
+  <div class="hl-card-thumb">
+    {!locked && <span class="hl-card-play" aria-hidden="true"><Icon name="play" /></span>}
+    <span class="hl-card-num">{number}</span>
+    {duration && <span class="hl-card-duration">{duration}<span class="visually-hidden"> min</span></span>}
+  </div>
+  <div class="hl-card-body">
+    <div class="hl-card-meta">
+      {phase ? <PhaseTag phase={phase} /> : <span></span>}
+      {statusText && (
+        <span class={`hl-card-status hl-card-status--${status}`}>
+          {status === 'done' && <Icon name="check" />}{locked && <Icon name="lock" />}{statusText}
+        </span>
+      )}
+    </div>
+    <H class="hl-card-title">{title}</H>
+    {Astro.slots.has('default') && <p class="hl-card-text"><slot /></p>}
+    {locked && lockedHint && <p class="hl-card-text">{lockedHint}</p>}
+  </div>
+</Tag>

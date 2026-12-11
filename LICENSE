@@ -1,0 +1,34 @@
+Rechte an diesem Repository (hornlab – Website)
+===============================================
+
+1. Gestaltung und Quellcode
+---------------------------
+
+Gestaltung der Website, Umsetzung des Designsystems, Grafiken, Stile (src/styles/ und die Stile in den
+Bausteinen) und Quellcode:
+
+    © 2026 Malte Leonard Herz. Alle Rechte vorbehalten.
+
+Dass das Repository einsehbar ist, erlaubt keine Nutzung außerhalb dieser Website. Jede andere Nutzung,
+Vervielfältigung oder Bearbeitung, auch in Teilen, braucht die vorherige schriftliche Zustimmung von
+Malte Leonard Herz.
+
+2. Marke und Inhalte
+--------------------
+
+Name, Logo und Designsystem von hornlab (design/system/), die Methode sowie Texte, Videos und Bilder gehören
+den jeweiligen Rechteinhaber:innen. Sie dürfen nur mit deren Zustimmung genutzt werden.
+
+3. Fremde Bestandteile
+----------------------
+
+Schriften (Outfit, Figtree, IBM Plex Mono: SIL Open Font License 1.1) und Bibliotheken aus node_modules/
+stehen unter ihren eigenen Lizenzen.
+
+
+English summary
+---------------
+
+Design implementation, styles and source code: © 2026 Malte Leonard Herz, all rights reserved; any use outside
+this website requires prior written consent. The hornlab name, logo, design system, method and content belong
+to their respective rights holders. Fonts and libraries are under their own licences. The German version applies.

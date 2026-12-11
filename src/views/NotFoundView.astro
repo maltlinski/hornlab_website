@@ -1,0 +1,15 @@
+---
+import Page from '../layouts/Page.astro';
+import PageIntro from '../components/sections/PageIntro.astro';
+import Button from '../components/ui/Button.astro';
+import { getLang, url } from '../lib/i18n';
+import { texte } from '../lib/texte';
+
+const lang = getLang(Astro);
+const k = texte(lang, 'fehler', 'kopf');
+---
+<Page title={k.titel} noindex>
+  <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead}>
+    <div class="knoepfe"><Button icon="arrow" href={url(lang, 'home')}>{k.start}</Button></div>
+  </PageIntro>
+</Page>

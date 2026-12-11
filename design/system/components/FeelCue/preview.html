@@ -1,0 +1,13 @@
+<!-- @dsCard group="Methode" height=190 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>FeelCue — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'hl-stack' },
+    h(H.FeelCue, { action: h(H.Button, { variant: 'quiet', size: 's', icon: 'arrow' }, 'Zum Übungsvideo') }, 'Leg die Zungenränder an die oberen Backenzähne und atme langsam aus. Spür, wo die Luft jetzt nicht mehr entweicht.')));
+</script>
+</body>
+</html>

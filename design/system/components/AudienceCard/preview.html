@@ -1,0 +1,15 @@
+<!-- @dsCard group="Startseite" height=392 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>AudienceCard — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'hl-grid', style: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } },
+    h(H.AudienceCard, { tone: 'clay', eyebrow: 'Profis', title: 'Dein Ansatz streikt.', cta: 'Begleitete Umstellung', href: '#' }, 'Für Hornist:innen im Beruf, die ihren Ansatz komplett und betreut umbauen wollen.'),
+    h(H.AudienceCard, { tone: 'brass', eyebrow: 'Ambitionierte', title: 'Du willst es wirklich verstehen.', cta: 'Den Kurs ansehen', href: '#' }, 'Für alle, die Zeit haben, die Methode Schritt für Schritt aufzubauen.'),
+    h(H.AudienceCard, { tone: 'air', eyebrow: 'Selbstlernende', title: 'Kein Lehrer in der Nähe.', cta: 'Mit Video 0 beginnen', href: '#' }, 'Für alle, die ohne regelmäßigen Unterricht sauber weiterkommen wollen.')));
+</script>
+</body>
+</html>

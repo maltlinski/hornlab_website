@@ -1,0 +1,36 @@
+---
+/** Impressum und Datenschutz (Platzhalter im Mockup). Das Impressum nennt die Gestaltung (#gestaltung, LICENSE). */
+import Page from '../layouts/Page.astro';
+import PageIntro from '../components/sections/PageIntro.astro';
+import { getLang } from '../lib/i18n';
+import { texte } from '../lib/texte';
+import { gestaltung } from '../settings/gestaltung';
+
+interface Props { seite: 'impressum' | 'datenschutz' }
+const { seite } = Astro.props;
+const lang = getLang(Astro);
+const fuss = texte(lang, 'allgemein', 'fuss');
+const imp = texte(lang, 'impressum', 'kopf');
+const ds = texte(lang, 'datenschutz', 'kopf');
+const k = seite === 'impressum' ? imp : ds;
+---
+<Page route={seite} title={k.titel} noindex>
+  <PageIntro eyebrow={k.eyebrow} titel={k.titel} kompakt />
+  <section class="abschnitt">
+    <div class="wrap prose">
+      {seite === 'impressum' ? (
+        <>
+          <h2 class="heading-3">{imp.anbieter}</h2>
+          <p>{imp.platzhalter}</p>
+          <h2 class="heading-3" id="gestaltung">{fuss.gestaltung}</h2>
+          <p>{gestaltung.name}</p>
+        </>
+      ) : (
+        <>
+          <p>{ds.text1}</p>
+          <p>{ds.text2}</p>
+        </>
+      )}
+    </div>
+  </section>
+</Page>

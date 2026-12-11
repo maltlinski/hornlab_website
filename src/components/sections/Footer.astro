@@ -1,0 +1,61 @@
+---
+/**
+ * Fuß jeder Seite auf surface-inverse mit dem Logo in der Variante inverse.
+ * Nennt die Gestaltung (src/settings/gestaltung.ts) – nicht entfernen (LICENSE).
+ */
+import Logo from '../ui/Logo.astro';
+import { getLang, tr, url } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+import { gestaltung } from '../../settings/gestaltung';
+
+const lang = getLang(Astro);
+const t = { ...texte(lang, 'allgemein', 'fuss'), ...texte(lang, 'allgemein', 'kopf') };
+const sr = tr(lang, { de: { nav: 'Weitere Seiten' }, en: { nav: 'More pages' } });
+const jahr = new Date().getFullYear();
+const spalten = [
+  { titel: t.kurs, links: [
+    { href: url(lang, 'methode'), label: t.methode },
+    { href: url(lang, 'kurs'), label: t.kurs },
+    { href: url(lang, 'wiki'), label: t.wiki },
+    { href: url(lang, 'ueber'), label: t.ueber },
+  ] },
+  { titel: t.rechtliches, links: [
+    { href: url(lang, 'impressum'), label: t.impressum },
+    { href: url(lang, 'datenschutz'), label: t.datenschutz },
+  ] },
+];
+---
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__marke">
+      <Logo size={40} variant="inverse" />
+      <p class="lead site-footer__claim">{t.claim}</p>
+    </div>
+    <nav class="site-footer__nav" aria-label={sr.nav}>
+      {spalten.map((s) => (
+        <div>
+          <p class="eyebrow site-footer__titel">{s.titel}</p>
+          <ul>{s.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <div class="site-footer__unten caption">
+      <p>© {jahr} hornlab · {t.gestaltung}: {gestaltung.name}</p>
+      <p>{t.entwurf}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--surface-inverse); color: var(--ink-inverse); padding-block: var(--space-8) var(--space-6); }
+  .site-footer__inner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-7) var(--space-6); }
+  .site-footer__claim { margin-top: var(--space-4); max-width: 22ch; font-family: var(--font-display); }
+  .site-footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .site-footer__titel { color: var(--ink-inverse); }
+  .site-footer ul { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+  .site-footer a { color: var(--ink-inverse); text-decoration: none; font-family: var(--font-display); display: inline-block; padding-block: var(--space-1); }
+  .site-footer a:hover { text-decoration: underline; }
+  .site-footer a:focus-visible { outline-color: var(--ink-inverse); }
+  .site-footer__unten { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--line-control); }
+  @media (max-width: 720px) { .site-footer__inner { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,36 @@
+# Inhalte
+
+## Lektionen (`src/content/lektionen/<nummer>.yaml`)
+
+Eine Datei je Lektion, Nummer zweistellig (`00`, `01` …). Jede Lektion hat genau vier Videos, eins je Phase
+(`understand`, `explore`, `train`, `apply`), nummeriert `01.1` bis `01.4`. Englisch in Feldern mit `_en`.
+
+| Feld | Bedeutung |
+|---|---|
+| `titel`, `kurz`, `beschreibung` | Titel, kurzer Name für den Lernpfad, ein Satz zum Konzept (kein Versprechen) |
+| `status` | Beispielstand im Mockup: `done`, `new` (nächste), `open`, `locked`. Später aus dem Konto der Person. |
+| `videos[].dauer` | `m:ss` |
+| `videos[].text` | Erklärung zur Phase |
+| `videos[].spuer` | optional: Spür-Moment am Ende der Erklärung |
+| `sichtbar` | `false` blendet die Lektion aus (der Lader filtert sie, nichts im HTML) |
+
+Gesperrte Lektionen bekommen keine eigene Seite; ihre Karte sagt „Wird nach Lektion NN freigeschaltet.“
+
+## Wiki (`src/content/wiki/begriffe.yaml`)
+
+Ein Eintrag je Fachbegriff mit `id` (Sprungmarke `/wiki/#id`), `begriff`/`begriff_en`, `text`/`text_en` und
+`siehe` (ids verwandter Begriffe). Fachbegriffe heißen überall gleich (Zungendichtung / tongue seal, Mundraum / oral
+cavity, Luftmenge / air volume, Luftgeschwindigkeit / air speed, Naturtöne / partials, passive Membran / passive
+membrane).
+
+## Feste Texte (`src/settings/texte.json`)
+
+Seite → Abschnitt → Text, je `de` und `en` (leer = Deutsch). Gelesen mit `texte(lang, seite, abschnitt)`.
+Tippfehler in Seite, Abschnitt oder Schlüssel fallen beim Build auf.
+
+## Platzhalter im Mockup
+
+- Alle Lektionstexte ab Lektion 02 („Text folgt.“), Videos („Video folgt“), Dauern.
+- Lektionen 00 und 01: Entwurfstexte nach den Grundsätzen des Designsystems – fachlich prüfen.
+- Über uns: Namen, Fotos, Biografien. Impressum und Datenschutz: Angaben folgen.
+- „Anmelden“ führt vorerst zum Kurs.

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Kurs" height=440 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>LessonCard — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'hl-grid', style: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } },
+    h(H.LessonCard, { number: '00', title: 'Wie entsteht ein Ton?', phase: 'understand', duration: '2:10', status: 'done', href: '#' }, 'Was im Mund, an den Lippen und im Horn passiert.'),
+    h(H.LessonCard, { number: '01.1', title: 'Die Zungendichtung', phase: 'explore', duration: '3:40', status: 'new', href: '#' }, 'Ohne Dichtung kein konstanter Druck im Mundraum.'),
+    h(H.LessonCard, { number: '02.1', title: 'Luftmenge und Luftgeschwindigkeit', phase: 'train', duration: '4:05', status: 'locked', lockedHint: 'Wird nach Lektion 01 freigeschaltet.' })));
+</script>
+</body>
+</html>

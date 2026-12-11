@@ -1,0 +1,24 @@
+---
+/**
+ * Button (design/system/components/Button/README.md): Verb zuerst, kein Ausrufezeichen.
+ * primary höchstens einmal pro Ansicht (geprüft von tests/marke.spec.ts), secondary daneben, quiet im Text.
+ * size l nur im Hero. icon play startet ein Video, arrow führt zu einer anderen Seite.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Props = {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'quiet';
+  size?: 's' | 'm' | 'l';
+  icon?: 'arrow' | 'play';
+  type?: 'button' | 'submit';
+  class?: string;
+} & Omit<HTMLAttributes<'a'>, 'type'>;
+
+const { href, variant = 'primary', size = 'm', icon, type = 'button', class: className, ...rest } = Astro.props;
+const classes = ['hl-btn', `hl-btn--${variant}`, `hl-btn--${size}`, className];
+---
+{href
+  ? <a href={href} class:list={classes} {...rest}><span><slot /></span>{icon && <span class="hl-btn-icon"><Icon name={icon} /></span>}</a>
+  : <button type={type} class:list={classes} {...(rest as Record<string, unknown>)}><span><slot /></span>{icon && <span class="hl-btn-icon"><Icon name={icon} /></span>}</button>}

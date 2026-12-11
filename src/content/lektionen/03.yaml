@@ -1,0 +1,14 @@
+nummer: "03"
+titel: "Der 45°-Winkel von Zunge und Kiefer"
+titel_en: "The 45° angle of tongue and jaw"
+kurz: "45°-Achse"
+kurz_en: "45° axis"
+beschreibung: "Zunge nach hinten oben, Kiefer nach vorne unten."
+beschreibung_en: "Tongue back and up, jaw forward and down."
+status: locked
+# Videos sind Platzhalter, bis die Lektion produziert ist
+videos:
+  - { nummer: "03.1", phase: understand, titel: "Erklärung", titel_en: "Explanation", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "03.2", phase: explore, titel: "Erkunden", titel_en: "Exploring", dauer: "3:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "03.3", phase: train, titel: "Übung", titel_en: "Exercise", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }
+  - { nummer: "03.4", phase: apply, titel: "Am Horn", titel_en: "On the horn", dauer: "4:00", text: "Text folgt.", text_en: "Text to follow." }

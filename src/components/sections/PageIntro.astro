@@ -1,0 +1,31 @@
+---
+/**
+ * Kopf einfacher Unterseiten: Rubrik (eyebrow), Titel (display-l), Einleitung (lead), rechts optional ein Bild.
+ * Ruhig auf surface, getrennt durch eine Haarlinie – keine Farbfläche (Ruhe vor Reiz).
+ */
+interface Props { eyebrow: string; titel: string; lead?: string; kompakt?: boolean }
+const { eyebrow, titel, lead, kompakt = false } = Astro.props;
+---
+<section class:list={['intro', kompakt && 'intro--kompakt']}>
+  <div class="wrap intro__inner">
+    <div class="intro__text">
+      <span class="eyebrow eyebrow--brass">{eyebrow}</span>
+      <h1 class={kompakt ? 'heading-1' : 'display-l'}>{titel}</h1>
+      {lead && <p class="lead intro__lead">{lead}</p>}
+      <slot />
+    </div>
+    {Astro.slots.has('bild') && <div class="intro__bild"><slot name="bild" /></div>}
+  </div>
+</section>
+
+<style>
+  .intro { padding-block: var(--space-9) var(--space-8); border-bottom: 1px solid var(--line); }
+  .intro--kompakt { padding-block: var(--space-8) var(--space-7); }
+  .intro__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); align-items: end; }
+  .intro__text { display: grid; gap: var(--space-4); max-width: var(--measure); grid-column: 1; }
+  .intro__lead { color: var(--ink-muted); }
+  @media (max-width: 900px) {
+    .intro { padding-block: var(--space-8) var(--space-7); }
+    .intro__inner { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,16 @@
+<!-- @dsCard group="Aktionen" height=96 -->
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Button — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var H = window.HornLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'hl-row' },
+    h(H.Button, { variant: 'primary', size: 'l', icon: 'play' }, 'Mit Video 0 beginnen'),
+    h(H.Button, { variant: 'secondary' }, 'Die Methode'),
+    h(H.Button, { variant: 'quiet', icon: 'arrow' }, 'Zum Übungsvideo'),
+    h(H.Button, { variant: 'primary', size: 's', disabled: true }, 'Gesperrt')));
+</script>
+</body>
+</html>

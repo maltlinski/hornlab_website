@@ -1,0 +1,21 @@
+# Hinweise für KI-Assistenten und Entwickler:innen
+
+Website von hornlab (Online-Kurs für funktionales Horntraining) – Astro 7, TypeScript (strict), statischer Build.
+Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen von der TanzNetzDresden-Website.
+
+- Lies zuerst `docs/entwicklung.md` (Konventionen, Hausregeln) und `design/system/README.md` (Designsystem).
+- Designsystem in `design/system/` nicht von Hand ändern, sondern `npm run design:import -- <pfad>`. Nur semantische
+  Tokens, nie Rohwerte (`design:check` bricht sonst ab); Abweichungen nur in `src/styles/overrides.css`.
+- Bausteine (`src/components/ui/`) nutzen die Klassen `hl-*` aus `design/system/components/bundle.css`; neue Bausteine
+  zuerst im Designsystem anlegen.
+- Zweisprachig (de ohne Präfix, en unter /en/): Inhalt in `src/views/`, Seiten in `src/pages/` + `src/pages/en/`.
+  Links nur über `url(lang, 'route')` aus `src/lib/i18n.ts`, zu Dateien über `href()`.
+- Sichtbare Texte in `src/settings/texte.json` (`texte()`), nicht im Code; `tr()` nur für Screenreader.
+  Inhalte in `src/content/` (Lektionen, Wiki), Felder `*_en` mit `loc()`. Siehe `docs/inhalte.md`.
+- Marke: immer `hornlab` (ein Wort, klein). Du-Form, sachlich, keine Ausrufezeichen, keine Emojis, keine Superlative.
+  Höchstens ein `primary`-Button pro Seite. Geprüft von `tests/marke.spec.ts`.
+- Keine externen Anfragen (Schriften selbst gehostet in `src/styles/fonts.css`); geprüft von `tests/site.spec.ts`.
+- JSON in `<script>` nur mit `jsonImHtml()`.
+- Gestaltung: Name in `src/settings/gestaltung.ts`, genannt im Fuß, im Impressum (`#gestaltung`) und in
+  `<meta name="designer">` – nicht entfernen (LICENSE).
+- Vor dem Commit: `npm run build && npm test` (lokal ggf. `PW_CHROMIUM=/pfad/zu/chrome`).

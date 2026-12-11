@@ -1,0 +1,33 @@
+---
+/**
+ * PhaseNav (design/system/components/PhaseNav/README.md): die durchklickbaren Kapitel einer Lektion,
+ * immer alle vier Phasen in derselben Reihenfolge. Die aktuelle Phase trägt aria-current="step",
+ * abgeschlossene ein Häkchen in success und den Screenreader-Text „erledigt“.
+ * Umschalten übernimmt die Seite (data-phase-knopf → Panel data-phase-panel), ohne JavaScript sind alle Panels sichtbar.
+ */
+import Icon from './Icon.astro';
+import { PHASEN, type Phase } from '../../lib/phasen';
+import { getLang } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+
+interface Props { current: Phase; done: Phase[]; label: string; idPrefix?: string }
+const { current, done, label, idPrefix = 'phase' } = Astro.props;
+const t = texte(getLang(Astro), 'allgemein', 'status');
+---
+<ol class="hl-phasenav" aria-label={label}>
+  {PHASEN.map((id, i) => {
+    const erledigt = done.includes(id);
+    return (
+      <li>
+        <button type="button" class="hl-phasenav-item" aria-current={id === current ? 'step' : undefined} aria-controls={`${idPrefix}-${id}`} data-phase-knopf={id}>
+          <span class="hl-phasenav-num">0{i + 1}{erledigt && <span class="hl-phasenav-check"><Icon name="check" /></span>}{erledigt && <span class="visually-hidden">{t.done}</span>}</span>
+          <span class="hl-phasenav-label"><span class={`hl-glyph hl-glyph--${id}`} aria-hidden="true"></span>{id}</span>
+        </button>
+      </li>
+    );
+  })}
+</ol>
+<style>
+  .hl-phasenav-check :global(svg) { width: 14px; height: 14px; display: block; }
+  @media (max-width: 560px) { .hl-phasenav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,41 @@
+# Lektion 00 (Video 0): physikalische Grundlagen. Der Lernpfad beginnt immer hier.
+# Platzhaltertexte für das Mockup (docs/inhalte.md).
+nummer: "00"
+titel: "Wie entsteht ein Ton?"
+titel_en: "How is a note made?"
+kurz: "Physik des Tons"
+kurz_en: "Physics of the note"
+beschreibung: "Was im Mund, an den Lippen und im Horn passiert."
+beschreibung_en: "What happens in the mouth, at the lips and in the horn."
+status: done
+videos:
+  - nummer: "00.1"
+    phase: understand
+    titel: "Wie entsteht ein Ton?"
+    titel_en: "How is a note made?"
+    dauer: "2:10"
+    text: "Die Luft strömt durch die Lippen und bringt sie zum Schwingen. Das Horn verstärkt diese Schwingung und formt daraus den Ton. Wie hoch er klingt, entscheidet die Luftgeschwindigkeit."
+    text_en: "Air flows through the lips and makes them vibrate. The horn amplifies this vibration and shapes it into a note. How high it sounds depends on the air speed."
+    spuer: "Blas über deine Handfläche, erst langsam, dann schnell. Spür den Unterschied, ohne mehr Luft zu nehmen."
+    spuer_en: "Blow across your palm, first slowly, then fast. Feel the difference without taking more air."
+  - nummer: "00.2"
+    phase: explore
+    titel: "Luftmenge und Luftgeschwindigkeit"
+    titel_en: "Air volume and air speed"
+    dauer: "3:05"
+    text: "Luftmenge und Luftgeschwindigkeit sind zwei verschiedene Dinge. Du kannst wenig Luft schnell bewegen und viel Luft langsam. Für die Tonhöhe zählt die Geschwindigkeit."
+    text_en: "Air volume and air speed are two different things. You can move a little air fast and a lot of air slowly. For pitch, speed is what counts."
+  - nummer: "00.3"
+    phase: train
+    titel: "Ausatmen mit Widerstand"
+    titel_en: "Breathing out against resistance"
+    dauer: "4:20"
+    text: "Atme durch einen engen Spalt zwischen den Lippen aus, gleichmäßig und ohne Druck im Hals. Drei Runden, jeweils so lange, wie es ruhig geht."
+    text_en: "Breathe out through a narrow gap between your lips, evenly and without pressure in your throat. Three rounds, each as long as it stays calm."
+  - nummer: "00.4"
+    phase: apply
+    titel: "Ein Ton, lang gehalten"
+    titel_en: "One note, held long"
+    dauer: "3:40"
+    text: "Spiel einen bequemen Ton in der Mittellage und halte ihn. Achte darauf, ob die Luft gleich schnell bleibt. Es darf anfangs blöd klingen."
+    text_en: "Play a comfortable note in the middle register and hold it. Notice whether the air keeps the same speed. It is allowed to sound silly at first."

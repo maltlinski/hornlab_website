@@ -1,0 +1,51 @@
+---
+/**
+ * Wiki: Begriffe der Methode (src/content/wiki/begriffe.yaml), alphabetisch in der Sprache der Seite.
+ * Jeder Begriff hat eine Sprungmarke (/wiki/#zungendichtung), damit Lektionen darauf verlinken können.
+ */
+import { getCollection } from 'astro:content';
+import Page from '../layouts/Page.astro';
+import PageIntro from '../components/sections/PageIntro.astro';
+import { getLang, loc, url } from '../lib/i18n';
+import { texte } from '../lib/texte';
+
+const lang = getLang(Astro);
+const k = texte(lang, 'wiki', 'kopf');
+const eintraege = (await getCollection('wiki')).map((e) => ({ id: e.id, ...e.data }));
+const name = (e: (typeof eintraege)[number]) => (lang === 'en' ? e.begriff_en : e.begriff);
+const sortiert = [...eintraege].sort((a, b) => name(a).localeCompare(name(b), lang));
+const nachId = new Map(eintraege.map((e) => [e.id, e]));
+---
+<Page route="wiki" title={k.titel} description={k.lead}>
+  <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
+  <section class="abschnitt">
+    <div class="wrap">
+      <dl class="wiki">
+        {sortiert.map((e) => (
+          <div class="wiki__eintrag" id={e.id}>
+            <dt class="heading-3">{name(e)}{lang === 'de' && <span class="data muted wiki__en" lang="en">{e.begriff_en}</span>}</dt>
+            <dd>
+              <p class="body">{loc(e, 'text', lang)}</p>
+              {e.siehe.length > 0 && (
+                <p class="body-s wiki__siehe">
+                  <span class="eyebrow">{k.siehe}</span>
+                  {e.siehe.filter((id) => nachId.has(id)).map((id, i) => <>{i > 0 && ', '}<a href={url(lang, 'wiki', `#${id}`)}>{name(nachId.get(id)!)}</a></>)}
+                </p>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .wiki { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .wiki__eintrag { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); scroll-margin-top: calc(var(--nav-height) + var(--space-5)); }
+  .wiki__eintrag:target { border-color: var(--ink); }
+  .wiki__eintrag dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+  .wiki__eintrag dd { margin: 0; display: grid; gap: var(--space-3); }
+  .wiki__siehe { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+  @media (max-width: 760px) { .wiki { grid-template-columns: 1fr; } }
+</style>
