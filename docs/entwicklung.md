@@ -15,13 +15,14 @@ Das Gerüst stammt aus der Website des TanzNetzDresden e.V. und folgt denselben 
 | Designsystem als Quelle der Wahrheit, Prüfung vor jedem Build, Import-Skript | `design/`, `scripts/design-check.mjs`, `scripts/design-import.mjs` |
 | Schriften selbst gehostet (WOFF2 über @fontsource), Vorabladen der zwei wichtigsten | `src/styles/fonts.css`, `src/layouts/Base.astro` |
 | Seitenwechsel mit Vorausladen und `@view-transition` | `astro.config.mjs` (prefetch), Kopf in `Base.astro` |
+| Weiches Scrollen (Lenis) und Animations-Basis (GSAP, ScrollTrigger, SplitText) | `src/scripts/`, siehe [Bewegung](#bewegung) |
 | JSON in `<script>` nur mit `jsonImHtml()` | `src/lib/json-im-html.ts` |
 | Urhebernennung der Gestaltung (Fuß, Impressum, `<meta name="designer">`) | `src/settings/gestaltung.ts` |
 | Tests: jede Seite lädt ohne Fehler, ohne externe Anfragen, ohne seitliches Scrollen, axe (WCAG 2.1 AA), Computer und Handy | `tests/site.spec.ts`, `playwright.config.ts` |
 | CI und Veröffentlichung auf GitHub Pages | `docs/github-workflows/` (Vorlagen, von Hand nach `.github/workflows/`) |
 
 Bewusst **nicht** übernommen (noch nicht nötig): Supabase und interner Bereich, Redaktion, News, Kalender,
-Einwilligung für externe Dienste, GSAP/Lenis. Kommt ein Login für den Kurs, ist der interne Bereich der
+Einwilligung für externe Dienste. Kommt ein Login für den Kurs, ist der interne Bereich der
 TanzNetz-Website die Vorlage (Supabase mit Row Level Security, `PUBLIC_SUPABASE_*` im `env`-Schema).
 
 ## Grundsätze
@@ -55,6 +56,37 @@ Vollständig in [design/system/README.md](../design/system/README.md); Ablauf be
   bleiben hell.
 - **Marke:** immer `hornlab`, ein Wort, klein. Texte in Du-Form, sachlich, ohne Ausrufezeichen und Emojis
   (geprüft von `tests/marke.spec.ts`).
+
+## Bewegung
+
+Grundlage ist die Regel des Designsystems: **Bewegung erklärt, sie schmückt nicht.** Nichts bewegt sich von selbst
+(keine Schleifen), jede Animation läuft höchstens einmal oder auf Knopfdruck. Bei `prefers-reduced-motion` passiert
+nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen den Endzustand mit Pfeil.
+
+| Was | Wo | Takt |
+|---|---|---|
+| Regeln, Kurven, Dauern aus den Tokens (`dauer('explain')`) | `src/scripts/bewegung.ts` | `EASE` = ease-out, `ERKLAEREN` = ease-in-out |
+| GSAP ohne / mit ScrollTrigger (an Lenis gekoppelt) | `src/scripts/gsap-kern.ts`, `src/scripts/gsap.ts` | – |
+| Weiches Scrollen, Sprungmarken gleiten (`gleitenZu()`), Fokus springt mit | `src/scripts/smooth-scroll.ts` | `LERP` 0,1, `ANKER_DAUER` 1,2 s |
+| Alles zusammen, einmal je Seite aus `Base.astro` | `src/scripts/seite.ts` | – |
+| Auftritt der Köpfe (Startseite, `PageIntro`, Lektion): Rubrik, Titel Wort für Wort, dann der Rest | `src/scripts/auftritt.ts`, `data-kopf-auftritt` / `-vor` / `-titel` / `-folgt` | `AUFTRITT` |
+| Bildfläche der Startseite: Flächen legen sich hin, Ringe breiten sich vom Schallbecher aus | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
+| Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
+| Lernpfad füllt sich Station für Station; Luft-Icon im Spür-Moment zeichnet sich | `data-zeichnen` → Klasse `is-in`, CSS in `PathProgress.astro` und `global.css` | duration-slow / duration-explain |
+| Mundraum: Zungenhub, Luftstrom, 45°-Achse; „Noch einmal ansehen“ | `src/scripts/mundraum.ts`, `Mundraum.astro` | duration-explain |
+| Phasen einer Lektion: neuer Inhalt steigt kurz auf; Link auf eine Phase gleitet zur PhaseNav | Skript in `LektionView.astro` | duration-base |
+| Übungsmodus blendet über (View Transition) | Skript in `LektionView.astro` | duration-slow |
+| Hover der Einstiegskarten: Viertelscheibe wächst leicht | `global.css` | duration-slow |
+
+**Kein Aufblitzen, nie unsichtbar:** `Base.astro` setzt vor dem ersten Bild die Klasse `bewegung` (nur wenn Bewegung
+erlaubt ist). Damit hält `global.css` die Teile, die auftreten (`data-kopf-*`, `data-vorab-aus`), unsichtbar, bis
+`seite.ts` die Anfangszustände gesetzt hat und `bewegung-bereit` setzt. Startet das Skript nicht, nimmt `Base.astro`
+`bewegung` nach 2,5 s wieder weg. Eingeblendet wird nur, was beim Aufrufen unterhalb des Bildschirms liegt, und nur
+über `opacity` – Links darin bleiben mit der Tastatur erreichbar. Fehler in einer Animation fängt `seite.ts` ab.
+
+**Neue Animation:** erst fragen, was sie erklärt. Dann Dauer und Kurve aus `bewegung.ts`, Anfangszustand mit GSAP
+(`from`/`fromTo`) oder an `.bewegung` gebunden, Test in `tests/bewegung.spec.ts`. Das Logo bewegt sich nie
+(Logo-README: keine Effekte).
 
 ## Bausteine
 

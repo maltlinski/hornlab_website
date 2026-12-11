@@ -2,7 +2,8 @@
 /**
  * Grundgerüst jeder Seite: Kopf (Titel, Beschreibung, hreflang, Open Graph, Favicon, Schriften vorab),
  * Tokens und Bausteine aus dem Designsystem, Sprungmarke zum Inhalt.
- * Übernommen aus der TanzNetzDresden-Website (View Transitions, Vorausladen, ld+json mit jsonImHtml()).
+ * Übernommen aus der TanzNetzDresden-Website (View Transitions, Vorausladen, ld+json mit jsonImHtml(),
+ * weiches Scrollen mit Lenis, Bewegung mit GSAP: src/scripts/seite.ts).
  */
 import '../styles/global.css';
 // Stile der Bausteine (hl-*) direkt aus dem Designsystem; die Google-Fonts-Zeile darin entfernt astro.config.mjs
@@ -71,7 +72,16 @@ const jsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // js: Skripte laufen. bewegung: Bewegung erlaubt – global.css hält die Teile, die auftreten, bis zum Start
+      // des Skripts (seite.ts setzt „bewegung-bereit“) unsichtbar; startet es nicht, ist nach 2,5 s alles sichtbar.
+      (function (h) {
+        h.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        h.classList.add('bewegung');
+        setTimeout(function () { if (!h.classList.contains('bewegung-bereit')) h.classList.remove('bewegung'); }, 2500);
+      })(document.documentElement);
+    </script>
     {uebungsmodus && (
       <script is:inline>
         // Übungsmodus (dunkles Theme) nur im Kursbereich; die Wahl gilt schon vor dem ersten Bild (kein Aufblitzen)
@@ -84,5 +94,9 @@ const jsonLd = {
   <body>
     <a class="skip-link" href="#inhalt">{t.skip}</a>
     <slot />
+    <script>
+      // weiches Scrollen und Bewegung jeder Seite (src/scripts/seite.ts)
+      import '../scripts/seite';
+    </script>
   </body>
 </html>

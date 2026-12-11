@@ -3,21 +3,25 @@
  * Bildfläche des Hero, nach dem Cover des Designsystems (design/system/components/Cover/preview.html):
  * eine hohe Messing-Fläche (das Horn), Terrakotta (Handeln), einmal Hellblau (Luft), dazu die dunkle Fläche mit
  * drei Viertelringen als Klangfront aus dem Schallbecher. Alle Farben über Tokens.
+ * Auftritt beim Aufrufen: src/scripts/cover.ts (Flächen data-cover-flaeche, Ringe data-cover-ring).
  */
 ---
-<svg class="cover" viewBox="0 -32 512 304" aria-hidden="true" focusable="false">
+<svg class="cover" data-cover data-vorab-aus viewBox="0 -32 512 304" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="cover-clip"><rect x="320" y="48" width="192" height="192" rx="24" /></clipPath>
   </defs>
-  <rect class="c-brass" x="0" y="-32" width="144" height="272" rx="24" />
-  <rect class="c-air" x="160" y="32" width="64" height="48" rx="14" />
-  <rect class="c-clay" x="160" y="96" width="144" height="144" rx="24" />
-  <path class="c-ground" d="M304 96 V160 A64 64 0 0 1 240 96 Z" />
-  <rect class="c-inv" x="320" y="48" width="192" height="192" rx="24" />
+  <rect class="c-brass" data-cover-flaeche x="0" y="-32" width="144" height="272" rx="24" />
+  <rect class="c-air" data-cover-flaeche x="160" y="32" width="64" height="48" rx="14" />
+  <g data-cover-flaeche>
+    <rect class="c-clay" x="160" y="96" width="144" height="144" rx="24" />
+    <path class="c-ground" d="M304 96 V160 A64 64 0 0 1 240 96 Z" />
+  </g>
+  <rect class="c-inv" data-cover-flaeche x="320" y="48" width="192" height="192" rx="24" />
   <g clip-path="url(#cover-clip)">
-    <path class="c-brass c-ring c-ring--3" d="M320 240 H464 A144 144 0 0 0 320 96 Z" />
-    <path class="c-inv" d="M320 240 H424 A104 104 0 0 0 320 136 Z" />
-    <path class="c-brass c-ring c-ring--1" d="M320 240 H384 A64 64 0 0 0 320 176 Z" />
+    <!-- Reihenfolge der Ebenen: großer Ring unten; die Animation beginnt mit dem kleinsten (stagger from: 'end') -->
+    <path class="c-brass c-ring c-ring--3" data-cover-ring d="M320 240 H464 A144 144 0 0 0 320 96 Z" />
+    <path class="c-inv c-ring c-ring--2" data-cover-ring d="M320 240 H424 A104 104 0 0 0 320 136 Z" />
+    <path class="c-brass c-ring c-ring--1" data-cover-ring d="M320 240 H384 A64 64 0 0 0 320 176 Z" />
   </g>
 </svg>
 

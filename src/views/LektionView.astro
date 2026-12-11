@@ -40,10 +40,10 @@ const train = lektion.videos.find((v) => v.phase === 'train');
         </label>
       </div>
 
-      <header class="lektion__kopf">
-        <span class="eyebrow eyebrow--brass">{fuellen(t.eyebrow, { n: lektion.nummer })} · <span class="data">{gesamtdauer(lektion)} min</span></span>
-        <h1 class="heading-1">{loc(lektion, 'titel', lang)}</h1>
-        <p class="lead muted">{loc(lektion, 'beschreibung', lang)}</p>
+      <header class="lektion__kopf" data-kopf-auftritt>
+        <span class="eyebrow eyebrow--brass" data-kopf-vor>{fuellen(t.eyebrow, { n: lektion.nummer })} · <span class="data">{gesamtdauer(lektion)} min</span></span>
+        <h1 class="heading-1" data-kopf-titel>{loc(lektion, 'titel', lang)}</h1>
+        <p class="lead muted" data-kopf-folgt>{loc(lektion, 'beschreibung', lang)}</p>
       </header>
 
       <PhaseNav current={current} done={done} label={sr.phasen} />
@@ -109,7 +109,7 @@ const train = lektion.videos.find((v) => v.phase === 'train');
   .modus__schalter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :global(html:not(.js)) .modus { display: none; }
 
-  .panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); margin-top: var(--space-6); scroll-margin-top: calc(var(--nav-height) + var(--space-5)); }
+  .panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); margin-top: var(--space-6); scroll-margin-top: var(--space-2); }
   :global(.js) .panel[hidden] { display: none; }
   .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background: var(--surface-sunken); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
   .video__play { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
@@ -127,31 +127,47 @@ const train = lektion.videos.find((v) => v.phase === 'train');
 </style>
 
 <script>
-  // Phasen umschalten (PhaseNav): ein Panel sichtbar, aria-current="step" am Knopf, Adresse #phase-… merkt sich die Phase
+  import { gsap, EASE, dauer, motionOk } from '../scripts/gsap-kern';
+  import { gleitenZu } from '../scripts/smooth-scroll';
+
+  // Phasen umschalten (PhaseNav): ein Panel sichtbar, aria-current="step" am Knopf, Adresse #phase-… merkt sich die Phase.
+  // Bewegung: der Inhalt der neuen Phase steigt kurz auf (Tabs: duration-base, Designsystem „Bewegung“).
   const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('[data-phase-knopf]')];
   const panels = [...document.querySelectorAll<HTMLElement>('[data-phase-panel]')];
+  let aktuell = '';
   const zeigen = (phase: string, fokus = false) => {
-    if (!panels.some((p) => p.dataset.phasePanel === phase)) return;
+    const panel = panels.find((p) => p.dataset.phasePanel === phase);
+    if (!panel) return;
     for (const k of knoepfe) {
       if (k.dataset.phaseKnopf === phase) k.setAttribute('aria-current', 'step');
       else k.removeAttribute('aria-current');
     }
-    for (const p of panels) p.hidden = p.dataset.phasePanel !== phase;
-    // nach einem Link auf eine Phase: zur Leiste der Phasen, damit man sieht, wo man ist
-    if (fokus) document.querySelector('.hl-phasenav')?.scrollIntoView({ block: 'start' });
+    for (const p of panels) p.hidden = p !== panel;
+    if (aktuell && aktuell !== phase && motionOk()) {
+      gsap.fromTo(panel.children, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: dauer('base') * 2, ease: EASE, stagger: 0.06, overwrite: true, clearProps: 'transform,opacity,visibility' });
+    }
+    aktuell = phase;
+    // nach einem Link auf eine Phase: zur Leiste der Phasen gleiten, damit man sieht, wo man ist
+    const leiste = document.querySelector<HTMLElement>('.hl-phasenav');
+    if (fokus && leiste) gleitenZu(leiste);
   };
   for (const k of knoepfe) k.addEventListener('click', () => { zeigen(k.dataset.phaseKnopf!); history.replaceState(null, '', `#phase-${k.dataset.phaseKnopf}`); });
   const ausAdresse = (fokus: boolean) => zeigen(location.hash.replace('#phase-', '') || knoepfe.find((k) => k.getAttribute('aria-current'))?.dataset.phaseKnopf || 'understand', fokus);
   window.addEventListener('hashchange', () => ausAdresse(true));
   ausAdresse(false);
 
-  // Übungsmodus: dunkles Theme für den Kursbereich, gespeichert (Base.astro setzt es vor dem ersten Bild)
+  // Übungsmodus: dunkles Theme für den Kursbereich, gespeichert (Base.astro setzt es vor dem ersten Bild).
+  // Der Wechsel blendet über (View Transition, duration-slow aus global.css), wo der Browser es kann.
   const schalter = document.querySelector<HTMLInputElement>('[data-uebungsmodus]');
   if (schalter) {
     schalter.checked = document.documentElement.dataset.theme === 'dark';
-    schalter.addEventListener('change', () => {
+    const anwenden = () => {
       if (schalter.checked) document.documentElement.dataset.theme = 'dark';
       else delete document.documentElement.dataset.theme;
+    };
+    schalter.addEventListener('change', () => {
+      if (motionOk() && document.startViewTransition) document.startViewTransition(anwenden);
+      else anwenden();
       try { localStorage.setItem('hornlab-theme', schalter.checked ? 'dark' : 'light'); } catch {}
     });
   }

@@ -3,12 +3,23 @@
  * Illustration „Querschnitt Mundraum“ (Bildsprache des Designsystems): reduzierte Linien in ink (2px),
  * Flächen in brass (Instrument), clay (Muskulatur, Bewegung) und air (Luftstrom). Die 45°-Achse von Zunge
  * (nach hinten oben) und Kiefer (nach vorne unten) ist das einzige grafische Prinzip neben der Viertelscheibe.
- * Steht still: Nichts bewegt sich von selbst (Designsystem „Bewegung“). Mockup-Skizze: die endgültige Illustration kommt aus dem Branding.
+ * Bewegt sich nur einmal, wenn sie ins Bild kommt, und auf Knopfdruck (src/scripts/mundraum.ts: Zungenhub,
+ * Luftstrom, 45°-Achse); sonst steht sie still. Ohne Skript oder bei „Bewegung reduzieren“: Endzustand mit Pfeil.
+ * Mockup-Skizze: die endgültige Illustration kommt aus dem Branding.
  */
 interface Props { labels: { dichtung: string; luft: string; kiefer: string; zunge: string }; titel: string }
 const { labels, titel } = Astro.props;
 ---
-<svg class="mundraum" viewBox="0 0 480 320" role="img" aria-label={titel}>
+<svg class="mundraum" data-mundraum data-vorab-aus viewBox="0 0 480 320" role="img" aria-label={titel}>
+  <defs>
+    <!-- Masken zum Zeichnen der gestrichelten Linien: eine volle Linie (pathLength 1) läuft von 0 bis 1 -->
+    <mask id="m-luft-maske" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="320">
+      <path data-m-luft-maske d="M380 112 Q300 92 230 104 Q170 116 120 140 Q92 150 60 152" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="1 1" />
+    </mask>
+    <mask id="m-achse-maske" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="320">
+      <path data-m-achse-maske d="M196 268 L316 148" pathLength="1" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="1 1" />
+    </mask>
+  </defs>
   <!-- Mundstück und Rohr (Instrument, Messing) -->
   <path class="m-brass" d="M0 138 H40 Q52 138 56 146 L62 158 Q66 166 54 166 H0 Z" />
   <!-- Gaumen und obere Zahnreihe -->
@@ -17,22 +28,24 @@ const { labels, titel } = Astro.props;
   <rect class="m-tooth" x="196" y="78" width="20" height="18" rx="4" />
   <rect class="m-tooth" x="222" y="76" width="20" height="18" rx="4" />
   <!-- Zunge: hebt sich nach hinten oben bis an die Backenzähne -->
-  <path class="m-clay" d="M96 196 Q120 168 168 150 Q200 120 232 100 Q300 84 360 120 Q400 150 404 210 Q300 232 180 224 Q120 220 96 196 Z" />
+  <path class="m-clay" data-m-zunge d="M96 196 Q120 168 168 150 Q200 120 232 100 Q300 84 360 120 Q400 150 404 210 Q300 232 180 224 Q120 220 96 196 Z" />
   <!-- Unterkiefer -->
   <path class="m-line" d="M70 176 Q90 250 200 262 Q320 270 404 222" />
   <!-- Luftstrom: vom hinteren Mundraum durch den Kanal zu den Lippen -->
-  <path class="m-air" d="M380 112 Q300 92 230 104 Q170 116 120 140 Q92 150 60 152" />
-  <path class="m-air m-air--pfeil" d="M72 144 L58 152 L72 160" />
+  <path class="m-air" mask="url(#m-luft-maske)" d="M380 112 Q300 92 230 104 Q170 116 120 140 Q92 150 60 152" />
+  <path class="m-air m-air--pfeil" data-m-luft-pfeil d="M72 144 L58 152 L72 160" />
   <!-- 45°-Achse: Zunge nach hinten oben, Kiefer nach vorne unten -->
-  <path class="m-achse" d="M196 268 L316 148" />
-  <path class="m-line m-line--fein" d="M306 148 H316 V158" />
-  <path class="m-line m-line--fein" d="M206 268 H196 V258" />
-  <text class="m-label" x="326" y="146">45°</text>
+  <path class="m-achse" mask="url(#m-achse-maske)" d="M196 268 L316 148" />
+  <g data-m-achse-rest>
+    <path class="m-line m-line--fein" d="M306 148 H316 V158" />
+    <path class="m-line m-line--fein" d="M206 268 H196 V258" />
+    <text class="m-label" x="326" y="146">45°</text>
+  </g>
   <text class="m-label" x="252" y="58">{labels.dichtung}</text>
   <path class="m-line m-line--fein" d="M248 62 L232 74" />
-  <text class="m-label" x="300" y="200">{labels.zunge}</text>
+  <text class="m-label" data-m-label-zunge x="300" y="200">{labels.zunge}</text>
   <text class="m-label" x="216" y="300">{labels.kiefer}</text>
-  <text class="m-label m-label--luft" x="4" y="128">{labels.luft}</text>
+  <text class="m-label m-label--luft" data-m-label-luft x="4" y="128">{labels.luft}</text>
 </svg>
 
 <style>

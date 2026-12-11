@@ -21,7 +21,7 @@ const team = [t.rolle1, t.rolle2, t.rolle3];
       <h2 class="heading-2 team__titel" id="team">{t.titel}</h2>
       <ul class="raster-3 team">
         {team.map((rolle) => (
-          <li class="person">
+          <li class="person" data-einblenden>
             <div class="person__foto schraffur" aria-hidden="true"></div>
             <div class="person__text">
               <span class="eyebrow">{rolle}</span>

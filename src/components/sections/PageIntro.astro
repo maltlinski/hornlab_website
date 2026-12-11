@@ -2,19 +2,20 @@
 /**
  * Kopf einfacher Unterseiten: Rubrik (eyebrow), Titel (display-l), Einleitung (lead), rechts optional ein Bild.
  * Ruhig auf surface, getrennt durch eine Haarlinie – keine Farbfläche (Ruhe vor Reiz).
+ * Auftritt beim Aufrufen: src/scripts/auftritt.ts (data-kopf-vor / -titel / -folgt).
  */
 interface Props { eyebrow: string; titel: string; lead?: string; kompakt?: boolean }
 const { eyebrow, titel, lead, kompakt = false } = Astro.props;
 ---
-<section class:list={['intro', kompakt && 'intro--kompakt']}>
+<section class:list={['intro', kompakt && 'intro--kompakt']} data-kopf-auftritt>
   <div class="wrap intro__inner">
     <div class="intro__text">
-      <span class="eyebrow eyebrow--brass">{eyebrow}</span>
-      <h1 class={kompakt ? 'heading-1' : 'display-l'}>{titel}</h1>
-      {lead && <p class="lead intro__lead">{lead}</p>}
-      <slot />
+      <span class="eyebrow eyebrow--brass" data-kopf-vor>{eyebrow}</span>
+      <h1 class={kompakt ? 'heading-1' : 'display-l'} data-kopf-titel>{titel}</h1>
+      {lead && <p class="lead intro__lead" data-kopf-folgt>{lead}</p>}
+      {Astro.slots.has('default') && <div class="intro__mehr" data-kopf-folgt><slot /></div>}
     </div>
-    {Astro.slots.has('bild') && <div class="intro__bild"><slot name="bild" /></div>}
+    {Astro.slots.has('bild') && <div class="intro__bild" data-kopf-folgt><slot name="bild" /></div>}
   </div>
 </section>
 

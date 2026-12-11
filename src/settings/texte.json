@@ -336,6 +336,10 @@
             "de": "Abb. 1 · Querschnitt Mundraum: Zunge (Terrakotta) und Kiefer im 45°-Winkel, Luftstrom (Hellblau) zum Mundstück",
             "en": "Fig. 1 · Cross-section of the oral cavity: tongue (terracotta) and jaw at 45°, air stream (light blue) to the mouthpiece"
           },
+          "abspielen": {
+            "de": "Noch einmal ansehen",
+            "en": "Watch again"
+          },
           "label_luft": {
             "de": "Luftstrom",
             "en": "Air stream"

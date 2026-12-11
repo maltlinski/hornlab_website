@@ -34,7 +34,7 @@ const labels = {
 
   <section class="abschnitt" aria-labelledby="mundraum">
     <div class="wrap zwei">
-      <div class="prose">
+      <div class="prose" data-einblenden>
         <h2 class="heading-2" id="mundraum">{m.titel}</h2>
         <p>{m.text1}</p>
         <p>{m.text2}</p>
@@ -43,7 +43,10 @@ const labels = {
       </div>
       <figure class="abb">
         <Mundraum labels={labels} titel={m.abb} />
-        <figcaption class="caption muted">{m.abb}</figcaption>
+        <figcaption class="abb__unter">
+          <span class="caption muted">{m.abb}</span>
+          <Button variant="quiet" size="s" icon="play" data-mundraum-abspielen data-nur-mit-bewegung>{m.abspielen}</Button>
+        </figcaption>
       </figure>
     </div>
     <div class="wrap">
@@ -56,7 +59,7 @@ const labels = {
 
   <section class="abschnitt abschnitt--sunken" aria-labelledby="phasen">
     <div class="wrap">
-      <div class="abschnitt__kopf">
+      <div class="abschnitt__kopf" data-einblenden>
         <h2 class="heading-2" id="phasen">{ph.titel}</h2>
         <p class="lead">{ph.lead}</p>
       </div>
@@ -75,6 +78,7 @@ const labels = {
 <style>
   .zwei { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-8); align-items: start; }
   .abb { margin: 0; padding: var(--space-6); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); display: grid; gap: var(--space-4); }
+  .abb__unter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
   .wrap > :global(.hl-feel) { margin-top: var(--space-8); }
   .phasenliste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
   .phasenliste li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--space-5); align-items: center; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }

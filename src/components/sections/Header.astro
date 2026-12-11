@@ -1,7 +1,8 @@
 ---
 /**
  * Kopfleiste: Logo, Hauptnavigation, Sprachumschalter, Anmelden. Auf surface-raised mit Haarlinie (Designsystem
- * „Raum und Layout“, Höhe nav-height). Auf schmalen Bildschirmen klappt die Navigation über „Menü“ auf.
+ * „Raum und Layout“). Das Logo ist groß gesetzt (--logo-kopf in global.css), die Leiste so hoch,
+ * dass rundum die Schutzzone frei bleibt (mindestens nav-height). Auf schmalen Bildschirmen klappt die Navigation über „Menü“ auf.
  */
 import Logo from '../ui/Logo.astro';
 import Button from '../ui/Button.astro';
@@ -32,7 +33,7 @@ const pfad = Astro.url.pathname.replace(/\/?$/, '/');
 <header class="site-header" data-header>
   <div class="wrap site-header__inner">
     <a href={url(lang, 'home')} class="site-header__logo" aria-label={t.home}>
-      <Logo size={32} />
+      <Logo size={44} class="site-header__marke" />
     </a>
     <button type="button" class="site-header__toggle hl-btn hl-btn--quiet hl-btn--s" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
       <span>{t.menue}</span>
@@ -56,8 +57,12 @@ const pfad = Astro.url.pathname.replace(/\/?$/, '/');
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 50; background: var(--surface-raised); border-bottom: 1px solid var(--line); }
-  .site-header__inner { display: flex; align-items: center; gap: var(--space-5); min-height: var(--nav-height); }
-  .site-header__logo { display: inline-flex; color: var(--ink); text-decoration: none; margin-right: auto; padding-block: var(--space-2); }
+  .site-header__inner { display: flex; align-items: center; gap: var(--space-5); min-height: var(--kopf-hoehe); }
+  .site-header__logo { display: inline-flex; color: var(--ink); text-decoration: none; margin-right: auto; }
+  /* Größe aus --logo-kopf (global.css), mobil kleiner; die Leiste ist so hoch, dass die Schutzzone frei bleibt */
+  .site-header__logo :global(.site-header__marke) { gap: calc(var(--logo-kopf) * 0.12); }
+  .site-header__logo :global(.hl-mark) { width: var(--logo-kopf); height: var(--logo-kopf); }
+  .site-header__logo :global(.hl-logo-word) { font-size: calc(var(--logo-kopf) * 0.5); }
   .site-header__menu { display: flex; align-items: center; gap: var(--space-6); }
   .site-nav { display: flex; gap: var(--space-1); }
   .site-nav__link { display: inline-flex; align-items: center; min-height: var(--control-m); padding-inline: var(--space-3); border-radius: var(--radius-pill);

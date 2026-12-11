@@ -23,6 +23,8 @@ const svg = icons[name]
   .replace(/#2B2420/gi, 'currentColor')
   .replace('<svg ', `<svg aria-hidden="true" focusable="false" class="${className}" `)
   // Play ist in Bausteinen gefüllt (wie im Designsystem)
-  .replace(filled ? /<path d="M8 5\.5v13l10-6\.5z"/ : /$^/, '<path fill="currentColor" d="M8 5.5v13l10-6.5z"');
+  .replace(filled ? /<path d="M8 5\.5v13l10-6\.5z"/ : /$^/, '<path fill="currentColor" d="M8 5.5v13l10-6.5z"')
+  // pathLength 1: Linien lassen sich mit stroke-dashoffset zeichnen (Spür-Moment), sonst ohne Wirkung
+  .replaceAll('<path ', '<path pathLength="1" ');
 ---
 <Fragment set:html={svg} />
