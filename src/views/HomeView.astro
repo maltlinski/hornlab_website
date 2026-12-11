@@ -37,13 +37,13 @@ const prinzipien = [
 ] as const;
 ---
 <Page route="home">
-  <section class="hero">
+  <section class="hero" data-kopf-auftritt>
     <div class="wrap hero__inner">
       <div class="hero__text">
-        <span class="eyebrow eyebrow--brass">{hero.eyebrow}</span>
-        <h1 class="display-xl">{hero.titel}</h1>
-        <p class="lead hero__lead">{hero.lead}</p>
-        <div class="knoepfe hero__knoepfe">
+        <span class="eyebrow eyebrow--brass" data-kopf-vor>{hero.eyebrow}</span>
+        <h1 class="display-xl" data-kopf-titel>{hero.titel}</h1>
+        <p class="lead hero__lead" data-kopf-folgt>{hero.lead}</p>
+        <div class="knoepfe hero__knoepfe" data-kopf-folgt>
           <Button size="l" icon="play" href={url(lang, 'kurs', `${erste.nummer}/`)}>{hero.start}</Button>
           <Button size="l" variant="secondary" icon="arrow" href={url(lang, 'methode')}>{hero.methode}</Button>
         </div>
@@ -54,7 +54,7 @@ const prinzipien = [
 
   <section class="abschnitt" aria-labelledby="einstiege">
     <div class="wrap">
-      <div class="abschnitt__kopf">
+      <div class="abschnitt__kopf" data-einblenden>
         <span class="eyebrow">{ein.eyebrow}</span>
         <h2 class="heading-2" id="einstiege">{ein.titel}</h2>
       </div>
@@ -68,13 +68,13 @@ const prinzipien = [
 
   <section class="abschnitt abschnitt--sunken" aria-labelledby="prinzip">
     <div class="wrap">
-      <div class="abschnitt__kopf">
+      <div class="abschnitt__kopf" data-einblenden>
         <span class="eyebrow">{pr.eyebrow}</span>
         <h2 class="heading-2" id="prinzip">{pr.titel}</h2>
       </div>
       <ul class="raster-3 prinzipien">
         {prinzipien.map((p) => (
-          <li class="prinzip">
+          <li class="prinzip" data-einblenden>
             <span class="prinzip__icon"><Icon name={p.icon} /></span>
             <h3 class="heading-4">{p.titel}</h3>
             <p class="body-s muted">{p.text}</p>
@@ -90,14 +90,14 @@ const prinzipien = [
 
   <section class="abschnitt" aria-labelledby="phasen">
     <div class="wrap">
-      <div class="abschnitt__kopf">
+      <div class="abschnitt__kopf" data-einblenden>
         <span class="eyebrow">{ph.eyebrow}</span>
         <h2 class="heading-2" id="phasen">{ph.titel}</h2>
         <p class="lead">{ph.lead}</p>
       </div>
       <ol class="phasen">
         {PHASEN.map((p, i) => (
-          <li class="phase">
+          <li class="phase" data-einblenden>
             <span class="data muted">0{i + 1}</span>
             <PhaseTag phase={p} />
             <p class="body-s">{phText[p]}</p>
@@ -109,7 +109,7 @@ const prinzipien = [
 
   <section class="abschnitt abschnitt--sunken" aria-labelledby="pfad">
     <div class="wrap">
-      <div class="abschnitt__kopf">
+      <div class="abschnitt__kopf" data-einblenden>
         <span class="eyebrow">{pf.eyebrow}</span>
         <h2 class="heading-2" id="pfad">{pf.titel}</h2>
         <p class="lead">{pf.lead}</p>
@@ -126,7 +126,7 @@ const prinzipien = [
             lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
         ))}
       </div>
-      <div class="knoepfe pfad__mehr">
+      <div class="knoepfe pfad__mehr" data-einblenden>
         <Button variant="secondary" icon="arrow" href={url(lang, 'kurs')}>{fuellen(pf.alle, { n: lektionen.length })}</Button>
       </div>
     </div>

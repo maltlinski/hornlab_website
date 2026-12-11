@@ -14,6 +14,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
   Inhalte in `src/content/` (Lektionen, Wiki), Felder `*_en` mit `loc()`. Siehe `docs/inhalte.md`.
 - Marke: immer `hornlab` (ein Wort, klein). Du-Form, sachlich, keine Ausrufezeichen, keine Emojis, keine Superlative.
   Höchstens ein `primary`-Button pro Seite. Geprüft von `tests/marke.spec.ts`.
+- Bewegung: Lenis + GSAP (`src/scripts/`, Einstieg `seite.ts` aus `Base.astro`). Bewegung erklärt, nichts läuft in
+  Schleife, `prefers-reduced-motion` schaltet alles ab; Dauern/Kurven aus `bewegung.ts`. Attribute `data-kopf-auftritt`,
+  `data-einblenden`, `data-zeichnen`, `data-vorab-aus`. Siehe `docs/entwicklung.md#bewegung`, Test `tests/bewegung.spec.ts`.
 - Keine externen Anfragen (Schriften selbst gehostet in `src/styles/fonts.css`); geprüft von `tests/site.spec.ts`.
 - JSON in `<script>` nur mit `jsonImHtml()`.
 - Gestaltung: Name in `src/settings/gestaltung.ts`, genannt im Fuß, im Impressum (`#gestaltung`) und in

@@ -28,7 +28,7 @@ const Tag = href && !locked ? 'a' : 'article';
 const H = `h${level}` as 'h2' | 'h3';
 const statusText = status === 'done' ? t.done : status === 'new' ? t.new : locked ? t.locked : '';
 ---
-<Tag class:list={['hl-card', locked && 'hl-card--locked']} href={Tag === 'a' ? href : undefined} data-status={status}>
+<Tag class:list={['hl-card', locked && 'hl-card--locked']} href={Tag === 'a' ? href : undefined} data-status={status} data-einblenden>
   <div class="hl-card-thumb">
     {!locked && <span class="hl-card-play" aria-hidden="true"><Icon name="play" /></span>}
     <span class="hl-card-num">{number}</span>

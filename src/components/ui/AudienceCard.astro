@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
 interface Props { tone: 'clay' | 'brass' | 'air'; eyebrow: string; title: string; cta: string; href: string }
 const { tone, eyebrow, title, cta, href } = Astro.props;
 ---
-<a class={`hl-audience hl-audience--${tone}`} href={href}>
+<a class={`hl-audience hl-audience--${tone}`} href={href} data-einblenden>
   <span class="hl-audience-shape" aria-hidden="true"></span>
   <div class="hl-audience-head">
     <div class="hl-audience-eyebrow">{eyebrow}</div>

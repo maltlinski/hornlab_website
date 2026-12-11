@@ -2,6 +2,8 @@
 /**
  * PathProgress (design/system/components/PathProgress/README.md): Lernpfad als Reihe von Stationen.
  * Beginnt immer bei 00. Höchstens sechs Stationen sichtbar. Screenreader hören den Status jeder Station.
+ * Bewegung (duration-slow, wie im Designsystem für den Lernpfad): kommt der Pfad ins Bild, erscheinen die Stationen
+ * nacheinander und die Linie füllt sich von Station zu Station (Klasse is-in aus src/scripts/einblenden.ts).
  */
 import Icon from './Icon.astro';
 import { getLang } from '../../lib/i18n';
@@ -13,9 +15,9 @@ const { steps, label } = Astro.props;
 const t = texte(getLang(Astro), 'allgemein', 'status');
 const sr = { done: t.done, current: t.current, locked: t.locked };
 ---
-<ol class="hl-path" aria-label={label}>
-  {steps.slice(0, 6).map((s) => (
-    <li class={`hl-path-step hl-path-step--${s.status}`} aria-current={s.status === 'current' ? 'step' : undefined}>
+<ol class="hl-path" aria-label={label} data-zeichnen>
+  {steps.slice(0, 6).map((s, i) => (
+    <li class={`hl-path-step hl-path-step--${s.status}`} style={`--i: ${i}`} aria-current={s.status === 'current' ? 'step' : undefined}>
       <span class="hl-path-node" aria-hidden="true">{s.status === 'done' ? <Icon name="check" /> : s.status === 'locked' ? <Icon name="lock" /> : null}</span>
       <span class="hl-path-num">{s.number}</span>
       <span class="hl-path-label">{s.href ? <a href={s.href}>{s.label}</a> : s.label}<span class="visually-hidden">, {sr[s.status]}</span></span>
@@ -25,4 +27,13 @@ const sr = { done: t.done, current: t.current, locked: t.locked };
 <style>
   .hl-path-label a { color: inherit; text-decoration: none; }
   .hl-path-label a:hover { text-decoration: underline; }
+
+  /* Füllen beim Erscheinen: nur mit erlaubter Bewegung (Klasse „bewegung“ aus Base.astro) */
+  :global(.bewegung) .hl-path-step::before { transform-origin: left center;
+    transition: transform var(--duration-slow) var(--ease-in-out) calc(var(--i) * var(--duration-slow) + var(--duration-slow)); }
+  :global(.bewegung) .hl-path-step > * { transition: opacity var(--duration-slow) var(--ease-out) calc(var(--i) * var(--duration-slow)),
+    transform var(--duration-slow) var(--ease-out) calc(var(--i) * var(--duration-slow)); }
+  :global(.bewegung) .hl-path:not(.is-in) .hl-path-step::before { transform: scaleX(0); }
+  :global(.bewegung) .hl-path:not(.is-in) .hl-path-step > * { opacity: 0; transform: translateY(6px); }
+  :global(.bewegung) .hl-path:not(.is-in) .hl-path-node { transform: scale(0.6); }
 </style>

@@ -22,7 +22,7 @@ const nachId = new Map(eintraege.map((e) => [e.id, e]));
     <div class="wrap">
       <dl class="wiki">
         {sortiert.map((e) => (
-          <div class="wiki__eintrag" id={e.id}>
+          <div class="wiki__eintrag" id={e.id} data-einblenden>
             <dt class="heading-3">{name(e)}{lang === 'de' && <span class="data muted wiki__en" lang="en">{e.begriff_en}</span>}</dt>
             <dd>
               <p class="body">{loc(e, 'text', lang)}</p>
@@ -42,7 +42,7 @@ const nachId = new Map(eintraege.map((e) => [e.id, e]));
 
 <style>
   .wiki { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
-  .wiki__eintrag { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); scroll-margin-top: calc(var(--nav-height) + var(--space-5)); }
+  .wiki__eintrag { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); scroll-margin-top: var(--space-2); }
   .wiki__eintrag:target { border-color: var(--ink); }
   .wiki__eintrag dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
   .wiki__eintrag dd { margin: 0; display: grid; gap: var(--space-3); }

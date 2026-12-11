@@ -2,7 +2,7 @@
 
 Erster Entwurf der Website für **hornlab**, den Online-Kurs für funktionales Horntraining.
 Technik und Aufbau stammen aus der Website des TanzNetzDresden e.V. (Astro, statischer Build, zweisprachig,
-Tests mit Playwright); darüber liegt das hornlab-Designsystem (`design/system/`).
+weiches Scrollen mit Lenis, Bewegung mit GSAP, Tests mit Playwright); darüber liegt das hornlab-Designsystem (`design/system/`).
 
 > Stand: Mockup. Texte, Lektionen und Personen sind Platzhalter, der Kursfortschritt ist ein Beispielstand.
 
@@ -37,6 +37,7 @@ src/content/       Lektionen (YAML je Lektion) und Wiki-Begriffe
 src/settings/      feste Texte (texte.json, de/en), Gestaltung
 src/lib/           i18n (Routen, url(), loc()), texte(), Lektionen laden
 src/components/    ui/ = Bausteine des Designsystems als Astro-Komponenten, sections/ = Kopf, Fuß, Hero-Bild …
+src/scripts/       weiches Scrollen und Bewegung (Lenis, GSAP), Einstieg seite.ts
 src/views/         Seiteninhalte (für beide Sprachen gleich)
 src/pages/         dünne Seitendateien, deutsch und unter en/
 tests/             Playwright
