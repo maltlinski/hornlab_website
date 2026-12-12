@@ -10,6 +10,7 @@ Eine Datei je Lektion, Nummer zweistellig (`00`, `01` …). Jede Lektion hat gen
 | `titel`, `kurz`, `beschreibung` | Titel, kurzer Name für den Lernpfad, ein Satz zum Konzept (kein Versprechen) |
 | `status` | Beispielstand im Mockup: `done`, `new` (nächste), `open`, `locked`. Später aus dem Konto der Person. |
 | `videos[].dauer` | `m:ss` |
+| `videos[].datei` | optional: Name der Videodateien in `public/videos/` (`00-1` → `00-1.webm`, `.mp4`, `-poster.webp`, `.de.vtt`, `.en.vtt`, `.de.txt`, `.en.txt`). Ohne: „Video folgt“. Untertitel und Transkript kommen aus den `.vtt`-Dateien (docs/entwicklung.md#videoplayer). |
 | `videos[].text` | Erklärung zur Phase |
 | `videos[].spuer` | optional: Spür-Moment am Ende der Erklärung |
 | `sichtbar` | `false` blendet die Lektion aus (der Lader filtert sie, nichts im HTML) |
@@ -30,7 +31,9 @@ Tippfehler in Seite, Abschnitt oder Schlüssel fallen beim Build auf.
 
 ## Platzhalter im Mockup
 
-- Alle Lektionstexte ab Lektion 02 („Text folgt.“), Videos („Video folgt“), Dauern.
+- Alle Lektionstexte ab Lektion 02 („Text folgt.“), Videos ab Lektion 02 („Video folgt“), Dauern.
+- Videos der Lektionen 00 und 01: Beispielvideos (animierte Skizzen, synthetischer Ton), ihr Transkript ist der
+  geplante Sprechertext; Dauern entsprechen den Beispielen. Erzeugt mit `npm run videos:beispiel`.
 - Lektionen 00 und 01: Entwurfstexte nach den Grundsätzen des Designsystems – fachlich prüfen.
 - Über uns: Namen, Fotos, Biografien. Impressum und Datenschutz: Angaben folgen.
 - „Anmelden“ führt vorerst zum Kurs.

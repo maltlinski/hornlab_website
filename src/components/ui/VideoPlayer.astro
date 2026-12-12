@@ -1,0 +1,184 @@
+---
+/**
+ * Videoplayer mit mitlaufendem Transkript (wie bei edX): links das Video mit eigener Leiste, rechts das Transkript.
+ * Die laufende Zeile ist markiert und bleibt im Blick; ein Klick auf eine Zeile springt an die Stelle.
+ * Untertitel liegen über dem Bild (Designsystem „Video“: body-s auf surface-inverse, 85 % Deckkraft), Sprache
+ * Deutsch/Englisch umschaltbar, dazu Tempo, Ton, Vollbild, Transkript ein/aus und zum Herunterladen.
+ * Ohne Skript: normales <video controls> mit Untertiteln, das Transkript steht trotzdem lesbar daneben.
+ * Verhalten: src/scripts/videoplayer.ts. Dateien und Transkript aus public/videos/ (src/lib/video.ts).
+ * Neuer Baustein, noch nicht im Designsystem: dort als „VideoPlayer“ nachtragen.
+ */
+import Icon from './Icon.astro';
+import { getLang, langNames, locales, tr } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+import { videoDateien, zeitText } from '../../lib/video';
+
+interface Props { datei: string; nummer: string; titel: string; dauer: string }
+const { datei, nummer, titel, dauer } = Astro.props;
+const lang = getLang(Astro);
+const t = texte(lang, 'lektion', 'player');
+const d = videoDateien(datei);
+const id = `vp-${datei}`;
+const [m, s] = dauer.split(':').map(Number);
+const sr = tr(lang, {
+  de: { video: 'Video', abspielen: 'Abspielen', pause: 'Pause', zurueck: '10 Sekunden zurück', position: 'Position im Video',
+    tempo: 'Geschwindigkeit', untertitel: 'Untertitel', sprache: 'Sprache von Untertiteln und Transkript', ton: 'Ton aus',
+    transkript: 'Transkript zeigen', vollbild: 'Vollbild' },
+  en: { abspielen: 'Play', pause: 'Pause', zurueck: 'Back 10 seconds', position: 'Position in video', tempo: 'Speed',
+    untertitel: 'Subtitles', sprache: 'Language of subtitles and transcript', ton: 'Mute', transkript: 'Show transcript', vollbild: 'Full screen' },
+});
+const TEMPI = [0.75, 1, 1.25, 1.5];
+---
+<div class="vp" data-videoplayer data-lang={lang}>
+  <div class="vp__bild" data-vp-bild>
+    <div class="vp__buehne">
+      <video class="vp__video" data-vp-video controls preload="metadata" playsinline poster={d.poster} aria-label={`${sr.video} ${nummer}: ${titel}`}>
+        <source src={d.webm} type="video/webm" />
+        <source src={d.mp4} type="video/mp4" />
+        {locales.map((l) => <track kind="captions" srclang={l} label={langNames[l]} src={d.untertitel[l]} default={l === lang} />)}
+      </video>
+      <p class="vp__untertitel body-s" data-vp-untertitel aria-hidden="true" hidden></p>
+      <button type="button" class="vp__start" data-vp-start aria-label={sr.abspielen} hidden><Icon name="play" /></button>
+    </div>
+
+    <div class="vp__leiste" data-vp-leiste hidden>
+      <button type="button" class="vp__knopf" data-vp-play data-abspielen={sr.abspielen} data-pause={sr.pause} aria-label={sr.abspielen}>
+        <span class="vp__wenn-pause"><Icon name="play" /></span>
+        <svg class="hl-icon vp__wenn-laeuft" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" /><rect x="14" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" /></svg>
+      </button>
+      <button type="button" class="vp__knopf" data-vp-zurueck aria-label={sr.zurueck}>
+        <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v3.5H8" /><path d="M10.5 10v5" /><path d="M13.5 10h2v5h-2z" /></svg>
+      </button>
+      <span class="vp__zeit timecode"><span data-vp-jetzt>0:00</span> / <span data-vp-gesamt>{dauer}</span></span>
+      <div class="vp__spur">
+        <span class="vp__geladen" data-vp-geladen></span>
+        <span class="vp__gespielt" data-vp-gespielt></span>
+        <input class="vp__regler" type="range" data-vp-position min="0" max={m * 60 + s} step="0.1" value="0" aria-label={sr.position} />
+      </div>
+      <select class="vp__wahl data" data-vp-tempo aria-label={sr.tempo}>
+        {TEMPI.map((x) => <option value={x} selected={x === 1}>{String(x).replace('.', lang === 'de' ? ',' : '.')}×</option>)}
+      </select>
+      <button type="button" class="vp__knopf" data-vp-ut aria-pressed="true" aria-label={sr.untertitel}>
+        <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="3" /><path d="M7 13.5h4M13.5 13.5H17M7 10h10" /></svg>
+      </button>
+      <select class="vp__wahl data" data-vp-sprache aria-label={sr.sprache}>
+        {locales.map((l) => <option value={l} selected={l === lang}>{l.toUpperCase()}</option>)}
+      </select>
+      <button type="button" class="vp__knopf" data-vp-ton aria-pressed="false" aria-label={sr.ton}>
+        <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h5l3-4v14l-3-4H4z" /><path class="vp__wenn-laut" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /><path class="vp__wenn-stumm" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+      </button>
+      <button type="button" class="vp__knopf" data-vp-transkript aria-pressed="true" aria-controls={id} aria-label={sr.transkript}>
+        <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h2M9 6.5h11M4 12h2M9 12h11M4 17.5h2M9 17.5h8" /></svg>
+      </button>
+      <button type="button" class="vp__knopf" data-vp-vollbild aria-label={sr.vollbild}>
+        <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <section class="vp__transkript" id={id} aria-labelledby={`${id}-titel`}>
+    <div class="vp__kopf">
+      <h3 class="label" id={`${id}-titel`}>{t.transkript}</h3>
+      <a class="vp__laden caption" data-vp-laden href={d.textdatei[lang]} download {...Object.fromEntries(locales.map((l) => [`data-${l}`, d.textdatei[l]]))}>{t.herunterladen}</a>
+    </div>
+    {locales.map((l) => (
+      <ol class="vp__zeilen" lang={l} data-vp-zeilen={l} hidden={l !== lang} data-lenis-prevent>
+        {d.transkript[l].map((z) => (
+          <li>
+            <button type="button" class="vp__zeile" data-start={z.start} data-ende={z.ende}>
+              <span class="vp__marke timecode">{zeitText(z.start)}</span>
+              <span class="vp__satz">{z.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    ))}
+  </section>
+</div>
+
+<style>
+  .vp { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+  .vp--ohne-transkript { grid-template-columns: minmax(0, 1fr); }
+  .vp--ohne-transkript .vp__transkript { display: none; }
+
+  /* Bühne: Rahmen wie das Designsystem für Video-Rahmen (surface-raised, Haarlinie, radius-lg) */
+  .vp__bild { display: flex; flex-direction: column; min-width: 0; }
+  .vp__buehne { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-sunken); overflow: hidden; }
+  .vp--bereit .vp__buehne { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; cursor: pointer; }
+  .vp__video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .vp__untertitel { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: max-content; max-width: 86%; margin: 0;
+    padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); text-align: center; text-wrap: balance; pointer-events: none;
+    background: color-mix(in srgb, var(--surface-inverse) 85%, transparent); color: var(--ink-inverse); }
+
+  .vp__start { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform var(--duration-base) var(--ease-standard); }
+  .vp__start :global(svg) { width: 28px; height: 28px; margin-left: 3px; }
+  .vp__start:hover { transform: scale(1.06); box-shadow: var(--shadow-md); }
+  .vp__start[hidden] { display: none; }
+
+  /* Leiste unter dem Bild */
+  .vp__leiste { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-2);
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .vp__leiste[hidden] { display: none; }
+  .vp__knopf { display: grid; place-items: center; flex: none; width: var(--control-m); height: var(--control-m); padding: 0; border: 0; border-radius: var(--radius-sm);
+    background: none; color: var(--ink-muted); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+  .vp__knopf:hover { color: var(--ink); background: var(--surface-sunken); }
+  .vp__knopf :global(svg) { width: 22px; height: 22px; }
+  .vp__knopf[aria-pressed="true"] { color: var(--ink); }
+  .vp__knopf[aria-pressed="false"][data-vp-ut], .vp__knopf[aria-pressed="false"][data-vp-transkript] { opacity: 0.55; }
+  .vp__wenn-laeuft, .vp--laeuft .vp__wenn-pause { display: none; }
+  .vp--laeuft .vp__wenn-laeuft { display: block; }
+  .vp__wenn-stumm, [aria-pressed="true"] .vp__wenn-laut { display: none; }
+  [aria-pressed="true"] .vp__wenn-stumm { display: inline; }
+
+  .vp__zeit { flex: none; padding-inline: var(--space-2); color: var(--ink-muted); white-space: nowrap; }
+  .vp__spur { position: relative; flex: 1 1 120px; height: var(--control-m); min-width: 80px; margin-inline: var(--space-2); }
+  .vp__spur::before, .vp__geladen, .vp__gespielt { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: var(--radius-pill); transform-origin: left; }
+  .vp__spur::before { background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--line); }
+  .vp__geladen { background: var(--line-strong); transform: scaleX(0); }
+  .vp__gespielt { background: var(--clay); transform: scaleX(0); }
+  .vp__regler { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .vp__spur:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .vp__wahl { flex: none; height: 32px; padding: 0 var(--space-2); border: 1px solid var(--line-control); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+  .vp__knopf:focus-visible, .vp__wahl:focus-visible, .vp__start:focus-visible, .vp__zeile:focus-visible, .vp__laden:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* Transkript: so hoch wie Bild und Leiste (height 0 + min-height 100 % im Raster), scrollt für sich */
+  .vp__transkript { display: flex; flex-direction: column; align-self: stretch; height: 0; min-height: 100%; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  .vp__kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+  .vp__laden { color: var(--clay-ink); }
+  .vp__zeilen { position: relative; flex: 1; min-height: 0; margin: 0; padding: var(--space-2); list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+  .vp__zeilen[hidden] { display: none; }
+  .vp__zeile { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: var(--space-3); width: 100%; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm);
+    background: none; color: var(--ink-muted); text-align: left; font: inherit; font-family: var(--font-text); font-size: 15px; line-height: 22px; cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  :global(html:not(.js)) .vp__zeile { cursor: default; }
+  .vp__zeile:hover { background: var(--surface-sunken); color: var(--ink); }
+  .vp__zeile[aria-current="true"] { background: var(--brass-soft); color: var(--ink); }
+  .vp__marke { color: var(--ink-subtle); padding-top: 1px; }
+  .vp__zeile[aria-current="true"] .vp__marke, .vp__zeile:hover .vp__marke { color: var(--ink-muted); }
+  .vp__satz { hyphens: auto; }
+
+  /* Vollbild: Bild und Leiste zusammen */
+  .vp__bild:fullscreen { background: var(--surface-inverse); }
+  .vp__bild:fullscreen .vp__buehne { flex: 1; aspect-ratio: auto; border: 0; border-radius: 0; }
+  .vp__bild:fullscreen .vp__leiste { border: 0; border-radius: 0; }
+  .vp__bild:fullscreen .vp__untertitel { font-size: 22px; line-height: 32px; }
+
+  @media (max-width: 900px) {
+    .vp { grid-template-columns: minmax(0, 1fr); }
+    .vp__transkript { height: auto; min-height: 0; max-height: 20rem; }
+  }
+  @media (max-width: 560px) {
+    .vp__spur { order: -1; flex-basis: 100%; margin-inline: var(--space-2); height: 32px; }
+    .vp__untertitel { bottom: 4%; padding: 2px var(--space-2); font-size: 12px; line-height: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vp__start, .vp__knopf, .vp__zeile { transition: none; }
+  }
+</style>
+
+<script>
+  import { initVideoplayer } from '../../scripts/videoplayer';
+  initVideoplayer();
+</script>

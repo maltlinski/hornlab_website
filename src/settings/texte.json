@@ -451,8 +451,8 @@
             "en": "Video coming soon"
           },
           "untertitel": {
-            "de": "Untertitel auf Deutsch und Englisch, Transkript unter dem Video.",
-            "en": "Subtitles in German and English, transcript below the video."
+            "de": "Untertitel und Transkript auf Deutsch und Englisch. Ein Klick auf eine Zeile im Transkript springt an diese Stelle.",
+            "en": "Subtitles and transcript in German and English. Click a line in the transcript to jump to that point."
           },
           "uebungsmodus": {
             "de": "Übungsmodus",
@@ -477,6 +477,22 @@
           "zum_uebungsvideo": {
             "de": "Zum Übungsvideo",
             "en": "To the practice video"
+          },
+          "beispiel": {
+            "de": "Beispielvideo: Bild und Ton sind Platzhalter, das Transkript ist der geplante Sprechertext.",
+            "en": "Sample video: picture and sound are placeholders, the transcript is the planned narration."
+          }
+        }
+      },
+      "player": {
+        "texte": {
+          "transkript": {
+            "de": "Transkript",
+            "en": "Transcript"
+          },
+          "herunterladen": {
+            "de": "Herunterladen",
+            "en": "Download"
           }
         }
       }

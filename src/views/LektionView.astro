@@ -1,7 +1,7 @@
 ---
 /**
  * Eine Lektion: Titel, Übungsmodus (dunkles Theme, nur im Kursbereich), PhaseNav über dem Video,
- * je Phase Video, Erklärung und Spür-Moment, darunter alle Videos der Lektion und die nächste Lektion.
+ * je Phase Titel, Video mit mitlaufendem Transkript (VideoPlayer, ohne Datei „Video folgt“), Erklärung und Spür-Moment, darunter alle Videos der Lektion und die nächste Lektion.
  */
 import Page from '../layouts/Page.astro';
 import Button from '../components/ui/Button.astro';
@@ -10,6 +10,7 @@ import FeelCue from '../components/ui/FeelCue.astro';
 import LessonCard from '../components/ui/LessonCard.astro';
 import PhaseNav from '../components/ui/PhaseNav.astro';
 import PhaseTag from '../components/ui/PhaseTag.astro';
+import VideoPlayer from '../components/ui/VideoPlayer.astro';
 import { PHASEN, type Phase } from '../lib/phasen';
 import { getLang, loc, tr, url } from '../lib/i18n';
 import { fuellen, texte } from '../lib/texte';
@@ -50,17 +51,26 @@ const train = lektion.videos.find((v) => v.phase === 'train');
 
       {lektion.videos.map((v) => (
         <section class="panel" id={`phase-${v.phase}`} data-phase-panel={v.phase} aria-labelledby={`titel-${v.phase}`}>
-          <div class="video" role="img" aria-label={`${sr.video} ${v.nummer}: ${t.video_folgt}`}>
-            <span class="video__play" aria-hidden="true"><Icon name="play" /></span>
-            <span class="video__num numeral" aria-hidden="true">{v.nummer}</span>
-            <span class="video__zeit timecode" aria-hidden="true">0:00 / {v.dauer}</span>
-            <span class="video__hinweis caption" aria-hidden="true">{t.video_folgt}</span>
-          </div>
-          <div class="panel__text">
+          <div class="panel__kopf">
             <div class="panel__meta"><PhaseTag phase={v.phase} /><span class="data muted">{v.nummer} · {v.dauer} min</span></div>
             <h2 class="heading-2" id={`titel-${v.phase}`}>{loc(v, 'titel', lang)}</h2>
-            <p class="body panel__absatz">{loc(v, 'text', lang)}</p>
-            <p class="caption muted">{t.untertitel}</p>
+          </div>
+          {v.datei
+            ? <VideoPlayer datei={v.datei} nummer={v.nummer} titel={loc(v, 'titel', lang)} dauer={v.dauer} />
+            : (
+              <div class="video" role="img" aria-label={`${sr.video} ${v.nummer}: ${t.video_folgt}`}>
+                <span class="video__play" aria-hidden="true"><Icon name="play" /></span>
+                <span class="video__num numeral" aria-hidden="true">{v.nummer}</span>
+                <span class="video__zeit timecode" aria-hidden="true">0:00 / {v.dauer}</span>
+                <span class="video__hinweis caption" aria-hidden="true">{t.video_folgt}</span>
+              </div>
+            )}
+          <div class="panel__text">
+            <div class="panel__erklaerung">
+              <p class="body panel__absatz">{loc(v, 'text', lang)}</p>
+              {v.datei && <p class="caption muted">{t.untertitel}</p>}
+              {v.datei && <p class="caption muted">{t.beispiel}</p>}
+            </div>
             {v.spuer && (
               <FeelCue eyebrow={t.spuer}>
                 {loc(v, 'spuer', lang)}
@@ -109,7 +119,8 @@ const train = lektion.videos.find((v) => v.phase === 'train');
   .modus__schalter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :global(html:not(.js)) .modus { display: none; }
 
-  .panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); margin-top: var(--space-6); scroll-margin-top: var(--space-2); }
+  .panel { display: grid; gap: var(--space-5); margin-top: var(--space-6); scroll-margin-top: var(--space-2); }
+  .panel__kopf { display: grid; gap: var(--space-3); }
   :global(.js) .panel[hidden] { display: none; }
   .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background: var(--surface-sunken); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
   .video__play { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
@@ -117,10 +128,11 @@ const train = lektion.videos.find((v) => v.phase === 'train');
   .video__num { position: absolute; left: var(--space-5); bottom: var(--space-5); }
   .video__zeit { position: absolute; right: var(--space-5); bottom: var(--space-5); padding: 4px 8px; border-radius: var(--radius-xs); background: var(--surface-raised); }
   .video__hinweis { position: absolute; left: var(--space-5); top: var(--space-4); color: var(--ink-muted); }
-  .panel__text { display: grid; gap: var(--space-4); align-content: start; }
+  .panel__text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); align-items: start; margin-top: var(--space-2); }
+  .panel__erklaerung { display: grid; gap: var(--space-3); max-width: var(--measure); }
   .panel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .panel__absatz { hyphens: auto; }
-  @media (max-width: 900px) { .panel { grid-template-columns: 1fr; gap: var(--space-5); } }
+  @media (max-width: 900px) { .panel__text { grid-template-columns: 1fr; gap: var(--space-5); } }
 
   .videos__titel { margin-bottom: var(--space-6); }
   .weiter { display: grid; gap: var(--space-4); margin-top: var(--space-8); max-width: 380px; }
@@ -142,7 +154,11 @@ const train = lektion.videos.find((v) => v.phase === 'train');
       if (k.dataset.phaseKnopf === phase) k.setAttribute('aria-current', 'step');
       else k.removeAttribute('aria-current');
     }
-    for (const p of panels) p.hidden = p !== panel;
+    for (const p of panels) {
+      p.hidden = p !== panel;
+      // ein verstecktes Video läuft nicht weiter
+      if (p.hidden) p.querySelectorAll('video').forEach((v) => v.pause());
+    }
     if (aktuell && aktuell !== phase && motionOk()) {
       gsap.fromTo(panel.children, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: dauer('base') * 2, ease: EASE, stagger: 0.06, overwrite: true, clearProps: 'transform,opacity,visibility' });
     }
