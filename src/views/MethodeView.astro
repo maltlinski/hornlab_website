@@ -1,11 +1,12 @@
 ---
 /**
  * Methode: was im Mundraum passiert (Querschnitt), die Lippen als passive Membran, Spür-Moment,
- * der Aufbau jeder Lektion in vier Phasen.
+ * das Ansatzmodell nach Kettschau zum Ausprobieren, der Aufbau jeder Lektion in vier Phasen.
  */
 import Page from '../layouts/Page.astro';
 import PageIntro from '../components/sections/PageIntro.astro';
 import Mundraum from '../components/sections/Mundraum.astro';
+import Ansatzmodell from '../components/sections/Ansatzmodell.astro';
 import FeelCue from '../components/ui/FeelCue.astro';
 import Button from '../components/ui/Button.astro';
 import PhaseTag from '../components/ui/PhaseTag.astro';
@@ -19,6 +20,7 @@ const m = texte(lang, 'methode', 'mundraum');
 const li = texte(lang, 'methode', 'lippen');
 const sp = texte(lang, 'methode', 'spuer');
 const ph = texte(lang, 'methode', 'phasen');
+const am = texte(lang, 'methode', 'ansatzmodell');
 const phText = texte(lang, 'phasen', 'beschreibung');
 const spuerT = texte(lang, 'lektion', 'seite');
 const w = texte(lang, 'startseite', 'prinzip');
@@ -54,6 +56,16 @@ const labels = {
         {sp.text}
         <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'kurs', '00/')}>{sp.aktion}</Button>
       </FeelCue>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="ansatzmodell" aria-labelledby="ansatzmodell-titel">
+    <div class="wrap">
+      <div class="abschnitt__kopf" data-einblenden>
+        <h2 class="heading-2" id="ansatzmodell-titel">{am.titel}</h2>
+        <p class="lead">{am.lead}</p>
+      </div>
+      <Ansatzmodell />
     </div>
   </section>
 

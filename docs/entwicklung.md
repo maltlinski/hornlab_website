@@ -95,7 +95,8 @@ deren Stile direkt aus `design/system/components/bundle.css` kommen: `Logo`, `Bu
 `PhaseNav`, `LessonCard`, `PathProgress`, `FeelCue`, `AudienceCard`. Die Richtlinie je Baustein steht in
 `design/system/components/<Name>/README.md`.
 
-`VideoPlayer` ist noch nicht im Designsystem (dort nachtragen), siehe [Videoplayer](#videoplayer).
+`VideoPlayer` ist noch nicht im Designsystem (dort nachtragen), siehe [Videoplayer](#videoplayer). Ebenso das
+`Ansatzmodell` (`src/components/sections/`), siehe [Ansatzmodell](#ansatzmodell).
 
 `src/components/sections/`: `Header`, `Footer`, `PageIntro` (Kopf der Unterseiten), `Cover` (Bildfläche im Hero nach
 dem Cover des Designsystems), `Mundraum` (Skizze des Querschnitts, bis die Illustration aus dem Branding kommt).
@@ -122,6 +123,29 @@ Es läuft immer nur ein Video, ein Phasenwechsel hält es an, nichts startet von
 mit Zeiten und Bewegung stehen in `drehbuch.mjs`, das Bild zeichnet `szene.html` Bild für Bild (Bildsprache des
 Designsystems: Querschnitt Mundraum, Luftkanäle, Atemring, Tonverlauf), der Ton (Hornklang, Atem) entsteht aus
 denselben Spuren. Ein Video dauert etwa eine Minute zu erzeugen. Echte Videos ersetzen später einfach die Dateien.
+
+## Ansatzmodell
+
+Auf der Methode-Seite (`#ansatzmodell`) steht das **Ansatzmodell nach Kettschau** zum Ausprobieren:
+`src/components/sections/Ansatzmodell.astro`, Verhalten `src/scripts/ansatzmodell.ts`, Texte in `texte.json` unter
+`methode → ansatzmodell` (Notennamen rechnet das Skript selbst aus, deutsch „großes F“, „f¹“, englisch „F4“).
+
+- **Tonhöhenbereich:** Ein Regler führt durch den Tonumfang des F-Horns (notiert F2 bis C6, 43 Halbtöne). Je Ton
+  ein vorgerendertes Bild (300 Bilder, Nullpunkt = notiert f¹ = Bild 150), darüber als Ebenen die Frontzähne
+  (Füllung abschwächbar, Kontur bleibt; die unteren wandern mit dem Kiefer), die Lippen von vorn und der Luftstrom
+  (Pfad aus Messwerten, zwischen tief, Nullpunkt und hoch überblendet, Farbe `--air`).
+- **Entspannt → Nullpunkt:** 31 Bilder aus der entspannten Kieferhaltung, zum Abspielen (0,25×–1×) und Ziehen.
+- **Ton:** synthetischer Platzhalterklang der klingenden Tonhöhe (Web Audio, startet nur nach einem Klick):
+  „Ton“ spielt jeden neuen Ton kurz an, „Ton halten“ oder die Leertaste auf dem Regler hält ihn; Stimmton 440/442/443 Hz.
+- **Bewegung:** Das Bild gleitet zum neuen Ton, der Luftstrom fließt nur, solange ein Ton klingt oder sich etwas
+  ändert (höhere Töne schneller) – keine Schleife. Bei „Bewegung reduzieren“ springt das Bild, der Luftstrom steht.
+- **Laden:** Die Bilder (zusammen etwa 9 MB) lädt das Skript erst, wenn das Modell in die Nähe kommt, den Nullpunkt
+  zuerst, dann nach außen; die des Übergangs erst mit dem Reiter. Ohne Skript steht das Bild des Nullpunkts da.
+
+**Neue Fassung des Modells übernehmen:** `npm run modell:ansatz -- <pfad/zur/Ansatzmodell….html>` liest die
+HTML-Datei des Modells (alle Bilder eingebettet) und schreibt die Bilder nach `public/modelle/ansatzmodell/` und die
+Messwerte (Luftstrom, Pfeile, Kiefer, Tonumfang) nach `src/lib/ansatzmodell-daten.json` (`scripts/ansatzmodell/`).
+Danach `npm run build && npm test` (Test `tests/ansatzmodell.spec.ts`).
 
 ## Tests
 

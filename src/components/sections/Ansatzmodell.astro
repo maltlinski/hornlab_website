@@ -1,0 +1,197 @@
+---
+/**
+ * Ansatzmodell nach Kettschau: interaktives Lehrmodell (Querschnitt Kopf und Mundraum, daneben die Lippen von vorn).
+ *
+ * - Tonhöhenbereich: ein Regler führt durch den Tonumfang des F-Horns (notiert F2 bis C6). Unter dem Nullpunkt öffnet
+ *   sich der Kiefer, darüber hebt sich die Zunge. Je Ton ein vorgerendertes Bild (300 Bilder), darüber als Ebenen die
+ *   Frontzähne (Füllung abschwächbar, Kontur bleibt), die Lippen und der Luftstrom (Pfad aus Messwerten).
+ * - Entspannt → Nullpunkt: kurzer Übergang (31 Bilder) aus der entspannten Kieferhaltung, zum Abspielen und Ziehen.
+ * - Auf Wunsch ein synthetischer Platzhalterton der klingenden Tonhöhe (Web Audio, nichts wird geladen).
+ *
+ * Bilder in public/modelle/ansatzmodell/, Messwerte in src/lib/ansatzmodell-daten.json; beides erzeugt
+ * `npm run modell:ansatz -- <datei.html>` aus der Datei des Modells. Verhalten: src/scripts/ansatzmodell.ts.
+ * Die Bilder lädt das Skript erst, wenn das Modell in die Nähe kommt (Nullpunkt zuerst, dann nach außen).
+ * Ohne Skript steht das Bild des Nullpunkts da. Nur einmal je Seite (feste ids).
+ * Neuer Baustein, noch nicht im Designsystem: dort als „Ansatzmodell“ nachtragen.
+ */
+import Button from '../ui/Button.astro';
+import daten from '../../lib/ansatzmodell-daten.json';
+import { getLang, tr } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+import { href } from '../../lib/url';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'methode', 'ansatzmodell');
+const basis = href('modelle/ansatzmodell/');
+const nr = (i: number) => String(i).padStart(3, '0');
+const grundbild = `${basis}tonhoehe-${nr(daten.nullpunktBild)}.${daten.bilder.endung}`;
+const sr = tr(lang, {
+  de: { ansichten: 'Ansicht des Modells', tiefer: 'Einen Halbton tiefer', hoeher: 'Einen Halbton höher', stimmung: 'Stimmton',
+    tempo: 'Geschwindigkeit', zumNullpunkt: 'Zum Nullpunkt' },
+  en: { ansichten: 'View of the model', tiefer: 'One semitone lower', hoeher: 'One semitone higher', stimmung: 'Tuning',
+    tempo: 'Speed', zumNullpunkt: 'To the Nullpunkt' },
+});
+// Texte, die das Skript beim Ändern einsetzt
+const fuerSkript = {
+  nullpunkt: t.nullpunkt, halbton: t.halbton, halbtoene: t.halbtoene, klingend: t.klingend,
+  am_nullpunkt: t.am_nullpunkt, unter: t.unter, ueber: t.ueber, abspielen: t.abspielen, pause: t.pause, nochmal: t.nochmal,
+};
+const TEMPI = [0.25, 0.5, 1];
+const zahl = (x: number) => String(x).replace('.', lang === 'de' ? ',' : '.');
+const lage = (daten.nullpunkt / daten.tonumfang).toFixed(4);
+---
+<div class="am" data-ansatzmodell data-basis={basis} data-lang={lang} data-texte={JSON.stringify(fuerSkript)}>
+  <div class="am__reiter" role="tablist" aria-label={sr.ansichten} data-am-reiter hidden>
+    <button type="button" class="am__reiter-knopf label" role="tab" id="am-reiter-tonhoehe" aria-controls="am-teil-tonhoehe" aria-selected="true" data-am-modus="tonhoehe">{t.reiter_tonhoehe}</button>
+    <button type="button" class="am__reiter-knopf label" role="tab" id="am-reiter-uebergang" aria-controls="am-teil-uebergang" aria-selected="false" tabindex="-1" data-am-modus="uebergang">{t.reiter_uebergang}</button>
+  </div>
+
+  <div class="am__buehne" data-am-buehne>
+    <img class="am__grund" src={grundbild} width="1600" height="900" alt={t.bild} loading="lazy" decoding="async" />
+    <canvas class="am__leinwand" width="1600" height="900" aria-hidden="true" data-am-leinwand></canvas>
+    {Object.entries(daten.bilder.ebenen).map(([name]) => (
+      <img class="am__ebene" alt="" aria-hidden="true" data-am-ebene={name} hidden />
+    ))}
+    <svg class="am__luft" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-am-luft style="display: none">
+      <path class="am__luft-pfad" data-am-luft-pfad />
+      <polygon class="am__luft-pfeil" data-am-pfeil-oben />
+      <polygon class="am__luft-pfeil" data-am-pfeil-unten />
+    </svg>
+    <div class="am__laden" data-am-laden hidden>
+      <span class="caption">{t.laden}</span>
+      <span class="am__balken"><span data-am-balken></span></span>
+    </div>
+  </div>
+  <p class="am__ohne-skript caption muted" data-am-ohne-skript>{t.ohne_skript}</p>
+
+  <div class="am__teil" id="am-teil-tonhoehe" role="tabpanel" aria-labelledby="am-reiter-tonhoehe" data-am-teil="tonhoehe" hidden>
+    <section class="am__feld" aria-labelledby="am-tonhoehe-titel">
+      <h3 class="am__titel eyebrow eyebrow--brass" id="am-tonhoehe-titel">{t.tonhoehe_titel}</h3>
+      <label class="am__zeile" for="am-tonhoehe">
+        <span class="body-s">{t.tonhoehe}</span>
+        <b class="data" data-am-abstand></b>
+      </label>
+      <input class="am__regler" id="am-tonhoehe" type="range" min="0" max={daten.tonumfang} step="1" value={daten.nullpunkt} data-am-tonhoehe />
+      <div class="am__skala caption" style={`--lage: ${lage}`}>
+        <span data-am-tiefster></span>
+        <span class="am__skala-np">{t.nullpunkt}</span>
+        <span data-am-hoechster></span>
+      </div>
+      <div class="am__noten">
+        <div class="am__note"><span class="caption muted">{t.notiert}</span><span class="heading-3" data-am-notiert></span></div>
+        <div class="am__note"><span class="caption muted">{t.klingend}</span><span class="heading-3" data-am-klingend></span></div>
+      </div>
+      <div class="am__knoepfe am__knoepfe--drei">
+        <Button variant="secondary" size="s" aria-label={sr.tiefer} data-am-schritt="-1">−1</Button>
+        <Button variant="secondary" size="s" aria-label={sr.zumNullpunkt} data-am-nullpunkt>{t.nullpunkt}</Button>
+        <Button variant="secondary" size="s" aria-label={sr.hoeher} data-am-schritt="1">+1</Button>
+      </div>
+      <div class="am__knoepfe">
+        <label class="am__haken body-s"><input type="checkbox" data-am-ton /> {t.ton}</label>
+        <Button variant="secondary" size="s" data-am-halten>{t.ton_halten}</Button>
+        <select class="am__wahl body-s" aria-label={sr.stimmung} data-am-stimmung>
+          {[440, 442, 443].map((hz) => <option value={hz} selected={hz === 440}>a¹ = {hz} Hz</option>)}
+        </select>
+      </div>
+      <p class="am__hinweis caption muted">{t.ton_hinweis}</p>
+      <p class="am__stand body" aria-live="polite" data-am-stand></p>
+    </section>
+
+    <section class="am__feld" aria-labelledby="am-ebenen-titel">
+      <h3 class="am__titel eyebrow eyebrow--brass" id="am-ebenen-titel">{t.ebenen_titel}</h3>
+      <label class="am__zeile" for="am-zaehne"><span class="body-s">{t.zaehne}</span><b class="data" data-am-wert="zaehne"></b></label>
+      <input class="am__regler" id="am-zaehne" type="range" min="0" max="100" value="55" data-am-zaehne />
+      <label class="am__zeile" for="am-lippen"><span class="body-s">{t.lippen}</span><b class="data" data-am-wert="lippen"></b></label>
+      <input class="am__regler" id="am-lippen" type="range" min="0" max="100" value="0" data-am-lippen />
+      <label class="am__haken body-s"><input type="checkbox" checked data-am-luft-an /> {t.luft}</label>
+      <p class="am__hinweis caption muted">{t.zaehne_hinweis}</p>
+      <p class="am__hinweis caption muted">{t.luft_hinweis}</p>
+    </section>
+  </div>
+
+  <div class="am__teil" id="am-teil-uebergang" role="tabpanel" aria-labelledby="am-reiter-uebergang" data-am-teil="uebergang" hidden>
+    <section class="am__feld" aria-labelledby="am-uebergang-titel">
+      <h3 class="am__titel eyebrow eyebrow--brass" id="am-uebergang-titel">{t.uebergang_titel}</h3>
+      <label class="am__zeile" for="am-uebergang"><span class="body-s">{t.bildnummer}</span><b class="data" data-am-bildnummer></b></label>
+      <input class="am__regler" id="am-uebergang" type="range" min="0" max={daten.bilder.uebergang - 1} step="0.01" value="0" data-am-uebergang />
+      <div class="am__knoepfe">
+        <Button variant="secondary" size="s" data-am-abspielen>{t.abspielen}</Button>
+        <select class="am__wahl data" aria-label={sr.tempo} data-am-tempo>
+          {TEMPI.map((x) => <option value={x} selected={x === 0.5}>{zahl(x)}×</option>)}
+        </select>
+      </div>
+      <p class="am__stand body">{t.uebergang_text}</p>
+    </section>
+    <section class="am__feld">
+      <p class="am__hinweis caption muted">{t.uebergang_hinweis}</p>
+    </section>
+  </div>
+
+  <p class="am__fuss caption muted">{t.hinweis} {t.fuss}</p>
+</div>
+
+<style>
+  .am { display: grid; gap: var(--space-4); }
+
+  /* Reiter: wie ein Schalter mit zwei Stellungen */
+  .am__reiter { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .am__reiter[hidden] { display: none; }
+  .am__reiter-knopf { height: var(--control-m); padding: 0 var(--space-4); border: 1px solid var(--line-control); border-radius: var(--radius-pill);
+    background: var(--surface-raised); color: var(--ink); cursor: pointer;
+    transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard); }
+  .am__reiter-knopf:hover { background: var(--surface-sunken); }
+  .am__reiter-knopf[aria-selected="true"] { background: var(--surface-inverse); border-color: var(--surface-inverse); color: var(--ink-inverse); }
+
+  /* Bühne: alle Ebenen genau übereinander im Format 16:9 */
+  .am__buehne { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-inverse); }
+  .am__buehne > :is(img, canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .am__buehne > [hidden] { display: none; }
+  .am__ebene { pointer-events: none; }
+  .am__luft-pfad { fill: none; stroke: var(--air); stroke-width: 16; stroke-dasharray: 50 15; stroke-linejoin: round; }
+  .am__luft-pfeil { fill: var(--air); }
+
+  .am__laden { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface-inverse) 85%, transparent); color: var(--ink-inverse); }
+  .am__laden[hidden] { display: none; }
+  .am__balken { flex: 1; height: 4px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink-inverse) 25%, transparent); overflow: hidden; }
+  .am__balken > span { display: block; height: 100%; width: 100%; background: var(--brass); transform: scaleX(0); transform-origin: left; }
+
+  /* Bedienung: zwei Felder nebeneinander, auf schmalen Schirmen untereinander */
+  .am__teil { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4); align-items: start; }
+  .am__teil[hidden] { display: none; }
+  .am__feld { display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .am__titel { margin: 0; }
+  .am__zeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); color: var(--ink-muted); margin-bottom: calc(-1 * var(--space-2)); }
+  .am__zeile b { color: var(--ink); font-weight: 500; }
+  .am__regler { width: 100%; height: var(--control-m); margin: 0; accent-color: var(--clay); cursor: pointer; }
+  .am__skala { position: relative; display: flex; justify-content: space-between; margin-top: calc(-1 * var(--space-2)); color: var(--ink-muted); min-height: 20px; }
+  .am__skala-np { position: absolute; left: calc(8px + (100% - 16px) * var(--lage)); transform: translateX(-50%); color: var(--brass-ink); }
+  .am__noten { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .am__note { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+  .am__note .heading-3 { margin: 0; min-height: 1lh; }
+  .am__knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .am__knoepfe--drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .am__knoepfe :global(.hl-btn) { justify-content: center; }
+  .am__haken { display: inline-flex; align-items: center; gap: var(--space-2); margin-right: auto; color: var(--ink); cursor: pointer; }
+  .am__haken input { width: 18px; height: 18px; margin: 0; accent-color: var(--clay); }
+  .am__wahl { height: 32px; padding: 0 var(--space-2); border: 1px solid var(--line-control); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+  .am__hinweis, .am__stand { margin: 0; }
+  .am__stand { min-height: 2lh; }
+  .am__fuss { margin: 0; }
+  .am__ohne-skript { margin: 0; }
+  .am__ohne-skript[hidden] { display: none; }
+
+  .am__reiter-knopf:focus-visible, .am__regler:focus-visible, .am__wahl:focus-visible, .am__haken input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  @media (max-width: 900px) {
+    .am__teil { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .am__reiter-knopf { transition: none; }
+  }
+</style>
+
+<script>
+  import { initAnsatzmodell } from '../../scripts/ansatzmodell';
+  initAnsatzmodell();
+</script>
