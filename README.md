@@ -37,7 +37,8 @@ src/content/       Lektionen (YAML je Lektion) und Wiki-Begriffe
 src/settings/      feste Texte (texte.json, de/en), Gestaltung
 src/lib/           i18n (Routen, url(), loc()), texte(), Lektionen laden
 src/components/    ui/ = Bausteine des Designsystems als Astro-Komponenten, sections/ = Kopf, Fuß, Hero-Bild …
-src/scripts/       weiches Scrollen und Bewegung (Lenis, GSAP), Einstieg seite.ts
+src/scripts/       weiches Scrollen und Bewegung (Lenis, GSAP), Einstieg seite.ts; Videoplayer
+public/videos/     Videos, Untertitel und Transkripte (Beispielvideos: npm run videos:beispiel)
 src/views/         Seiteninhalte (für beide Sprachen gleich)
 src/pages/         dünne Seitendateien, deutsch und unter en/
 tests/             Playwright

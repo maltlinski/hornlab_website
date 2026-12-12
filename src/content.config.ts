@@ -16,6 +16,8 @@ const video = z.object({
   titel_en: z.string().optional(),
   /** Dauer als m:ss */
   dauer: z.string().regex(/^\d{1,2}:\d{2}$/),
+  /** Videodateien in public/videos/<datei>.* (webm, mp4, Poster, Untertitel .de/.en.vtt); fehlt es: „Video folgt“ */
+  datei: z.string().regex(/^\d{2}-\d$/).optional(),
   text: z.string(),
   text_en: z.string().optional(),
   /** Spür-Moment am Ende der Erklärung (höchstens einer je Abschnitt) */

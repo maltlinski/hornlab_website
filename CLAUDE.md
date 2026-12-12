@@ -17,6 +17,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Bewegung: Lenis + GSAP (`src/scripts/`, Einstieg `seite.ts` aus `Base.astro`). Bewegung erklärt, nichts läuft in
   Schleife, `prefers-reduced-motion` schaltet alles ab; Dauern/Kurven aus `bewegung.ts`. Attribute `data-kopf-auftritt`,
   `data-einblenden`, `data-zeichnen`, `data-vorab-aus`. Siehe `docs/entwicklung.md#bewegung`, Test `tests/bewegung.spec.ts`.
+- Videos: `VideoPlayer.astro` mit mitlaufendem Transkript (wie edX), Verhalten `src/scripts/videoplayer.ts`, Dateien in
+  `public/videos/` (Feld `datei` der Lektion), Transkript aus den `.vtt` (`src/lib/video.ts`). Beispielvideos:
+  `npm run videos:beispiel` (`scripts/beispielvideos/`). Siehe `docs/entwicklung.md#videoplayer`, Test `tests/video.spec.ts`.
 - Keine externen Anfragen (Schriften selbst gehostet in `src/styles/fonts.css`); geprüft von `tests/site.spec.ts`.
 - JSON in `<script>` nur mit `jsonImHtml()`.
 - Gestaltung: Name in `src/settings/gestaltung.ts`, genannt im Fuß, im Impressum (`#gestaltung`) und in

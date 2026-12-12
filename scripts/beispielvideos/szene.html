@@ -1,0 +1,326 @@
+<!doctype html>
+<!--
+  Bühne der Beispielvideos: ein SVG (960 × 540), das erzeugen.mjs Bild für Bild zeichnet (laden(video), bild(t)).
+  Bildsprache des Designsystems: Linien in ink (2px), Instrument in brass, Muskulatur in clay, Luft in air.
+  Kein Text im Bild außer Nummer, Phase und Messwerten – Sprache steht in Untertiteln und Transkript.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../design/system/tokens.css">
+<style>
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 500; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Outfit'; font-weight: 100 900; src: url('../../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: var(--surface); overflow: hidden; }
+  svg { display: block; width: 100vw; height: 100vh; }
+  .mono { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .linie { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .fein { stroke-width: 1.5; }
+  .brass { fill: var(--brass); }
+  .clay { fill: var(--clay-soft); stroke: var(--clay); stroke-width: 2; stroke-linejoin: round; }
+  .luft { fill: none; stroke: var(--air-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 8; }
+  .zahn { fill: var(--surface-raised); stroke: var(--ink); stroke-width: 2; }
+  .zahn--seitlich { fill: var(--surface-sunken); stroke: var(--ink-subtle); stroke-width: 1.5; stroke-dasharray: 3 3; }
+</style>
+</head>
+<body>
+<svg id="bild" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('bild');
+  const el = (tag, attrs = {}, eltern = svg, stil = {}) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    Object.assign(e.style, stil);
+    eltern.appendChild(e);
+    return e;
+  };
+  const text = (inhalt, attrs, eltern, stil = {}) => { const e = el('text', attrs, eltern, stil); e.textContent = inhalt; return e; };
+  /** Zwei Pfade gleicher Bauart mischen (z = 0 … 1) */
+  const mischen = (a, b, z) => {
+    const nb = b.match(/-?\d+(\.\d+)?/g).map(Number);
+    let i = 0;
+    return a.replace(/-?\d+(\.\d+)?/g, (n) => (Number(n) + (nb[i++] - Number(n)) * z).toFixed(2));
+  };
+  const klemmen = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+  /** Phasenform wie im Designsystem: understand Kreis, explore Raute, train Quadrat, apply Dreieck */
+  function glyphe(phase, x, y, s, eltern) {
+    const farbe = `var(--phase-${phase})`;
+    if (phase === 'understand') return el('circle', { cx: x, cy: y, r: s / 2 }, eltern, { fill: farbe });
+    if (phase === 'explore') return el('rect', { x: x - s * 0.36, y: y - s * 0.36, width: s * 0.72, height: s * 0.72, transform: `rotate(45 ${x} ${y})` }, eltern, { fill: farbe });
+    if (phase === 'train') return el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: 2 }, eltern, { fill: farbe });
+    return el('path', { d: `M${x} ${y - s / 2} L${x + s / 2} ${y + s / 2} L${x - s / 2} ${y + s / 2} Z` }, eltern, { fill: farbe });
+  }
+
+  /** Zungendichtung als Zeichen (Icon tongue-seal aus dem Designsystem, 24er-Raster), an = clay, aus = blass */
+  function dichtungsZeichen(x, y, eltern) {
+    const g = el('g', { transform: `translate(${x} ${y}) scale(2)` }, eltern);
+    const kreis = el('circle', { cx: 12, cy: 12, r: 15 }, g, { fill: 'var(--clay-soft)' });
+    const i = el('g', {}, g, { fill: 'none', stroke: 'var(--ink)', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round' });
+    el('path', { d: 'M4 18c2.5-5.5 8-9 15.5-9.5' }, i); el('path', { d: 'M16 4.5v3.5' }, i); el('path', { d: 'M19.5 4.5v3.5' }, i);
+    el('circle', { cx: 19.5, cy: 11.5, r: 0.6 }, i, { fill: 'var(--ink)' });
+    return (wert) => { kreis.style.opacity = wert; i.style.opacity = 0.35 + 0.65 * wert; };
+  }
+
+  /** Klangfront: Viertelkreise, die vom Schallbecher nach links wandern */
+  function klangfront(cx, cy, eltern) {
+    const ringe = [0, 1, 2, 3].map(() => el('path', {}, eltern, { fill: 'none', stroke: 'var(--ink)', strokeWidth: 2, strokeLinecap: 'round' }));
+    let p = 0;
+    return (staerke, hz, dt) => {
+      p += dt * (hz / 420);
+      ringe.forEach((r, k) => {
+        const f = (p + k / 4) % 1, rad = 26 + f * 190;
+        const a1 = (130 * Math.PI) / 180, a2 = (230 * Math.PI) / 180;
+        r.setAttribute('d', `M${cx + rad * Math.cos(a1)} ${cy + rad * Math.sin(a1)} A${rad} ${rad} 0 0 1 ${cx + rad * Math.cos(a2)} ${cy + rad * Math.sin(a2)}`);
+        r.style.opacity = (1 - f) * staerke * 0.8;
+      });
+    };
+  }
+
+  /** Luftgeschwindigkeit als senkrechter Balken */
+  function balken(x, y, h, eltern) {
+    el('rect', { x, y, width: 12, height: h, rx: 6 }, eltern, { fill: 'var(--surface-sunken)', stroke: 'var(--line-strong)', strokeWidth: 1.5 });
+    const f = el('rect', { x, width: 12, rx: 6 }, eltern, { fill: 'var(--air-ink)' });
+    text('v', { x: x + 6, y: y + h + 24, 'text-anchor': 'middle', class: 'mono' }, eltern, { fontSize: '16px', fill: 'var(--ink-muted)' });
+    return (wert) => { const hh = Math.max(0, klemmen(wert, 0, 1.2) / 1.2 * h); f.setAttribute('y', y + h - hh); f.setAttribute('height', hh); };
+  }
+
+  // ---------- Szenen ----------
+  const SZENEN = {};
+
+  SZENEN.mundraum = (g, S) => {
+    // Horn: Mundstück, Rohr, Schallbecher (Messing)
+    el('path', { d: 'M384 255 L340 255 Q300 252 272 160 L262 160 L262 360 L272 360 Q300 268 340 265 L384 265 Z', class: 'brass' }, g);
+    el('path', { d: 'M414 242 Q402 244 398 254 L384 256 L384 264 L398 266 Q402 276 414 278 Z', class: 'brass' }, g);
+    const ringe = klangfront(262, 260, g);
+    // Druckraum hinter der Dichtung
+    const druck = el('path', {}, g, { fill: 'var(--air-soft)' });
+    // Gaumen, Rachen, seitliche Backenzähne (gestrichelt: liegen neben der Schnittebene), Schneidezähne
+    el('path', { d: 'M446 236 Q520 152 650 160 Q760 166 824 226', class: 'linie' }, g);
+    el('path', { d: 'M824 226 Q840 290 830 380', class: 'linie' }, g);
+    el('rect', { x: 606, y: 164, width: 22, height: 22, rx: 5, class: 'zahn--seitlich' }, g);
+    el('rect', { x: 632, y: 164, width: 22, height: 22, rx: 5, class: 'zahn--seitlich' }, g);
+    el('rect', { x: 452, y: 232, width: 14, height: 22, rx: 4, class: 'zahn' }, g);
+    el('rect', { x: 456, y: 270, width: 14, height: 20, rx: 4, class: 'zahn' }, g);
+    // Zunge: von entspannt (z 0) bis an die Backenzähne gehoben (z 1)
+    const ZUNGE_TIEF = 'M474 300 Q500 280 560 270 Q620 250 660 238 Q730 224 786 250 Q816 276 810 334 Q700 350 585 344 Q510 338 474 300 Z';
+    const ZUNGE_HOCH = 'M474 300 Q500 274 560 254 Q606 220 640 192 Q720 176 792 222 Q822 262 812 334 Q700 350 585 344 Q510 338 474 300 Z';
+    const varianten = [-22, 22].map((dx) => el('path', { d: ZUNGE_HOCH, transform: `translate(${dx} 4)` }, g, { fill: 'none', stroke: 'var(--ink-subtle)', strokeWidth: 1.5, strokeDasharray: '5 5' }));
+    const zunge = el('path', { class: 'clay' }, g);
+    el('path', { d: 'M446 292 Q466 372 590 382 Q730 388 830 340', class: 'linie' }, g);
+    // Lippen (Muskulatur): schwingen als passive Membran
+    const oberlippe = el('path', { d: 'M450 232 Q420 234 414 250 Q416 258 432 258 L452 256 Z', class: 'clay' }, g);
+    const unterlippe = el('path', { d: 'M452 264 L432 262 Q416 262 414 270 Q422 288 450 290 Z', class: 'clay' }, g);
+    // Luftstrom: wird gezeichnet (Maske), dann fließen die Striche
+    const LUFT_TIEF = 'M790 228 Q720 206 650 214 Q560 228 500 250 Q472 260 452 260 L406 260';
+    const LUFT_HOCH = 'M796 212 Q724 186 650 182 Q566 198 506 240 Q474 258 452 260 L406 260';
+    const defs = el('defs', {}, g);
+    const maske = el('mask', { id: 'luftmaske', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 960, height: 540 }, defs);
+    const maskPfad = el('path', {}, maske, { fill: 'none', stroke: '#fff', strokeWidth: 14 });
+    const luft = el('path', { class: 'luft', mask: 'url(#luftmaske)' }, g);
+    // seitlich entweichende Luft (noch nicht dicht)
+    const leck = [[-1, 'M632 194 Q616 170 596 140'], [1, 'M646 192 Q664 166 690 138']].map(([, d]) => el('path', { d, class: 'luft' }, g, { strokeWidth: 2.5 }));
+    // Dichtung an den Backenzähnen
+    const dicht = el('g', {}, g);
+    el('circle', { cx: 640, cy: 190, r: 12 }, dicht, { fill: 'none', stroke: 'var(--clay-ink)', strokeWidth: 2.5 });
+    el('circle', { cx: 640, cy: 190, r: 3.5 }, dicht, { fill: 'var(--clay-ink)' });
+    // Messwerte: Tonhöhe und Luftgeschwindigkeit
+    const anzeige = el('g', {}, g);
+    const hzText = text('', { x: 912, y: 118, 'text-anchor': 'end', class: 'mono' }, anzeige, { fontSize: '26px', fill: 'var(--ink)' });
+    const v = balken(898, 138, 90, anzeige);
+
+    let versatz = 0, lippenPhase = 0;
+    return (t, dt) => {
+      const z = spur(S.zunge, t, 0.3);
+      zunge.setAttribute('d', mischen(ZUNGE_TIEF, ZUNGE_HOCH, z));
+      const dLuft = mischen(LUFT_TIEF, LUFT_HOCH, z);
+      luft.setAttribute('d', dLuft); maskPfad.setAttribute('d', dLuft);
+      const L = luft.getTotalLength(), p = spur(S.luft, t);
+      maskPfad.style.strokeDasharray = `${L * p} ${L + 20}`;
+      const fl = spur(S.fluss, t, 0.5);
+      versatz += dt * fl * 120;
+      luft.style.strokeDashoffset = versatz;
+      const lk = spur(S.leck, t);
+      leck.forEach((l) => { l.style.opacity = lk; l.style.strokeDashoffset = versatz * 0.6; });
+      const hz = spur(S.hz, t, 262);
+      lippenPhase += dt * 2 * Math.PI * (hz / 60);
+      const dy = spur(S.lippen, t) * 2.6 * Math.sin(lippenPhase);
+      oberlippe.setAttribute('transform', `translate(0 ${-dy})`);
+      unterlippe.setAttribute('transform', `translate(0 ${dy})`);
+      ringe(spur(S.ringe, t), hz, dt);
+      dicht.style.opacity = spur(S.dicht, t);
+      druck.style.opacity = spur(S.druck, t) * 0.9;
+      druck.setAttribute('d', 'M640 178 Q720 166 820 226 Q826 250 806 252 Q760 196 700 186 Q666 182 640 190 Z');
+      const va = spur(S.variante, t);
+      varianten.forEach((x) => { x.style.opacity = va; });
+      anzeige.style.opacity = spur(S.anzeige, t);
+      hzText.textContent = `${Math.round(hz)} Hz`;
+      v(fl);
+    };
+  };
+
+  SZENEN.kanaele = (g, S) => {
+    const defs = el('defs', {}, g);
+    const kanal = (y, h, rx, id) => {
+      const cp = el('clipPath', { id }, defs);
+      el('rect', { x: 200, y, width: 560, height: h, rx }, cp);
+      const flaeche = el('rect', { x: 200, y, width: 560, height: h, rx }, g, { fill: 'var(--brass-soft)' });
+      const rahmen = el('rect', { x: 200, y, width: 560, height: h, rx }, g, { fill: 'none', stroke: 'var(--ink)', strokeWidth: 2 });
+      const punkte = el('g', { 'clip-path': `url(#${id})` }, g);
+      return { flaeche, rahmen, punkte };
+    };
+    const oben = kanal(130, 130, 40, 'k-oben');
+    const unten = kanal(330, 34, 17, 'k-unten');
+    const punkteOben = [];
+    for (const y of [162, 195, 228]) for (let i = 0; i < 12; i++) punkteOben.push([el('circle', { cy: y, r: 8 }, oben.punkte, { fill: 'var(--air-ink)' }), i * 56 + (y % 28)]);
+    const punkteUnten = [];
+    for (let i = 0; i < 22; i++) punkteUnten.push([el('circle', { cy: 347, r: 4 }, unten.punkte, { fill: 'var(--air-ink)' }), i * 28]);
+    // Pfeil der Strömungsrichtung (nach rechts) vor jedem Kanal
+    for (const y of [195, 347]) el('path', { d: `M150 ${y} H184 M174 ${y - 8} L184 ${y} L174 ${y + 8}`, class: 'linie' }, g);
+    const anzeige = el('g', {}, g);
+    const hzOben = text('175 Hz', { x: 790, y: 204, class: 'mono' }, anzeige, { fontSize: '26px', fill: 'var(--ink)' });
+    const hzUnten = text('349 Hz', { x: 790, y: 356, class: 'mono' }, anzeige, { fontSize: '26px', fill: 'var(--ink)' });
+    let vo = 0, vu = 0;
+    return (t, dt) => {
+      vo += dt * 34; vu += dt * 250;
+      const so = spur(S.oben, t), su = spur(S.unten, t);
+      for (const [c, x0] of punkteOben) c.setAttribute('cx', 192 + ((x0 + vo) % 672));
+      for (const [c, x0] of punkteUnten) c.setAttribute('cx', 192 + ((x0 + vu) % 616));
+      oben.punkte.style.opacity = so; unten.punkte.style.opacity = su;
+      oben.rahmen.style.opacity = 0.25 + 0.75 * so; unten.rahmen.style.opacity = 0.25 + 0.75 * su;
+      const mo = spur(S.markOben, t), mu = spur(S.markUnten, t);
+      oben.flaeche.style.opacity = mo; unten.flaeche.style.opacity = mu;
+      oben.rahmen.style.strokeWidth = 2 + mo; unten.rahmen.style.strokeWidth = 2 + mu;
+      const a = spur(S.anzeige, t);
+      hzOben.style.opacity = a * (0.4 + 0.6 * mo); hzUnten.style.opacity = a * (0.4 + 0.6 * mu);
+    };
+  };
+
+  SZENEN.atem = (g, S, V) => {
+    // Runden aus den Phasen: Einatmen, dann (ein oder mehrere) Ausatmen
+    const runden = [];
+    for (const [art, von, bis, tempo = 'ruhig'] of V.atem) {
+      if (art === 'ein') runden.push({ ein: [von, bis], aus: null, teile: [] });
+      else { const r = runden[runden.length - 1]; r.teile.push([von, bis, tempo]); r.aus = [r.aus ? r.aus[0] : von, bis]; }
+    }
+    const TEMPO = { ruhig: 0.8, langsam: 0.45, schnell: 1.3 };
+    const cx = 500, cy = 262, R = 150;
+    // Lippen mit engem Spalt (links), Luft strömt beim Ausatmen nach links hinaus
+    const lippen = el('g', {}, g);
+    const spaltOben = el('path', { d: 'M300 228 Q262 232 256 250 Q258 258 276 258 L302 256 Z', class: 'clay' }, lippen);
+    const spaltUnten = el('path', { d: 'M302 266 L276 264 Q258 264 256 272 Q264 292 300 296 Z', class: 'clay' }, lippen);
+    el('path', { d: 'M300 222 Q330 236 330 261 Q330 288 300 302', class: 'linie fein' }, lippen, { stroke: 'var(--ink-subtle)' });
+    const luft = el('path', { d: 'M250 261 H90', class: 'luft' }, g);
+    // Atemring
+    el('circle', { cx, cy, r: R }, g, { fill: 'none', stroke: 'var(--line-strong)', strokeWidth: 6 });
+    const scheibe = el('circle', { cx, cy }, g, { fill: 'var(--air-soft)' });
+    const bogen = el('circle', { cx, cy, r: R, pathLength: 1, transform: `rotate(-90 ${cx} ${cy})` }, g, { fill: 'none', stroke: 'var(--clay)', strokeWidth: 10, strokeLinecap: 'round', strokeDasharray: '0 1' });
+    const zahl = text('', { x: cx, y: cy + 22, 'text-anchor': 'middle', class: 'mono' }, g, { fontSize: '64px', fill: 'var(--ink)' });
+    // Runden als Punkte rechts
+    const punkte = runden.map((_, i) => el('circle', { cx: 712, cy: 212 + i * 50, r: 10 }, g));
+    // Tempo (nur 01.3) und Dichtung
+    const v = S.tempoAnzeige ? balken(800, 172, 180, g) : null;
+    const dicht = S.dicht != null ? dichtungsZeichen(782, 92, g) : null;
+    let versatz = 0, tempoJetzt = 0;
+    return (t, dt) => {
+      const spalt = spur(S.spalt, t, 1);
+      spaltOben.setAttribute('transform', `translate(0 ${(1 - spalt) * 2})`);
+      spaltUnten.setAttribute('transform', `translate(0 ${-(1 - spalt) * 2})`);
+      let fuellung = 0.3, fortschritt = 0, bogenSicht = 0, rest = null, aktiv = -1, tempo = 0;
+      runden.forEach((r, i) => {
+        const [a, b] = r.ein, [c, d] = r.aus;
+        if (t >= a) aktiv = i;
+        if (t >= a && t < b) { fuellung = 0.3 + 0.7 * klemmen((t - a) / (b - a)); rest = Math.ceil(b - t); bogenSicht = 0; }
+        else if (t >= c && t < d) {
+          fuellung = 1 - 0.7 * klemmen((t - c) / (d - c));
+          fortschritt = klemmen((t - c) / (d - c)); bogenSicht = 1;
+          const teil = r.teile.find(([x, y]) => t >= x && t < y);
+          rest = Math.ceil(teil[1] - t); tempo = TEMPO[teil[2]];
+        } else if (t >= d && (!runden[i + 1] || t < runden[i + 1].ein[0])) { fortschritt = 1; bogenSicht = klemmen(1 - (t - d) / 1.2); }
+      });
+      scheibe.setAttribute('r', 40 + fuellung * 96);
+      bogen.style.strokeDasharray = `${fortschritt} 1`;
+      bogen.style.opacity = bogenSicht;
+      zahl.textContent = rest == null ? '' : String(rest);
+      punkte.forEach((p, i) => {
+        const fertig = i < aktiv || (i === aktiv && t >= runden[i].aus[1]);
+        p.style.fill = fertig ? 'var(--ink)' : i === aktiv ? 'var(--clay)' : 'none';
+        p.style.stroke = fertig || i === aktiv ? 'none' : 'var(--line-strong)';
+        p.style.strokeWidth = 2;
+      });
+      tempoJetzt += (tempo - tempoJetzt) * klemmen(dt * 4);
+      versatz += dt * tempoJetzt * 140;
+      luft.style.strokeDashoffset = versatz;
+      luft.style.opacity = klemmen(tempoJetzt * 2);
+      if (v) v(tempoJetzt);
+      if (dicht) dicht(spur(S.dicht, t));
+    };
+  };
+
+  SZENEN.ton = (g, S) => {
+    // Horn links: Schallbecher, Rohr, Mundstück
+    el('path', { d: 'M300 255 L210 255 Q170 252 140 160 L130 160 L130 360 L140 360 Q170 268 210 265 L300 265 Z', class: 'brass' }, g);
+    el('path', { d: 'M330 242 Q318 244 314 254 L300 256 L300 264 L314 266 Q318 276 330 278 Z', class: 'brass' }, g);
+    const ringe = klangfront(130, 260, g);
+    const v = balken(366, 160, 200, g);
+    // Verlauf der Tonhöhe der letzten Sekunden
+    const X0 = 412, X1 = 900, Y0 = 120, Y1 = 400, MITTE = 260;
+    el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, rx: 16 }, g, { fill: 'var(--surface-raised)', stroke: 'var(--line)', strokeWidth: 1.5 });
+    el('path', { d: `M${X0 + 16} ${MITTE} H${X1 - 16}` }, g, { stroke: 'var(--line-strong)', strokeWidth: 1.5, strokeDasharray: '6 6' });
+    const linie = el('path', {}, g, { fill: 'none', stroke: 'var(--clay)', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' });
+    const hzText = text('', { x: X1 - 20, y: Y0 + 40, 'text-anchor': 'end', class: 'mono' }, g, { fontSize: '26px', fill: 'var(--ink)' });
+    const dicht = S.dicht != null ? dichtungsZeichen(X0 + 28, Y0 + 20, g) : null;
+    const verlauf = [];
+    const FENSTER = 9, PX = (X1 - X0 - 40) / FENSTER;
+    return (t, dt) => {
+      const a = spur(S.klang, t), hz = tonhoehe(S, t);
+      verlauf.push([t, a > 0.2 ? hz : null]);
+      while (verlauf.length && verlauf[0][0] < t - FENSTER) verlauf.shift();
+      let d = '', offen = false;
+      for (const [ti, h] of verlauf) {
+        if (h == null) { offen = false; continue; }
+        const x = X1 - 20 - (t - ti) * PX, y = klemmen(MITTE - (h - 349) * 3.2, Y0 + 12, Y1 - 12);
+        d += `${offen ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `;
+        offen = true;
+      }
+      linie.setAttribute('d', d);
+      ringe(a, hz, dt);
+      hzText.textContent = a > 0.2 ? `${Math.round(hz)} Hz` : '';
+      v(spur(S.fluss, t));
+      if (dicht) dicht(spur(S.dicht, t));
+    };
+  };
+
+  // ---------- Rahmen: Kopfzeile und Titelkarte ----------
+  let zeichnen = null, letztes = 0, titel = null;
+  window.laden = (V) => {
+    svg.innerHTML = '';
+    el('rect', { width: 960, height: 540 }, svg, { fill: 'var(--surface)' });
+    const szene = el('g', {}, svg);
+    zeichnen = SZENEN[V.szene](szene, V.spuren, V);
+    // Kopfzeile: Nummer und Phase (englisch, Teil der Kursstruktur), rechts „Mockup“
+    glyphe(V.phase, 52, 50, 14, svg);
+    text(`${V.nummer} · ${V.phase.toUpperCase()}`, { x: 70, y: 55, class: 'mono' }, svg, { fontSize: '15px', letterSpacing: '0.08em', fill: 'var(--ink-muted)' });
+    text('MOCKUP', { x: 912, y: 55, 'text-anchor': 'end', class: 'mono' }, svg, { fontSize: '13px', letterSpacing: '0.08em', fill: 'var(--ink-subtle)' });
+    // Titelkarte: Nummer groß auf surface-sunken (wie Thumbnails), Phase darunter
+    titel = el('g', {}, svg);
+    el('rect', { width: 960, height: 540 }, titel, { fill: 'var(--surface-sunken)' });
+    text(V.nummer, { x: 480, y: 290, 'text-anchor': 'middle', class: 'mono' }, titel, { fontSize: '132px', fill: 'var(--ink)', letterSpacing: '-0.02em' });
+    const tagBreite = 24 + 14 + 8 + V.phase.length * 10.5 + 16;
+    const tag = el('g', { transform: `translate(${480 - tagBreite / 2} 330)` }, titel);
+    el('rect', { width: tagBreite, height: 36, rx: 18 }, tag, { fill: `var(--${{ understand: 'air-soft', explore: 'brass-soft', train: 'clay-soft', apply: 'surface' }[V.phase]})` });
+    glyphe(V.phase, 24, 18, 12, tag);
+    text(V.phase, { x: 40, y: 24 }, tag, { fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '17px', fill: 'var(--ink)' });
+    letztes = 0;
+  };
+  window.bild = (t) => {
+    const dt = Math.max(0, t - letztes);
+    letztes = t;
+    zeichnen(t, dt);
+    titel.style.opacity = klemmen(1 - (t - 4.2) / 0.8);
+  };
+</script>
+</body>
+</html>

@@ -95,8 +95,33 @@ deren Stile direkt aus `design/system/components/bundle.css` kommen: `Logo`, `Bu
 `PhaseNav`, `LessonCard`, `PathProgress`, `FeelCue`, `AudienceCard`. Die Richtlinie je Baustein steht in
 `design/system/components/<Name>/README.md`.
 
+`VideoPlayer` ist noch nicht im Designsystem (dort nachtragen), siehe [Videoplayer](#videoplayer).
+
 `src/components/sections/`: `Header`, `Footer`, `PageIntro` (Kopf der Unterseiten), `Cover` (Bildfläche im Hero nach
 dem Cover des Designsystems), `Mundraum` (Skizze des Querschnitts, bis die Illustration aus dem Branding kommt).
+
+## Videoplayer
+
+Videos der Lektionen spielt `src/components/ui/VideoPlayer.astro` ab, aufgebaut wie bei edX: links das Video mit
+eigener Leiste (Abspielen, 10 s zurück, Zeit, Position, Tempo, Untertitel, Sprache DE/EN, Ton, Transkript ein/aus,
+Vollbild), rechts das Transkript. Die laufende Zeile ist markiert (`aria-current`) und bleibt im Blick; scrollt man
+selbst im Transkript, hält es 4 s still. Ein Klick auf eine Zeile springt an die Stelle. Untertitel zeichnet der
+Player selbst über das Bild (Designsystem: `body-s` auf `surface-inverse`, 85 %). Tempo, Untertitel und Transkript
+merkt sich der Browser (`localStorage` „hornlab-player“). Tasten im Player: Leertaste/K, ←/→ (5 s), F, C, M.
+Es läuft immer nur ein Video, ein Phasenwechsel hält es an, nichts startet von selbst.
+
+- Dateien: `public/videos/<datei>.webm` (VP9/Opus) und `.mp4` (H.264/AAC, für Safari), `<datei>-poster.webp`,
+  Untertitel `<datei>.de.vtt`/`.en.vtt`, Transkript zum Herunterladen `<datei>.de.txt`/`.en.txt`.
+  Welche Datei zu welchem Video gehört, steht in der Lektion (`videos[].datei`, docs/inhalte.md).
+- Das Transkript liest `src/lib/video.ts` beim Bauen aus den `.vtt`-Dateien; es steht also im HTML und ist auch
+  ohne Skript lesbar (dann mit normalem `<video controls>`).
+- Verhalten: `src/scripts/videoplayer.ts`, Test `tests/video.spec.ts`.
+
+**Beispielvideos (Mockup):** `npm run videos:beispiel` erzeugt alle acht Videos der Lektionen 00 und 01 neu
+(`scripts/beispielvideos/`, braucht ffmpeg mit libvpx-vp9, libopus, libx264; einzelne: `-- 00-1 01-2`). Sprechertext
+mit Zeiten und Bewegung stehen in `drehbuch.mjs`, das Bild zeichnet `szene.html` Bild für Bild (Bildsprache des
+Designsystems: Querschnitt Mundraum, Luftkanäle, Atemring, Tonverlauf), der Ton (Hornklang, Atem) entsteht aus
+denselben Spuren. Ein Video dauert etwa eine Minute zu erzeugen. Echte Videos ersetzen später einfach die Dateien.
 
 ## Tests
 
