@@ -53,9 +53,10 @@ test('Übungsmodus: dunkles Theme im Kursbereich, bleibt beim Seitenwechsel, bes
   const schalter = page.getByRole('checkbox', { name: /Übungsmodus/ });
   await schalter.check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // ohne Bewegung laden: sonst prüft axe Karten mitten im Einblenden (halbe Deckkraft, scheinbar zu wenig Kontrast)
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/kurs/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   const results = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
   expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   // Startseite, Wiki und Marketing bleiben hell
