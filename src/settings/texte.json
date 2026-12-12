@@ -378,6 +378,150 @@
           }
         }
       },
+      "ansatzmodell": {
+        "texte": {
+          "titel": {
+            "de": "Ansatzmodell nach Kettschau",
+            "en": "Embouchure model after Kettschau"
+          },
+          "lead": {
+            "de": "Zieh den Regler durch den Tonumfang des Horns und sieh, wie Kiefer und Zunge den Mundraum formen. Unter dem Nullpunkt öffnet sich der Kiefer, darüber hebt sich die Zunge.",
+            "en": "Move the slider through the range of the horn and watch how jaw and tongue shape the oral cavity. Below the Nullpunkt the jaw opens, above it the tongue rises."
+          },
+          "hinweis": {
+            "de": "Schematisches Lehrmodell mit einem verallgemeinerten Nullpunkt, keine anatomische oder akustische Messung.",
+            "en": "A schematic teaching model with one generalised Nullpunkt, not an anatomical or acoustic measurement."
+          },
+          "bild": {
+            "de": "Querschnitt von Kopf und Mundraum mit Zunge, Kiefer und Zähnen, daneben die Lippen von vorn",
+            "en": "Cross-section of head and oral cavity with tongue, jaw and teeth, next to it the lips from the front"
+          },
+          "ohne_skript": {
+            "de": "Das Modell braucht JavaScript. Das Bild zeigt den Nullpunkt.",
+            "en": "The model needs JavaScript. The image shows the Nullpunkt."
+          },
+          "reiter_tonhoehe": {
+            "de": "Tonhöhenbereich",
+            "en": "Pitch range"
+          },
+          "reiter_uebergang": {
+            "de": "Entspannt → Nullpunkt",
+            "en": "Relaxed → Nullpunkt"
+          },
+          "laden": {
+            "de": "Bilder werden geladen",
+            "en": "Loading images"
+          },
+          "tonhoehe_titel": {
+            "de": "Tonhöhe",
+            "en": "Pitch"
+          },
+          "tonhoehe": {
+            "de": "Tonhöhe (Horn in F)",
+            "en": "Pitch (horn in F)"
+          },
+          "notiert": {
+            "de": "Notiert (F-Horn)",
+            "en": "Written (F horn)"
+          },
+          "klingend": {
+            "de": "Klingend",
+            "en": "Sounding"
+          },
+          "nullpunkt": {
+            "de": "Nullpunkt",
+            "en": "Nullpunkt"
+          },
+          "halbton": {
+            "de": "Halbton",
+            "en": "semitone"
+          },
+          "halbtoene": {
+            "de": "Halbtöne",
+            "en": "semitones"
+          },
+          "ton": {
+            "de": "Ton",
+            "en": "Sound"
+          },
+          "ton_halten": {
+            "de": "Ton halten",
+            "en": "Hold tone"
+          },
+          "ton_hinweis": {
+            "de": "Spielt die klingende Tonhöhe als synthetischen, hornähnlichen Platzhalterklang. Halte den Knopf (oder die Leertaste) gedrückt, um den Ton zu halten.",
+            "en": "Plays the sounding pitch as a synthesised, horn-like placeholder tone. Hold the button (or the space bar) to sustain it."
+          },
+          "am_nullpunkt": {
+            "de": "Am Nullpunkt: Kiefer geschlossen, Zunge in Neutralstellung.",
+            "en": "At the Nullpunkt: jaw closed, tongue in its neutral position."
+          },
+          "unter": {
+            "de": "Unter dem Nullpunkt: Kiefer zu {p} % seines Bereichs geöffnet.",
+            "en": "Below the Nullpunkt: jaw opened to {p} % of its range."
+          },
+          "ueber": {
+            "de": "Über dem Nullpunkt: Zunge zu {p} % ihres Bereichs angehoben.",
+            "en": "Above the Nullpunkt: tongue raised to {p} % of its range."
+          },
+          "ebenen_titel": {
+            "de": "Ebenen",
+            "en": "Layers"
+          },
+          "zaehne": {
+            "de": "Frontzähne – Füllung",
+            "en": "Front teeth – fill"
+          },
+          "lippen": {
+            "de": "Lippen",
+            "en": "Lips"
+          },
+          "luft": {
+            "de": "Luftstrom zeigen",
+            "en": "Show air stream"
+          },
+          "zaehne_hinweis": {
+            "de": "Nur die Füllung der Frontzähne wird durchsichtig, die Kontur bleibt als Bezugspunkt sichtbar.",
+            "en": "Only the fill of the front teeth fades; their outline stays visible as a point of reference."
+          },
+          "luft_hinweis": {
+            "de": "Der Luftstrom fließt, während ein Ton klingt oder du die Tonhöhe änderst. Höhere Töne fließen schneller.",
+            "en": "The air stream flows while a note sounds or while you change the pitch. Higher notes flow faster."
+          },
+          "uebergang_titel": {
+            "de": "Übergang",
+            "en": "Transition"
+          },
+          "bildnummer": {
+            "de": "Bild",
+            "en": "Frame"
+          },
+          "abspielen": {
+            "de": "Abspielen",
+            "en": "Play"
+          },
+          "pause": {
+            "de": "Pause",
+            "en": "Pause"
+          },
+          "nochmal": {
+            "de": "Noch einmal",
+            "en": "Replay"
+          },
+          "uebergang_text": {
+            "de": "Der Kiefer geht aus der entspannten Haltung in die Spielposition am Nullpunkt.",
+            "en": "The jaw moves from its relaxed position into the Nullpunkt playing position."
+          },
+          "uebergang_hinweis": {
+            "de": "In dieser Ansicht sind Lippen und Zahnfüllungen ausgeblendet, nur die Konturen der Zähne bleiben. So bleibt die Zunge sichtbar.",
+            "en": "In this view the lips and the tooth fills are hidden and only the tooth outlines remain, so the tongue stays visible."
+          },
+          "fuss": {
+            "de": "Tonumfang: notiert großes F (klingend Kontra-B) bis c³ (klingend f²). Nullpunkt bei notiert f¹ (klingend kleines b); der Nullpunkt ist bei jeder Person etwas anders. Auch die Lippenspannung und andere Faktoren beeinflussen die Tonhöhe. Das Modell zeigt den Kanal im Mundraum, den die Zunge steuert, als den Hebel, den du am besten üben kannst.",
+            "en": "Range: written F2 (sounding B♭1) to C6 (sounding F5). Nullpunkt at written F4 (sounding B♭3); every player's Nullpunkt differs a little. Lip tension and other factors also influence pitch. The model shows the channel in the oral cavity that the tongue controls, as the lever you can practise best."
+          }
+        }
+      },
       "phasen": {
         "texte": {
           "titel": {

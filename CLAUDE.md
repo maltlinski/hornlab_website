@@ -20,6 +20,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Videos: `VideoPlayer.astro` mit mitlaufendem Transkript (wie edX), Verhalten `src/scripts/videoplayer.ts`, Dateien in
   `public/videos/` (Feld `datei` der Lektion), Transkript aus den `.vtt` (`src/lib/video.ts`). Beispielvideos:
   `npm run videos:beispiel` (`scripts/beispielvideos/`). Siehe `docs/entwicklung.md#videoplayer`, Test `tests/video.spec.ts`.
+- Ansatzmodell nach Kettschau (Methode-Seite): `src/components/sections/Ansatzmodell.astro` + `src/scripts/ansatzmodell.ts`,
+  Bilder `public/modelle/ansatzmodell/`, Messwerte `src/lib/ansatzmodell-daten.json` – beides nur über
+  `npm run modell:ansatz -- <datei.html>`. Siehe `docs/entwicklung.md#ansatzmodell`, Test `tests/ansatzmodell.spec.ts`.
 - Keine externen Anfragen (Schriften selbst gehostet in `src/styles/fonts.css`); geprüft von `tests/site.spec.ts`.
 - JSON in `<script>` nur mit `jsonImHtml()`.
 - Gestaltung: Name in `src/settings/gestaltung.ts`, genannt im Fuß, im Impressum (`#gestaltung`) und in

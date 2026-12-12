@@ -39,6 +39,7 @@ src/lib/           i18n (Routen, url(), loc()), texte(), Lektionen laden
 src/components/    ui/ = Bausteine des Designsystems als Astro-Komponenten, sections/ = Kopf, Fuß, Hero-Bild …
 src/scripts/       weiches Scrollen und Bewegung (Lenis, GSAP), Einstieg seite.ts; Videoplayer
 public/videos/     Videos, Untertitel und Transkripte (Beispielvideos: npm run videos:beispiel)
+public/modelle/    Bilder des Ansatzmodells (npm run modell:ansatz -- <datei.html>)
 src/views/         Seiteninhalte (für beide Sprachen gleich)
 src/pages/         dünne Seitendateien, deutsch und unter en/
 tests/             Playwright
