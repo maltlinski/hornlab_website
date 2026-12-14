@@ -607,7 +607,7 @@
             "en": "Video coming soon"
           },
           "untertitel": {
-            "de": "Untertitel und Transkript auf Deutsch und Englisch. Ein Klick auf eine Zeile im Transkript springt an diese Stelle.",
+            "de": "Luftmenge entspricht Lautstärke (cm^3 = db) LINEARE ZEICHNUNG",
             "en": "Subtitles and transcript in German and English. Click a line in the transcript to jump to that point."
           },
           "uebungsmodus": {
@@ -635,7 +635,7 @@
             "en": "To the practice video"
           },
           "beispiel": {
-            "de": "Beispielvideo: Bild und Ton sind Platzhalter, das Transkript ist der geplante Sprechertext.",
+            "de": "Luftgeschwindigkeit entspricht Tonhöhe (km/h = hz) EXPONENTIELLE ABBILDUNG",
             "en": "Sample video: picture and sound are placeholders, the transcript is the planned narration."
           }
         }
