@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { abschnittSichtbar } from './inhalt';
 
 // Bewegung (src/scripts/seite.ts): weiches Scrollen läuft, Köpfe treten auf und stehen danach ruhig da,
 // nichts bleibt unsichtbar, und bei „Bewegung reduzieren“ ist alles sofort da (Designsystem „Bewegung“).
@@ -25,7 +26,7 @@ test('Einblenden: nach dem Scrollen ist nichts mehr versteckt, der Lernpfad hat 
     await page.evaluate((y) => window.scrollTo(0, y), y);
     await page.waitForTimeout(60);
   }
-  await expect(page.locator('.hl-path')).toHaveClass(/\bis-in\b/);
+  if (abschnittSichtbar('startseite', 'pfad')) await expect(page.locator('.hl-path')).toHaveClass(/\bis-in\b/);
   await expect.poll(() => page.evaluate(() =>
     [...document.querySelectorAll('[data-einblenden]')].filter((el) => getComputedStyle(el).opacity !== '1').length,
   ), { timeout: 5000 }).toBe(0);
@@ -38,10 +39,12 @@ test('Bewegung reduzieren: keine Klasse „bewegung“, kein Lenis, alles sofort
   await expect(html).toHaveClass(/\bbewegung-bereit\b/);
   await expect(html).not.toHaveClass(/\bbewegung\b(?!-)/);
   await expect(html).not.toHaveClass(/\blenis\b/);
-  await expect(page.locator('[data-mundraum]')).toHaveCSS('opacity', '1');
-  // Endzustand der Erklär-Animation: Pfeil des Luftstroms zu sehen, Knopf „Noch einmal ansehen“ ausgeblendet
-  await expect(page.locator('[data-m-luft-pfeil]')).toHaveCSS('opacity', '1');
-  await expect(page.locator('[data-mundraum-abspielen]')).toBeHidden();
+  if (abschnittSichtbar('methode', 'mundraum')) {
+    await expect(page.locator('[data-mundraum]')).toHaveCSS('opacity', '1');
+    // Endzustand der Erklär-Animation: Pfeil des Luftstroms zu sehen, Knopf „Noch einmal ansehen“ ausgeblendet
+    await expect(page.locator('[data-m-luft-pfeil]')).toHaveCSS('opacity', '1');
+    await expect(page.locator('[data-mundraum-abspielen]')).toBeHidden();
+  }
   const versteckt = await page.evaluate(() =>
     [...document.querySelectorAll('[data-einblenden], [data-kopf-titel]')].filter((el) => getComputedStyle(el).opacity !== '1').length,
   );
@@ -49,6 +52,7 @@ test('Bewegung reduzieren: keine Klasse „bewegung“, kein Lenis, alles sofort
 });
 
 test('Mundraum: spielt beim Hinsehen einmal ab, „Noch einmal ansehen“ startet neu', async ({ page }) => {
+  test.skip(!abschnittSichtbar('methode', 'mundraum'), 'Mundraum steht gerade nicht auf der Seite');
   await page.goto('/methode/');
   const svg = page.locator('[data-mundraum]');
   await svg.scrollIntoViewIfNeeded();

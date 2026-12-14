@@ -8,8 +8,11 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { anwenden, folgeDatei, hinweise, lesen, textstellen } from '../src/lib/bearbeiten';
+import { aufbau, lektion, naechsteLektion, transkript } from './inhalt';
 
 const rahmen = (page: Page) => page.frameLocator('[data-be-rahmen]');
+/** erster Text auf der Seite, der sich bearbeiten lässt (welcher, hängt vom Inhalt ab) */
+const UEBERSCHRIFT = 'main [data-be-text]:not(:empty):visible';
 
 async function leisteAuf(page: Page) {
   const schalter = page.locator('[data-be-leiste-schalter]');
@@ -58,9 +61,11 @@ test.describe('Regeln', () => {
     const gleich = anwenden(datei, text, [{ datei, pfad: ['zeilen', 0, 'text'], wert: (lesen(datei, text) as { zeilen: { text: string }[] }).zeilen[0].text }]);
     expect(gleich).toBe(text);
     expect(folgeDatei(datei, gleich, kopf)?.text).toBe(readFileSync('public/videos/01-1.de.txt', 'utf8'));
-    // Zeile mit früherer Zeit rückt nach vorn, die Enden folgen
-    const neu = anwenden(datei, text, [{ datei, pfad: ['zeilen', 2, 'start'], wert: 3 }]);
-    expect(neu).toContain('2\n00:00:03.000 --> 00:00:06.000\nDie Lippen sind');
+    // Zeile mit früherer Zeit rückt nach vorn, die Enden folgen (eigenes Beispiel: die echte Datei ändert die Redaktion)
+    const bsp = 'public/videos/09-2.de.vtt';
+    const drei = 'WEBVTT\nKind: captions\nLanguage: de\n\n1\n00:00:00.000 --> 00:00:02.000\nEins.\n\n2\n00:00:02.000 --> 00:00:06.000\nZwei.\n\n3\n00:00:06.000 --> 00:00:09.000\nDrei.\n';
+    const neu = anwenden(bsp, drei, [{ datei: bsp, pfad: ['zeilen', 2, 'start'], wert: 1 }]);
+    expect(neu).toContain('2\n00:00:01.000 --> 00:00:02.000\nDrei.\n\n3\n00:00:02.000 --> 00:00:09.000\nZwei.');
     // neue Datei: aus dem Nichts
     const leer = anwenden('public/videos/09-1.en.vtt', '', [{ datei: 'public/videos/09-1.en.vtt', pfad: [], wert: { zeilen: [{ start: 1.5, text: 'Hello.' }], schluss: 4 } }]);
     expect(leer).toBe('WEBVTT\nKind: captions\nLanguage: en\n\n1\n00:00:01.500 --> 00:00:04.000\nHello.\n');
@@ -114,7 +119,8 @@ test.describe('Editor', () => {
     const fehler: string[] = [];
     page.on('pageerror', (e) => fehler.push(String(e)));
     await oeffnen(page, 'wiki/');
-    const titel = rahmen(page).locator('h1').first();
+    // erster Text der Seite (eine geleerte Überschrift steht nicht auf der Seite)
+    const titel = rahmen(page).locator(UEBERSCHRIFT).first();
     await expect(titel).toHaveAttribute('data-be-text', /\d+/);
     await titel.click();
     await page.keyboard.press('ControlOrMeta+a');
@@ -124,40 +130,41 @@ test.describe('Editor', () => {
     await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
     // in der Seitenleiste steht derselbe Text
     if (await page.locator('[data-be-leiste]').isVisible()) {
-      await expect(page.locator('[data-be-teil="seite"]').getByRole('textbox', { name: 'Titel, Deutsch' }).first()).toHaveValue('Begriffe von A bis Z');
+      await expect(page.locator('[data-be-teil="seite"] textarea[lang="de"]').filter({ hasText: 'Begriffe von A bis Z' })).toHaveCount(1);
     }
 
     await page.reload();
-    await rahmen(page).locator('h1').first().waitFor();
-    await expect(rahmen(page).locator('h1').first()).toHaveText('Begriffe von A bis Z');
+    await expect(rahmen(page).locator(UEBERSCHRIFT).first()).toHaveText('Begriffe von A bis Z');
     await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
 
     // Seitenleiste auf (anfangs zu, damit die Seite Platz hat)
     await leisteAuf(page);
     await page.getByRole('tab', { name: /Änderungen/ }).click();
     await page.locator('[data-be-liste]').getByRole('button', { name: 'Wie vorher' }).click();
-    await expect(rahmen(page).locator('h1').first()).not.toHaveText('Begriffe von A bis Z');
+    await expect(rahmen(page).locator(UEBERSCHRIFT).first()).not.toHaveText('Begriffe von A bis Z');
     await page.getByRole('button', { name: 'Rückgängig' }).click();
-    await expect(rahmen(page).locator('h1').first()).toHaveText('Begriffe von A bis Z');
+    await expect(rahmen(page).locator(UEBERSCHRIFT).first()).toHaveText('Begriffe von A bis Z');
     expect(fehler).toEqual([]);
   });
 
   test('Link-Text: ein Klick bearbeitet, Strg+Klick öffnet den Link; gleicher Text ändert sich überall', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Menü ist am Handy eingeklappt');
     await oeffnen(page, '');
-    const menue = rahmen(page).locator('.site-nav a', { hasText: 'Wiki' });
+    // Menüpunkt über seine Adresse (den Wortlaut ändert die Redaktion)
+    const menue = rahmen(page).locator('.site-nav a[href$="/wiki/"]');
+    const vorher = (await menue.textContent())!.trim();
     await menue.click();
     await page.keyboard.press('End');
-    await page.keyboard.type(' & Begriffe');
+    await page.keyboard.type(' und mehr');
     await page.keyboard.press('Enter');
-    await expect(menue).toHaveText('Wiki & Begriffe');
+    await expect(menue).toHaveText(`${vorher} und mehr`);
     await expect(page).toHaveURL(/seite=$/);
-    await expect(rahmen(page).locator('.site-footer a', { hasText: 'Wiki & Begriffe' })).toBeVisible();
+    await expect(rahmen(page).locator('.site-footer a', { hasText: `${vorher} und mehr` })).toBeVisible();
     // Strg+Z im Editor
     await page.keyboard.press('ControlOrMeta+z');
-    await expect(rahmen(page).locator('.site-nav a').nth(2)).toHaveText('Wiki');
+    await expect(menue).toHaveText(vorher);
     // Strg+Klick öffnet die Seite, die Kopfleiste stellt sich um
-    await rahmen(page).locator('.site-nav a', { hasText: 'Methode' }).click({ modifiers: ['ControlOrMeta'] });
+    await rahmen(page).locator('.site-nav a[href$="/methode/"]').click({ modifiers: ['ControlOrMeta'] });
     await expect(page).toHaveURL(/seite=methode/);
     await expect(page.locator('[data-be-seite]')).toHaveValue('methode/');
   });
@@ -167,56 +174,70 @@ test.describe('Editor', () => {
     const fehler: string[] = [];
     page.on('pageerror', (e) => fehler.push(String(e)));
     await oeffnen(page, '');
-    expect(await reihe(page, 'einstiege')).toBe('profi,ambi,selbst');
+    // erwartet wird relativ zum Stand der Seite (Reihenfolge und Ausgeblendetes ändert die Redaktion)
+    const karten = (await reihe(page, 'einstiege')).split(',');
+    const abschnitte = (await reihe(page, 'abschnitte')).split(',');
+    expect(karten.length).toBeGreaterThan(1);
+    expect(abschnitte.length).toBeGreaterThan(1);
+    const tauschen = (l: string[], i: number) => [...l.slice(0, i - 1), l[i], l[i - 1], ...l.slice(i + 1)];
+    const ohneAus = (id: string) => id.replace('(aus)', '');
 
-    // Karte am Griff vor die erste ziehen
-    const ambi = rahmen(page).locator('[data-block="ambi"]');
-    await ambi.scrollIntoViewIfNeeded();
-    await ambi.hover();
+    // zweite Karte am Griff vor die erste ziehen
+    const zweite = rahmen(page).locator(`[data-block="${ohneAus(karten[1])}"]`);
+    await zweite.scrollIntoViewIfNeeded();
+    await zweite.hover();
     const griff = rahmen(page).locator('.be-blockleiste [data-bl="griff"]');
     await expect(griff).toBeVisible();
     const g = (await griff.boundingBox())!;
-    const profi = (await rahmen(page).locator('[data-block="profi"]').boundingBox())!;
+    const erste = (await rahmen(page).locator(`[data-block="${ohneAus(karten[0])}"]`).boundingBox())!;
     await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
     await page.mouse.down();
     await page.mouse.move(g.x - 40, g.y + 40, { steps: 4 });
-    await page.mouse.move(profi.x + 20, profi.y + profi.height / 2, { steps: 8 });
+    await page.mouse.move(erste.x + 20, erste.y + erste.height / 2, { steps: 8 });
     await page.mouse.up();
-    expect(await reihe(page, 'einstiege')).toBe('ambi,profi,selbst');
+    const kartenNeu = tauschen(karten, 1).join(',');
+    expect(await reihe(page, 'einstiege')).toBe(kartenNeu);
     await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
 
-    // Abschnitt anklicken: das Menüband zeigt ihn, nach oben und ausblenden
-    await rahmen(page).locator('#prinzip').click({ position: { x: 5, y: 5 } });
+    // zweiten Abschnitt anklicken: das Menüband zeigt ihn, nach oben und aus- (oder ein)blenden
+    const ab = ohneAus(abschnitte[1]);
+    const warAus = abschnitte[1].endsWith('(aus)');
+    await rahmen(page).locator(`[data-block="${ab}"]`).click({ position: { x: 5, y: 5 } });
     await expect(page.locator('[data-be-auswahl]')).toContainText('Abschnitt');
     await page.locator('[data-be-block="vor"]').click();
     await page.locator('[data-be-block="aus"]').click();
-    expect(await reihe(page, 'abschnitte')).toBe('prinzip(aus),einstiege,phasen,pfad');
-    await expect(page.locator('[data-be-block="aus"]')).toContainText('Einblenden');
+    const abschnitteNeu = tauschen(abschnitte, 1).map((x) => (ohneAus(x) === ab ? (warAus ? ab : `${ab}(aus)`) : x)).join(',');
+    expect(await reihe(page, 'abschnitte')).toBe(abschnitteNeu);
+    await expect(page.locator('[data-be-block="aus"]')).toContainText(warAus ? 'Ausblenden' : 'Einblenden');
 
     // Rückgängig in drei Schritten, Wiederholen bringt alles zurück
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Rückgängig' }).click();
-    expect(await reihe(page, 'abschnitte')).toBe('einstiege,prinzip,phasen,pfad');
-    expect(await reihe(page, 'einstiege')).toBe('profi,ambi,selbst');
+    expect(await reihe(page, 'abschnitte')).toBe(abschnitte.join(','));
+    expect(await reihe(page, 'einstiege')).toBe(karten.join(','));
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Wiederholen' }).click();
-    expect(await reihe(page, 'abschnitte')).toBe('prinzip(aus),einstiege,phasen,pfad');
+    expect(await reihe(page, 'abschnitte')).toBe(abschnitteNeu);
 
     // bleibt nach dem Neuladen; der ausgeblendete Abschnitt steht blass da
     await page.reload();
     await expect(rahmen(page).locator('[data-be-text]').first()).toBeAttached();
-    expect(await reihe(page, 'abschnitte')).toBe('prinzip(aus),einstiege,phasen,pfad');
-    expect(await reihe(page, 'einstiege')).toBe('ambi,profi,selbst');
+    expect(await reihe(page, 'abschnitte')).toBe(abschnitteNeu);
+    expect(await reihe(page, 'einstiege')).toBe(kartenNeu);
     await expect(page.locator('[data-be-stand]')).toContainText('3 Änderungen');
     expect(fehler).toEqual([]);
   });
 
-  test('Ausgeblendetes fehlt auf der Website, ohne Spur im HTML', async ({ page }) => {
+  test('Ausgeblendetes und Gelöschtes fehlt auf der Website, Reihenfolge wie in aufbau.json', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('[data-block="prinzip"]')).toBeVisible();
-    // ein ausgeblendeter Teil stünde als <template data-block-aus> da und wäre nicht zu sehen
-    expect(await page.locator('[data-block-aus]').count()).toBe(0);
+    const a = aufbau().startseite;
+    const versteckt = new Set([...(a.aus ?? []), ...(a.weg ?? [])]);
+    // sichtbar sind genau die Abschnitte, die nicht aus- oder weg sind, in der Reihenfolge der Datei
     const reihenfolge = await page.locator('[data-block-liste="abschnitte"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.block));
-    const aufbau = JSON.parse(readFileSync('src/settings/aufbau.json', 'utf8'));
-    expect(reihenfolge).toEqual(aufbau.startseite.abschnitte.filter((id: string) => !aufbau.startseite.aus.includes(id)));
+    expect(reihenfolge).toEqual(a.abschnitte.filter((id) => !versteckt.has(id)));
+    // Verstecktes steht nur als <template data-block-aus> da (für den Editor), nicht sichtbar, nicht vorgelesen
+    const vorlagen = await page.locator('template[data-block-aus]').evaluateAll((els) =>
+      els.map((t) => ((t as HTMLTemplateElement).content.firstElementChild as HTMLElement).dataset),
+    );
+    for (const d of vorlagen) expect(versteckt.has(d.blockListe === 'abschnitte' ? d.block! : `${d.blockListe}.${d.block}`)).toBe(true);
   });
 
   test('Seitenleiste: unsichtbare Texte, Englisch, Lektion mit Videos, Wiki-Begriff anlegen', async ({ page, isMobile }) => {
@@ -229,7 +250,7 @@ test.describe('Editor', () => {
     const lead = leiste.getByRole('textbox', { name: 'Beschreibung, Deutsch' });
     await lead.fill('Ohne Dichtung kein Druck.');
     await expect(rahmen(page).getByText('Ohne Dichtung kein Druck.')).toBeVisible();
-    await expect(leiste.locator('.be-video')).toHaveCount(4);
+    await expect(leiste.locator('.be-video')).toHaveCount(lektion('01').videos.length);
     // englische Fassung über den Schalter
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page).toHaveURL(/seite=en%2Fcourse%2F01/);
@@ -274,7 +295,7 @@ test.describe('Editor', () => {
     await page.keyboard.press('ControlOrMeta+End');
     await page.keyboard.type(' Wirklich nicht.');
     await page.keyboard.press('Enter');
-    await expect(satz).toHaveText(/Das stimmt so nicht\. Wirklich nicht\.$/);
+    await expect(satz).toHaveText(`${transkript('01-1')[1].text} Wirklich nicht.`);
     await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
 
     // Video-Fenster: dieselbe Zeile, neue Zeile mit Enter
@@ -337,16 +358,17 @@ test.describe('Editor', () => {
       if (pfad.endsWith('/git/commits')) return route.fulfill({ json: { sha: 'neu', html_url: 'https://github.com/x/y/commit/neu' } });
       return route.fulfill({ json: {} });
     });
+    const nr = naechsteLektion();
     await oeffnen(page, 'kurs/');
     await leisteAuf(page);
     await page.locator('[data-be-teil="seite"]').getByRole('button', { name: 'Neue Lektion' }).click();
-    const gruppe = page.locator('[data-be-gruppe="src/content/lektionen/06.yaml"]');
-    await expect(gruppe.locator('summary').first()).toHaveText('Lektion 06 · Neue Lektion (neu)');
+    const gruppe = page.locator(`[data-be-gruppe="src/content/lektionen/${nr}.yaml"]`);
+    await expect(gruppe.locator('summary').first()).toHaveText(`Lektion ${nr} · Neue Lektion (neu)`);
     await gruppe.getByRole('textbox', { name: 'Titel, Deutsch' }).first().fill('Die Luftsäule');
     await gruppe.getByRole('button', { name: 'Video hochladen' }).first().click();
-    const st = page.getByRole('dialog', { name: /Video 06\.1/ });
+    const st = page.getByRole('dialog', { name: new RegExp(`Video ${nr}\\.1`) });
     await st.locator('[data-be-st-videodatei]').setInputFiles('public/videos/00-3.webm');
-    await expect(st.locator('[data-be-st-info]')).toContainText('06-1.webm (neu');
+    await expect(st.locator('[data-be-st-info]')).toContainText(`${nr}-1.webm (neu`);
     await st.getByRole('button', { name: 'Zeile an dieser Stelle' }).click();
     await page.keyboard.type('Erste Zeile.');
     // englische Untertitel aus einer Datei eines anderen Programms (SRT)
@@ -363,16 +385,16 @@ test.describe('Editor', () => {
     await expect(dialog).toContainText('Veröffentlicht.');
     const datei = (p: string) => baum.find((d) => d.path === p);
     expect(baum.map((d) => d.path).sort()).toEqual([
-      'public/videos/06-1.de.txt', 'public/videos/06-1.de.vtt', 'public/videos/06-1.en.txt', 'public/videos/06-1.en.vtt', 'public/videos/06-1.webm', 'src/content/lektionen/06.yaml',
+      `public/videos/${nr}-1.de.txt`, `public/videos/${nr}-1.de.vtt`, `public/videos/${nr}-1.en.txt`, `public/videos/${nr}-1.en.vtt`, `public/videos/${nr}-1.webm`, `src/content/lektionen/${nr}.yaml`,
     ]);
-    const l = lesen('x.yaml', datei('src/content/lektionen/06.yaml')!.content!) as { titel: string; sichtbar: boolean; videos: { datei?: string; video?: string; phase: string }[] };
+    const l = lesen('x.yaml', datei(`src/content/lektionen/${nr}.yaml`)!.content!) as { titel: string; sichtbar: boolean; videos: { datei?: string; video?: string; phase: string }[] };
     expect(l).toMatchObject({ titel: 'Die Luftsäule', sichtbar: false });
     expect(l.videos.map((v) => v.phase)).toEqual(['understand', 'explore', 'train', 'apply']);
-    expect(l.videos[0]).toMatchObject({ datei: '06-1', video: '06-1.webm' });
-    expect(datei('public/videos/06-1.webm')?.sha).toBe('blob-sha');
+    expect(l.videos[0]).toMatchObject({ datei: `${nr}-1`, video: `${nr}-1.webm` });
+    expect(datei(`public/videos/${nr}-1.webm`)?.sha).toBe('blob-sha');
     expect(Buffer.from(blob, 'base64').equals(readFileSync('public/videos/00-3.webm'))).toBe(true);
-    expect(datei('public/videos/06-1.en.vtt')?.content).toContain('00:00:03.500 --> 00:00:07.000\nSecond line.');
-    expect(datei('public/videos/06-1.de.txt')?.content).toBe('hornlab · Video 06.1 · Transkript\n\n[0:00] Erste Zeile.\n');
+    expect(datei(`public/videos/${nr}-1.en.vtt`)?.content).toContain('00:00:03.500 --> 00:00:07.000\nSecond line.');
+    expect(datei(`public/videos/${nr}-1.de.txt`)?.content).toBe(`hornlab · Video ${nr}.1 · Transkript\n\n[0:00] Erste Zeile.\n`);
   });
 
   test('Veröffentlichen: ein Commit über GitHub, danach als veröffentlicht markiert; Herunterladen', async ({ page, isMobile }) => {
@@ -392,15 +414,21 @@ test.describe('Editor', () => {
       return route.fulfill({ status: 404, body: '' });
     });
     await oeffnen(page, 'wiki/');
-    const titel = rahmen(page).locator('h1').first();
+    const titel = rahmen(page).locator(UEBERSCHRIFT).first();
     await titel.click();
     await page.keyboard.press('ControlOrMeta+a');
-    await page.keyboard.type('Begriffe');
+    await page.keyboard.type('Begriffe (Test)');
     await page.keyboard.press('Enter');
-    // auf der Startseite einen Abschnitt ausblenden: landet in aufbau.json
+    // wohin der Text gehört, steht in der Änderung (welche Überschrift es ist, hängt vom Inhalt ab)
+    const textPfad = await page.evaluate(() => (JSON.parse(localStorage.getItem('hornlab-bearbeiten')!).aenderungen as { pfad: string[] }[])[0].pfad);
+    const textIn = (d: unknown) => textPfad.reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], d);
+    // auf der Startseite den ersten Abschnitt aus- (oder ein)blenden: landet in aufbau.json
     await page.locator('[data-be-seite]').selectOption('');
-    await expect(rahmen(page).locator('#prinzip')).toBeAttached();
-    await rahmen(page).locator('#prinzip').click({ position: { x: 5, y: 5 } });
+    const erster = rahmen(page).locator('[data-block-liste="abschnitte"]').first();
+    await expect(erster).toBeAttached();
+    const ab = (await erster.getAttribute('data-block'))!;
+    const ausVorher = aufbau().startseite.aus ?? [];
+    await erster.click({ position: { x: 5, y: 5 } });
     await page.locator('[data-be-block="aus"]').click();
 
     await page.getByRole('button', { name: /Veröffentlichen/ }).click();
@@ -409,7 +437,7 @@ test.describe('Editor', () => {
     // Herunterladen: Datei mit der Änderung
     const [laden] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'texte.json herunterladen' }).click()]);
     const pfad = await laden.path();
-    expect(JSON.parse(readFileSync(pfad, 'utf8')).wiki.abschnitte.kopf.texte.titel.de).toBe('Begriffe');
+    expect(textIn(JSON.parse(readFileSync(pfad, 'utf8')))).toBe('Begriffe (Test)');
 
     await dialog.getByLabel('Schlüssel für GitHub').fill('test-schluessel');
     await dialog.getByRole('button', { name: 'Jetzt veröffentlichen' }).click();
@@ -417,8 +445,8 @@ test.describe('Editor', () => {
     const baum = anfragen.find((a) => a.pfad.endsWith('/git/trees'))?.daten as { tree: { path: string; content: string }[] };
     expect(baum.tree.map((d) => d.path).sort()).toEqual(['src/settings/aufbau.json', 'src/settings/texte.json']);
     const datei = (pfad: string) => JSON.parse(baum.tree.find((d) => d.path === pfad)!.content);
-    expect(datei('src/settings/texte.json').wiki.abschnitte.kopf.texte.titel.de).toBe('Begriffe');
-    expect(datei('src/settings/aufbau.json').startseite.aus).toEqual(['prinzip']);
+    expect(textIn(datei('src/settings/texte.json'))).toBe('Begriffe (Test)');
+    expect(datei('src/settings/aufbau.json').startseite.aus).toEqual(ausVorher.includes(ab) ? ausVorher.filter((x) => x !== ab) : [...ausVorher, ab]);
     expect(anfragen.at(-1)).toMatchObject({ methode: 'PATCH', daten: { sha: 'neu' } });
     await expect(page.locator('[data-be-stand]')).toContainText('Veröffentlicht');
     // Schlüssel gemerkt

@@ -4,6 +4,10 @@
  */
 import { test, expect } from '@playwright/test';
 import daten from '../src/lib/ansatzmodell-daten.json' with { type: 'json' };
+import { abschnittSichtbar } from './inhalt';
+
+// im Website-Editor ausgeblendet oder gelöscht: nichts zu prüfen
+test.skip(!abschnittSichtbar('methode', 'ansatzmodell'), 'Ansatzmodell steht gerade nicht auf der Seite');
 
 test('Tonhöhe: Regler, Schritte und Nullpunkt ändern Noten, Abstand und Beschreibung', async ({ page }) => {
   await page.goto('/methode/');

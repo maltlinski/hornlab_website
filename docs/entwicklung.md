@@ -172,3 +172,11 @@ npm run build && npm test
 ```
 
 Jeder Test läuft als Computer und als Handy (Pixel 7), außer den Regeln ohne Browser (`marke.spec.ts`, liest `dist/`).
+
+**Inhalte ändern die Tests nicht.** Texte, Reihenfolge, Ausgeblendetes, Lektionen und Transkripte ändert die
+Redaktion im Website-Editor; jede Veröffentlichung löst die CI aus. Tests prüfen darum Verhalten und Regeln, nicht den
+Wortlaut: Erwartungen kommen aus den Dateien (`tests/inhalt.ts`: sichtbare Abschnitte, Lektionen, Zeilen eines
+Transkripts) oder relativ zum Stand der Seite (Editor-Tests ziehen die zweite Karte vor die erste, statt eine Reihenfolge
+fest zu erwarten). Ein Test für einen Abschnitt, der ausgeblendet sein kann (Ansatzmodell, Mundraum, Lernpfad), läuft
+nur, wenn er sichtbar ist. Bleiben als feste Regeln: Marke und Tonfall (`marke.spec.ts`), genau eine `h1` mit Text je
+Seite (ist der Titel gelöscht, setzt `PageIntro` die Rubrik unsichtbar als Überschrift ein, `data-ersatz`).

@@ -6,12 +6,16 @@
  */
 interface Props { eyebrow: string; titel: string; lead?: string; kompakt?: boolean }
 const { eyebrow, titel, lead, kompakt = false } = Astro.props;
+// Titel im Editor gelöscht: die Seite behält eine Hauptüberschrift (Rubrik, nur für Screenreader)
+const ohneTitel = !titel.trim();
 ---
 <section class:list={['intro', kompakt && 'intro--kompakt']} data-kopf-auftritt>
   <div class="wrap intro__inner">
     <div class="intro__text">
       <span class="eyebrow eyebrow--brass" data-kopf-vor>{eyebrow}</span>
-      <h1 class={kompakt ? 'heading-1' : 'display-l'} data-kopf-titel>{titel}</h1>
+      {ohneTitel
+        ? <h1 class="visually-hidden" data-ersatz>{eyebrow}</h1>
+        : <h1 class={kompakt ? 'heading-1' : 'display-l'} data-kopf-titel>{titel}</h1>}
       {lead && <p class="lead intro__lead" data-kopf-folgt>{lead}</p>}
       {Astro.slots.has('default') && <div class="intro__mehr" data-kopf-folgt><slot /></div>}
     </div>

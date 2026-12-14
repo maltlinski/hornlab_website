@@ -44,7 +44,9 @@ const prinzipien = {
     <div class="wrap hero__inner">
       <div class="hero__text">
         <span class="eyebrow eyebrow--brass" data-kopf-vor>{hero.eyebrow}</span>
-        <h1 class="display-xl" data-kopf-titel>{hero.titel}</h1>
+        {hero.titel.trim()
+          ? <h1 class="display-xl" data-kopf-titel>{hero.titel}</h1>
+          : <h1 class="visually-hidden" data-ersatz>hornlab</h1>}
         <p class="lead hero__lead" data-kopf-folgt>{hero.lead}</p>
         <div class="knoepfe hero__knoepfe" data-kopf-folgt>
           <Button size="l" icon="play" href={url(lang, 'kurs', `${erste.nummer}/`)}>{hero.start}</Button>

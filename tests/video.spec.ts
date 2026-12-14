@@ -2,6 +2,7 @@
  * Videoplayer mit mitlaufendem Transkript (src/components/ui/VideoPlayer.astro, src/scripts/videoplayer.ts).
  */
 import { test, expect } from '@playwright/test';
+import { transkript } from './inhalt';
 
 const panel = (page: import('@playwright/test').Page) => page.locator('[data-phase-panel]:not([hidden])');
 
@@ -12,7 +13,7 @@ test('Transkript läuft mit: Klick auf eine Zeile springt dorthin, Zeile und Unt
   await expect(video).not.toHaveAttribute('controls');
   await expect(p.locator('[data-vp-leiste]')).toBeVisible();
   const zeilen = p.locator('[data-vp-zeilen="de"] [data-start]');
-  await expect(zeilen).toHaveCount(9);
+  await expect(zeilen).toHaveCount(transkript('00-1').length);
 
   const zeile = zeilen.nth(3);
   const start = Number(await zeile.getAttribute('data-start'));

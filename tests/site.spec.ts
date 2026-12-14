@@ -30,7 +30,9 @@ for (const path of pages) {
     const external = await trackExternal(page);
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
-    await expect(page.locator('h1').first()).toBeVisible();
+    // genau eine Hauptüberschrift mit Text (ist der Titel im Editor gelöscht, steht der Name der Seite unsichtbar da)
+    await expect(page.locator('h1')).toHaveCount(1);
+    expect((await page.locator('h1').textContent())?.trim()).not.toBe('');
     await page.waitForLoadState('networkidle');
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
