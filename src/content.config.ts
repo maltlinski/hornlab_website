@@ -18,6 +18,10 @@ const video = z.object({
   dauer: z.string().regex(/^\d{1,2}:\d{2}$/),
   /** Videodateien in public/videos/<datei>.* (webm, mp4, Poster, Untertitel .de/.en.vtt); fehlt es: „Video folgt“ */
   datei: z.string().regex(/^\d{2}-\d$/).optional(),
+  /** bestimmte Videodatei in public/videos/ statt <datei>.webm/.mp4 (legt der Website-Editor beim Austauschen an) */
+  video: z.string().regex(/^[a-z0-9-]+\.(mp4|webm|m4v)$/).optional(),
+  /** bestimmtes Standbild in public/videos/ statt <datei>-poster.webp */
+  poster: z.string().regex(/^[a-z0-9-]+\.(webp|jpg|png)$/).optional(),
   text: z.string(),
   text_en: z.string().optional(),
   /** Spür-Moment am Ende der Erklärung (höchstens einer je Abschnitt) */

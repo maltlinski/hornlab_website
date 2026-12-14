@@ -15,6 +15,7 @@ import { PHASEN, type Phase } from '../lib/phasen';
 import { getLang, loc, tr, url } from '../lib/i18n';
 import { fuellen, texte } from '../lib/texte';
 import { getLektionen, gesamtdauer, istFrei, type Lektion } from '../lib/lektionen';
+import { videoDateien } from '../lib/video';
 
 interface Props { lektion: Lektion }
 const { lektion } = Astro.props;
@@ -29,6 +30,8 @@ const done: Phase[] = fertig ? [...PHASEN] : [];
 const current: Phase = 'understand';
 const videoStatus = (i: number) => (fertig ? 'done' : lektion.status === 'new' && i === 0 ? 'new' : 'open') as 'done' | 'new' | 'open';
 const train = lektion.videos.find((v) => v.phase === 'train');
+/** gibt es eine Videodatei? sonst „Video folgt“ */
+const hatVideo = (v: Lektion['videos'][number]) => !!v.datei && videoDateien(v.datei, v).quellen.length > 0;
 ---
 <Page route="kurs" rest={`${lektion.nummer}/`} title={loc(lektion, 'titel', lang)} description={loc(lektion, 'beschreibung', lang)} uebungsmodus>
   <section class="lektion">
@@ -49,14 +52,14 @@ const train = lektion.videos.find((v) => v.phase === 'train');
 
       <PhaseNav current={current} done={done} label={sr.phasen} />
 
-      {lektion.videos.map((v) => (
-        <section class="panel" id={`phase-${v.phase}`} data-phase-panel={v.phase} aria-labelledby={`titel-${v.phase}`}>
+      {lektion.videos.map((v, i) => (
+        <section class="panel" id={`phase-${v.phase}`} data-phase-panel={v.phase} data-video-ort={`${lektion.nummer}|${i}`} aria-labelledby={`titel-${v.phase}`}>
           <div class="panel__kopf">
             <div class="panel__meta"><PhaseTag phase={v.phase} /><span class="data muted">{v.nummer} · {v.dauer} min</span></div>
             <h2 class="heading-2" id={`titel-${v.phase}`}>{loc(v, 'titel', lang)}</h2>
           </div>
-          {v.datei
-            ? <VideoPlayer datei={v.datei} nummer={v.nummer} titel={loc(v, 'titel', lang)} dauer={v.dauer} />
+          {hatVideo(v)
+            ? <VideoPlayer datei={v.datei!} nummer={v.nummer} titel={loc(v, 'titel', lang)} dauer={v.dauer} video={v.video} poster={v.poster} />
             : (
               <div class="video" role="img" aria-label={`${sr.video} ${v.nummer}: ${t.video_folgt}`}>
                 <span class="video__play" aria-hidden="true"><Icon name="play" /></span>
@@ -68,8 +71,8 @@ const train = lektion.videos.find((v) => v.phase === 'train');
           <div class="panel__text">
             <div class="panel__erklaerung">
               <p class="body panel__absatz">{loc(v, 'text', lang)}</p>
-              {v.datei && <p class="caption muted">{t.untertitel}</p>}
-              {v.datei && <p class="caption muted">{t.beispiel}</p>}
+              {hatVideo(v) && <p class="caption muted">{t.untertitel}</p>}
+              {hatVideo(v) && <p class="caption muted">{t.beispiel}</p>}
             </div>
             {v.spuer && (
               <FeelCue eyebrow={t.spuer}>

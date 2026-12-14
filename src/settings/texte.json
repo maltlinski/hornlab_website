@@ -649,6 +649,10 @@
           "herunterladen": {
             "de": "Herunterladen",
             "en": "Download"
+          },
+          "kein_transkript": {
+            "de": "Für dieses Video gibt es noch kein Transkript.",
+            "en": "There is no transcript for this video yet."
           }
         }
       }

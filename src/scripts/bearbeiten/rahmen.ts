@@ -16,7 +16,8 @@ import {
 import type { Zustand } from './zustand';
 
 /** Texte hierin sind nicht sichtbar, gehören dem Editor oder lassen sich nicht beschreiben */
-const UNSICHTBAR = 'script, style, template, noscript, textarea, select, option, svg, canvas, video, iframe, [data-be-ui], .bearbeiten-knopf';
+/** Transkript-Zeilen der Videos bearbeitet videos.ts */
+const UNSICHTBAR = 'script, style, template, noscript, textarea, select, option, svg, canvas, video, iframe, [data-be-ui], .bearbeiten-knopf, [data-vp-zeilen]';
 /** Elemente, deren Klick etwas tut: dort bearbeitet ein Doppelklick */
 const BEDIENUNG = 'a[href], button, label, summary, [role="tab"], [role="button"]';
 const KOPF_FUSS = '.site-header, .site-footer, .skip-link, .bearbeiten-knopf';

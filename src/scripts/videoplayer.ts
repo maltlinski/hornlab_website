@@ -7,6 +7,7 @@
  *   Tempo, Untertitel und Transkript merkt sich der Browser (localStorage „hornlab-player“).
  * - Tasten, wenn der Player den Fokus hat: Leertaste/K abspielen, ←/→ 5 s, F Vollbild, C Untertitel, M Ton.
  * - Es läuft immer nur ein Video; nichts startet von selbst.
+ * - Ereignis „vp-zeilen“ am Player: Transkript-Zeilen neu einlesen (der Website-Editor setzt sie neu).
  */
 import { motionOk } from './bewegung';
 
@@ -87,6 +88,7 @@ function einrichten(vp: HTMLElement) {
     liste = listen.find((l) => !l.hidden) ?? listen[0];
     zeilen = [...liste.querySelectorAll<HTMLButtonElement>('[data-start]')];
     laden.href = laden.dataset[lang] ?? laden.href;
+    laden.hidden = !laden.dataset[lang];
     aktiv = -2;
     aktualisieren();
   };
@@ -200,6 +202,9 @@ function einrichten(vp: HTMLElement) {
     }
     e.preventDefault();
   });
+
+  // Zeilen neu gesetzt (Website-Editor: Transkript bearbeitet) → neu einlesen
+  vp.addEventListener('vp-zeilen', () => spracheSetzen(sprachwahl.value));
 
   spracheSetzen(sprachwahl.value);
   zustand();

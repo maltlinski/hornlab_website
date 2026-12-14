@@ -5,13 +5,18 @@
  * - Navigieren geht wie auf der Website (Menü, Links, Sprachumschalter) oder über „Seite“ oben; Änderungen bleiben
  *   dabei erhalten, sie gelten für die ganze Website und stehen im Browser, bis sie veröffentlicht sind.
  * - Tasten: Strg/⌘+Z Rückgängig, Strg/⌘+Umschalt+Z oder Strg+Y Wiederholen, Strg/⌘+S zeigt, dass alles gesichert ist.
+ * - Videos: „Video bearbeiten“ am Player oder in der Seitenleiste öffnet das Video-Fenster (studio.ts); hochgeladene
+ *   Dateien liegen bis zum Veröffentlichen im Browser (dateien.ts).
  */
 import { schluessel, textstellen, type Pfad, type Sprache } from '../../lib/bearbeiten';
 import { Zustand } from './zustand';
 import { rahmenEinrichten, type Rahmen, type Treffer } from './rahmen';
 import { auspacken, bloeckeEinrichten, type Auswahl, type Bloecke } from './bloecke';
-import { abschnitt, aenderungenListe, felderAktualisieren, h, lektion, ortVon, wiki, zuhoeren, type FeldOptionen } from './formular';
-import { dateiText, dateienVon, fehlerText, herunterladen, schluesselLesen, schluesselMerken, veroeffentlichen, type Ziel } from './veroeffentlichen';
+import { abschnitt, aenderungenListe, felderAktualisieren, h, lektion, neueLektion, ortVon, wiki, zuhoeren, type FeldOptionen } from './formular';
+import { fehlerText, herunterladen, schluesselLesen, schluesselMerken, textDateien, veroeffentlichen, type Ziel } from './veroeffentlichen';
+import { aufraeumen, gebraucht, uploads } from './dateien';
+import { studioEinrichten, type VideoKontext } from './studio';
+import { videosEinrichten } from './videos';
 
 interface Seite {
   name: string;
@@ -19,13 +24,24 @@ interface Seite {
   en: string;
   bereiche: string[];
 }
-const daten = JSON.parse(document.querySelector('[data-be-daten]')!.textContent!) as { dateien: Record<string, string>; seiten: Seite[]; ziel: Ziel };
+const daten = JSON.parse(document.querySelector('[data-be-daten]')!.textContent!) as {
+  dateien: Record<string, string>;
+  seiten: Seite[];
+  ziel: Ziel;
+  /** Dateien in public/videos/ beim Bauen */
+  vorhanden: string[];
+  /** erste Zeile der Transkripte (.txt) */
+  kopfzeilen: Record<string, string>;
+};
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const TEXTE = 'src/settings/texte.json';
 const WIKI = Object.keys(daten.dateien).find((d) => d.includes('/wiki/'))!;
-const LEKTIONEN = Object.keys(daten.dateien).filter((d) => d.includes('/lektionen/')).sort();
 
 const z = new Zustand(daten.dateien);
+/** Lektionen, auch neu angelegte */
+const lektionen = () => Object.keys(z.original).filter((d) => d.includes('/lektionen/')).sort();
+const kontext: VideoKontext = { z, base: BASE, vorhanden: new Set(daten.vorhanden) };
+const studio = studioEinrichten(kontext);
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
@@ -41,6 +57,7 @@ const laden = $('[data-be-laden]');
 
 let rahmen: Rahmen | null = null;
 let bloecke: Bloecke | null = null;
+let videos: { aufraeumen: () => void } | null = null;
 let sprache: Sprache = 'de';
 let seite: Seite | undefined;
 let pfad = '';
@@ -64,13 +81,21 @@ function oeffnen(p: string) {
 }
 
 const start = (new URLSearchParams(location.search).get('seite') ?? '').replace(/^\/+/, '').replace(/^bearbeiten\/?/, '');
-oeffnen(start);
+// erst die hochgeladenen Dateien aus dem Browser holen (Vorschau), Unbenutztes wegräumen, dann die Seite laden
+uploads
+  .laden()
+  .then(() => aufraeumen(z))
+  .then(() => Promise.all([...uploads.pfade].map((p) => uploads.url(p))))
+  .catch(() => {})
+  .finally(() => oeffnen(start));
 
 rahmenEl.addEventListener('load', () => {
   rahmen?.aufraeumen();
   bloecke?.aufraeumen();
+  videos?.aufraeumen();
   rahmen = null;
   bloecke = null;
+  videos = null;
   let doc: Document;
   try {
     doc = rahmenEl.contentDocument!;
@@ -99,6 +124,7 @@ rahmenEl.addEventListener('load', () => {
     fokus: () => {},
   });
   rahmen.markieren(markieren.getAttribute('aria-pressed') === 'true');
+  videos = videosEinrichten(doc, kontext, { sprache, oeffnen: (l, i) => studio.oeffnen(l, i, sprache) });
   // Tasten auch, wenn der Cursor in der Seite steht
   doc.addEventListener('keydown', tasten);
   seiteZeichnen();
@@ -135,10 +161,14 @@ function seiteZeichnen() {
     }
   }
   // Lektionen und Wiki, die auf der Seite stehen
-  const lektionenHier = LEKTIONEN.filter((d) => bereiche.includes(String(z.wert(d, ['nummer']))) && (bereiche.includes('lektion') || treffer.some((t) => t.stelle.datei === d)));
-  if (lektionenHier.length) {
+  const aufKurs = bereiche.includes('kurs');
+  const lektionenHier = lektionen().filter(
+    (d) => (aufKurs && z.istNeu(d)) || (bereiche.includes(String(z.wert(d, ['nummer']))) && (bereiche.includes('lektion') || treffer.some((t) => t.stelle.datei === d))),
+  );
+  if (lektionenHier.length || aufKurs) {
     teile.push(h('h2', { class: 'be-zwischen eyebrow', text: lektionenHier.length > 1 ? 'Lektionen' : 'Inhalt der Lektion' }));
-    lektionenHier.forEach((d) => teile.push(lektion(z, d, sprache, feldOptionen, lektionenHier.length === 1)));
+    lektionenHier.forEach((d) => teile.push(lektion(z, d, sprache, feldOptionen, lektionenHier.length === 1 || z.istNeu(d))));
+    if (aufKurs) teile.push(neueLektionKnopf());
   }
   if (bereiche.includes('wiki')) {
     teile.push(h('h2', { class: 'be-zwischen eyebrow', text: 'Begriffe' }));
@@ -200,7 +230,8 @@ function alleZeichnen() {
       .filter(([k, s]) => !k.startsWith('_') && s.abschnitte)
       .map(([k, s]) => faul(s.titel ?? k, `alle|${k}`, () => Object.keys(s.abschnitte!).map((ab) => abschnitt(z, TEXTE, k, ab, sprache, feldOptionen)))),
     h('h2', { class: 'be-zwischen eyebrow', text: 'Lektionen' }),
-    ...LEKTIONEN.map((d) => lektion(z, d, sprache, feldOptionen)),
+    ...lektionen().map((d) => lektion(z, d, sprache, feldOptionen, z.istNeu(d))),
+    neueLektionKnopf(),
     h('h2', { class: 'be-zwischen eyebrow', text: 'Wiki' }),
     wiki(z, WIKI, sprache, feldOptionen),
   );
@@ -257,6 +288,44 @@ function zeigeInLeiste(t: Treffer) {
 }
 
 for (const w of [teilSeite, teilAlle, liste]) zuhoeren(w, z, { ...feldOptionen, zeigen: (d, p) => rahmen?.zeigen(d, p) });
+
+// Lektionen und Videos in der Seitenleiste
+const neueLektionKnopf = () =>
+  h('div', { class: 'be-gruppe__aktion' },
+    h('button', { type: 'button', class: 'hl-btn hl-btn--secondary hl-btn--s', 'data-be-neue-lektion': '' }, h('span', { text: 'Neue Lektion' })));
+function allesNeu() {
+  seiteZeichnen();
+  if (teilAlle.children.length) alleZeichnen();
+}
+for (const w of [teilSeite, teilAlle]) {
+  w.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const st = t.closest<HTMLElement>('[data-be-studio]')?.dataset.beStudio;
+    if (st) {
+      const [datei, i] = st.split('|');
+      studio.oeffnen(datei, Number(i), sprache);
+    }
+    if (t.closest('[data-be-neue-lektion]')) {
+      const nummern = lektionen().map((d) => Number(z.wert(d, ['nummer']) ?? d.replace(/\D/g, '')));
+      const nr = String(Math.max(-1, ...nummern) + 1).padStart(2, '0');
+      const datei = `src/content/lektionen/${nr}.yaml`;
+      z.anmelden(datei);
+      z.setze(datei, [], neueLektion(nr));
+      allesNeu();
+      const g = w.querySelector<HTMLDetailsElement>(`[data-be-gruppe="${CSS.escape(datei)}"]`);
+      if (g) {
+        g.open = true;
+        g.scrollIntoView({ block: 'start' });
+        g.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
+      }
+    }
+    const weg = t.closest<HTMLElement>('[data-be-lektion-weg]')?.dataset.beLektionWeg;
+    if (weg && confirm('Die neue Lektion verwerfen? Mit Strg+Z holst du sie zurück.')) {
+      z.zuruecksetzen(weg, []);
+      allesNeu();
+    }
+  });
+}
 suche.addEventListener('input', () => alleZeichnen());
 
 // Reiter (Pfeiltasten wechseln, wie im Designsystem für Tabs)
@@ -425,7 +494,7 @@ z.addEventListener('aenderung', (e) => {
   const { quelle, verlauf, datei } = (e as CustomEvent<{ quelle?: unknown; verlauf?: boolean; datei: string | null }>).detail;
   standZeigen();
   // Wiki-Liste verändert, Rückgängig, alles verworfen: Gruppen neu bauen; sonst nur Werte abgleichen
-  const neu = verlauf || datei === null || (datei === WIKI && !quelle);
+  const neu = verlauf || datei === null || (!quelle && (datei === WIKI || datei.includes('/lektionen/')));
   if (neu) {
     seiteZeichnen();
     if (teilAlle.children.length) alleZeichnen();
@@ -448,9 +517,13 @@ function nachricht(): string {
   return `Website bearbeitet: ${orte.slice(0, 4).join(', ')}${orte.length > 4 ? ' …' : ''}`;
 }
 
+/** was mitgeht: Textdateien (mit Transkripten zum Herunterladen) und hochgeladene Dateien */
+const ausgabe = () => ({ texte: textDateien(daten.dateien, z.offen(), daten.kopfzeilen), uploads: [...gebraucht(z, true)].sort() });
+
 function dialogZeichnen(meldung?: { art: 'gut' | 'fehler' | 'info'; text: string; link?: string }) {
   const offen = z.offen();
-  const dateien = dateienVon(offen);
+  const aus = ausgabe();
+  const dateien = [...aus.texte.map((d) => d.datei), ...aus.uploads];
   const token = schluesselLesen();
   const kopf = h('div', {},
     h('h2', { class: 'heading-3', id: 'be-dialog-titel', text: 'Änderungen veröffentlichen' }),
@@ -498,6 +571,7 @@ function dialogZeichnen(meldung?: { art: 'gut' | 'fehler' | 'info'; text: string
     h('div', { class: 'be-dialog__knoepfe' },
       ...dateien.map((d) => h('button', { type: 'button', class: 'hl-btn hl-btn--secondary hl-btn--s', 'data-be-datei': d }, h('span', { text: `${d.split('/').pop()} herunterladen` }))),
     ),
+    aus.uploads.length ? h('p', { class: 'caption be-dialog__klein', text: 'Videos und Bilder gehören nach public/videos/, alle anderen Dateien an ihren Ort unter src/ bzw. public/.' }) : null,
   );
   const zu = h('div', { class: 'be-dialog__knoepfe' }, h('button', { type: 'button', class: 'hl-btn hl-btn--quiet hl-btn--s', 'data-be-zu': '' }, h('span', { text: 'Schließen' })));
   dialogInhalt.replaceChildren(h('div', { class: 'be-dialog__inhalt' }, kopf, meld, offen.length ? direkt : null, offen.length ? dateienTeil : null, zu));
@@ -513,7 +587,12 @@ function dialogZeichnen(meldung?: { art: 'gut' | 'fehler' | 'info'; text: string
     dialogZeichnenMeldung('info', 'Wird veröffentlicht …');
     const zuSenden = z.offen();
     try {
-      const link = await veroeffentlichen(daten.ziel, t, zuSenden, notiz.value.trim() || nachricht());
+      const mit = await Promise.all(aus.uploads.map(async (pfad) => ({ pfad, datei: (await uploads.holen(pfad))! })));
+      const link = await veroeffentlichen(daten.ziel, t, zuSenden, notiz.value.trim() || nachricht(), {
+        uploads: mit.filter((u) => u.datei),
+        kopfzeilen: daten.kopfzeilen,
+        fortschritt: (text) => dialogZeichnenMeldung('info', text),
+      });
       if (!token && merken.checked) schluesselMerken(t);
       z.alsVeroeffentlichtMarkieren(zuSenden);
       dialogZeichnen({ art: 'gut', text: 'Veröffentlicht. Die Website zeigt die Änderungen in etwa zwei Minuten.', link });
@@ -532,7 +611,11 @@ function dialogZeichnenMeldung(art: string, text: string) {
 dialogInhalt.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
   const datei = t.closest<HTMLElement>('[data-be-datei]')?.dataset.beDatei;
-  if (datei) herunterladen(datei.split('/').pop()!, dateiText(daten.dateien, datei, z.offen()));
+  if (datei) {
+    const text = ausgabe().texte.find((d) => d.datei === datei)?.text;
+    if (text !== undefined) herunterladen(datei.split('/').pop()!, text);
+    else uploads.holen(datei).then((b) => b && herunterladen(datei.split('/').pop()!, b));
+  }
   if (t.closest('[data-be-zu]')) dialog.close();
   if (t.closest('[data-be-token-weg]')) {
     schluesselMerken('');

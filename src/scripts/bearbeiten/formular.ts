@@ -7,9 +7,11 @@
  * Deutsch und Englisch stehen untereinander; Englisch leer = die Website zeigt Deutsch.
  */
 import {
-  AUSWAHL, FELDNAME, FORMAT, artVon, gleich, hinweise, istTextfeld, schluessel, schluesselName, textstellen,
+  AUSWAHL, FELDNAME, FORMAT, artVon, gleich, hinweise, istTextfeld, schluessel, schluesselName, textstellen, vttTeile,
   type Aenderung, type Pfad, type Sprache,
 } from '../../lib/bearbeiten';
+import { PHASEN } from '../../lib/phasen';
+import { zeitGenau } from '../../lib/vtt';
 import type { Zustand } from './zustand';
 
 type Attr = Record<string, string | number | boolean | undefined | null>;
@@ -141,20 +143,47 @@ export function abschnitt(z: Zustand, datei: string, seite: string, ab: string, 
   );
 }
 
-/** Eine Lektion mit ihren vier Videos */
+/** Eine Lektion mit ihren vier Videos; je Video ein Knopf für das Video-Fenster (Datei, Standbild, Transkript) */
 export function lektion(z: Zustand, datei: string, sprache: Sprache, o: FeldOptionen, offen = false) {
-  const l = z.wert(datei, []) as { nummer: string; titel: string; videos?: { nummer?: string; titel?: string }[] };
-  return gruppe(`Lektion ${l.nummer} · ${l.titel}`, offen, datei,
+  const l = z.wert(datei, []) as { nummer: string; titel: string; videos?: { nummer?: string; titel?: string; datei?: string; video?: string; dauer?: string }[] };
+  const neu = z.istNeu(datei);
+  return gruppe(`Lektion ${l.nummer} · ${l.titel}${neu ? ' (neu)' : ''}`, offen, datei,
     h('div', { class: 'be-gruppe__inhalt' },
+      neu ? h('p', { class: 'caption be-neu-hinweis', text: 'Neue Lektion: Sie erscheint auf der Website, sobald du veröffentlichst und unter „Weitere Angaben“ „Auf der Website zeigen“ anhakst. Für eine eigene Seite stell dort den Stand auf „frei“.' }) : null,
       ...eintragFelder(z, datei, [], sprache, o),
       ...(l.videos ?? []).map((v, i) =>
         h('fieldset', { class: 'be-video' },
           h('legend', { class: 'eyebrow', text: `Video ${v.nummer ?? i + 1}` }),
+          h('div', { class: 'be-video__datei' },
+            h('span', { class: 'caption', text: v.video || v.datei ? `${v.video ?? `${v.datei}.webm`}${v.dauer ? ` · ${v.dauer}` : ''}` : 'noch kein Video („Video folgt“)' }),
+            h('button', { type: 'button', class: 'hl-btn hl-btn--secondary hl-btn--s', 'data-be-studio': `${datei}|${i}` },
+              h('span', { text: v.video || v.datei ? 'Video und Transkript bearbeiten' : 'Video hochladen' })),
+          ),
           ...eintragFelder(z, datei, ['videos', i], sprache, o),
         ),
       ),
+      neu ? h('div', { class: 'be-gruppe__aktion' }, h('button', { type: 'button', class: 'be-mini be-mini--weg', 'data-be-lektion-weg': datei, text: 'Neue Lektion verwerfen' })) : null,
     ),
   );
+}
+
+/** Vorlage einer neuen Lektion (Schema src/content.config.ts: vier Videos, eines je Phase) */
+export function neueLektion(nummer: string) {
+  return {
+    nummer,
+    titel: 'Neue Lektion',
+    kurz: 'Neue Lektion',
+    beschreibung: 'Ein Satz, der das Konzept nennt.',
+    status: 'locked',
+    sichtbar: false,
+    videos: PHASEN.map((phase, i) => ({
+      nummer: `${nummer}.${i + 1}`,
+      phase,
+      titel: 'Titel des Videos',
+      dauer: '1:00',
+      text: 'Was in diesem Video passiert, in zwei, drei Sätzen.',
+    })),
+  };
 }
 
 /** Wiki: alle Begriffe, dazu „Neuer Begriff“ und „Begriff löschen“ */
@@ -299,7 +328,10 @@ export function zuhoeren(wurzel: HTMLElement, z: Zustand, o: FeldOptionen & { ze
 // Änderungen
 
 const kurz = (v: unknown) => {
-  if (v === undefined) return '(leer)';
+  if (v === undefined || v === null) return '(leer)';
+  if (typeof v === 'number') return zeitGenau(v);
+  if (v && typeof v === 'object' && 'zeilen' in v) return `${(v as { zeilen: unknown[] }).zeilen.length} Zeilen`;
+  if (v && typeof v === 'object' && 'videos' in v && 'titel' in v) return `Lektion „${String((v as { titel: string }).titel)}“`;
   if (typeof v === 'string') return v === '' ? '(leer)' : v.length > 160 ? `${v.slice(0, 160)} …` : v;
   if (typeof v === 'boolean') return v ? 'ja' : 'nein';
   if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.length ? v.join(' · ') : '(keine)';
@@ -314,6 +346,12 @@ export function ortVon(z: Zustand, a: Aenderung): string {
   if (s) return `${s.ort} (${s.sprache.toUpperCase()})`;
   const art = artVon(a.datei);
   if (art === 'wiki' && !a.pfad.length) return 'Wiki › Liste der Begriffe';
+  if (art === 'untertitel') {
+    const t = vttTeile(a.datei)!;
+    const zeile = a.pfad[0] === 'zeilen' && typeof a.pfad[1] === 'number' ? ` › Zeile ${a.pfad[1] + 1}${a.pfad[2] === 'start' ? ' › Zeit' : ''}` : '';
+    return `Video ${t.basis.replace('-', '.')} › Transkript (${t.sprache.toUpperCase()})${zeile}`;
+  }
+  if (art === 'lektion' && !a.pfad.length) return `Lektion ${String(z.wert(a.datei, ['nummer']) ?? '')} (neu)`;
   if (art === 'aufbau') {
     const seite = String(z.wert('src/settings/texte.json', [String(a.pfad[0]), 'titel']) ?? a.pfad[0]);
     if (a.pfad[1] === 'aus') return `${seite} › Ausgeblendet`;

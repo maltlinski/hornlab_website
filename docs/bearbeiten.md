@@ -15,6 +15,8 @@ die Seite den Platz hat; „Alle Texte“ öffnet sie (der Editor merkt sich das
 | Text ändern | Auf den Text klicken und schreiben, die Einfügemarke steht dort, wo du klickst. Fertig mit Enter oder einem Klick daneben, Esc stellt den Text wie vorher her |
 | Text in Link oder Knopf | Genauso: ein Klick bearbeitet. **Strg+Klick** (Mac: ⌘+Klick) öffnet den Link. Mit der Tastatur F2 |
 | Abschnitt oder Karte verschieben | Beim Überfahren erscheint oben rechts eine kleine Leiste: am Griff ⠿ ziehen (eine Linie zeigt, wo der Teil landet) oder die Pfeile nutzen. Ein Klick in einen Abschnitt wählt ihn, dann gehen auch die Pfeile im Menüband und Alt+Umschalt+Pfeil |
+| Video bearbeiten | Knopf „Video bearbeiten“ oben rechts am Player (oder in der Seitenleiste je Video) öffnet das Video-Fenster, siehe [Videos](#videos). Eine Videodatei lässt sich auch direkt auf den Player ziehen |
+| Transkript auf der Seite | Eine Zeile im Transkript neben dem Video anklicken und schreiben. Strg+Klick springt im Video an die Stelle |
 | Ausblenden | „Ausblenden“ in der kleinen Leiste oder im Menüband. Ausgeblendetes steht im Editor blass mit dem Hinweis „Ausgeblendet“ da und lässt sich wieder einblenden. Auf der Website fehlt es ganz |
 | Wo steht der Text? | Beim Überfahren erscheint ein Chip („Startseite › Hero › Titel“). Beim Schreiben erscheint eine Leiste mit Sprache, Zeichenzahl, Hinweisen und den Knöpfen „Wie vorher“ und „In der Seitenleiste“ |
 | Andere Seite | Wie auf der Website navigieren (Menü, Links) oder oben „Seite“ wählen. Die Änderungen bleiben erhalten |
@@ -34,11 +36,35 @@ Bearbeitbar ist damit alles, was die Website an Inhalt hat:
 - `src/settings/texte.json`: alle festen Texte
 - `src/content/lektionen/*.yaml`:
   - Titel, Kurzname, Beschreibung, Stand, ob die Lektion sichtbar ist
-  - je Video: Nummer, Phase, Titel, Dauer, Videodatei, Text, Spür-Moment
+  - je Video: Nummer, Phase, Titel, Dauer, Text, Spür-Moment, die Videodatei und das Standbild
+  - **Neue Lektion** (Seitenleiste auf der Seite „Kurs“ oder unter „Alle Inhalte“): legt `NN.yaml` mit vier Videos an, ausgeblendet, bis „Auf der Website zeigen“ angehakt ist
+- Videos und Standbilder in `public/videos/` (hochladen, siehe [Videos](#videos))
+- Untertitel und Transkripte `public/videos/*.de.vtt` / `*.en.vtt`, dazu die Textfassung zum Herunterladen (`.txt`)
 - `src/content/wiki/begriffe.yaml`: Begriffe, Erklärungen, „Siehe auch“, Begriff anlegen und löschen
 - `src/settings/aufbau.json`: Reihenfolge der Abschnitte und Karten je Seite, was ausgeblendet ist
 
-Nicht im Editor: Bilder und Videos (Dateien in `public/`), neue Lektionen, die Gestaltung.
+Nicht im Editor: die Bilder des Ansatzmodells (`npm run modell:ansatz`), das Logo, die Gestaltung. Lektionen und Dateien
+lassen sich nicht löschen, nur ausblenden bzw. ersetzen (ein ersetztes Video bleibt im Repository liegen).
+
+## Videos
+
+Das **Video-Fenster** zeigt links das Video, rechts Transkript und Untertitel (eine Datei je Sprache, DE/EN umschaltbar).
+
+| Was | Wie |
+|---|---|
+| Video austauschen oder hochladen | „Video austauschen“ und Datei wählen, oder die Datei auf das Bild ziehen. MP4 oder WebM, höchstens 95 MB. Die Dauer stellt sich von selbst ein |
+| Standbild | „Standbild von dieser Stelle“ nimmt das Bild, an dem das Video gerade steht. „Standbild als Bild“ nimmt ein Foto (JPG, PNG, WebP). Beides wird als WebP gespeichert, höchstens 1920 px breit |
+| Video entfernen | Auf der Website steht dann „Video folgt“. Das Transkript bleibt |
+| Zeile schreiben | Ins Textfeld klicken. Das Video springt an die Stelle der Zeile, wenn es steht |
+| Zeit einer Zeile | ⏱ übernimmt die Stelle im Video, oder die Zeit von Hand eintragen (`1:02.5`). Jede Zeile läuft bis zur nächsten, Endzeiten gibt es nicht. Die Zeilen ordnen sich von selbst |
+| Neue Zeile | Enter am Ende einer Zeile oder „Zeile an dieser Stelle“ |
+| Zeile löschen | × oder Rücktaste in einer leeren Zeile |
+| Untertitel aus einem anderen Programm | „Untertitel-Datei laden“ (`.vtt` oder `.srt`). Das ersetzt die Zeilen dieser Sprache |
+
+Hochgeladene Dateien bleiben im Browser (IndexedDB), bis sie veröffentlicht sind. Sie bekommen einen freien Namen
+(`01-1-2.webm`, `01-1-poster-2.webp`); in der Lektion stehen sie in den Feldern `video` und `poster`. Ohne diese Felder
+gelten wie bisher `<datei>.webm`/`.mp4` und `<datei>-poster.webp`. Rückgängig und „Wie vorher“ wirken auch hier: Eine
+Datei geht nur mit, solange eine Änderung auf sie zeigt.
 
 **Hinweise beim Schreiben** folgen den Regeln der Marke (`tests/marke.spec.ts`): kein Ausrufezeichen, keine Emojis,
 „hornlab“ immer klein in einem Wort. Platzhalter wie `{n}` müssen im Text bleiben.
@@ -48,7 +74,7 @@ Nicht im Editor: Bilder und Videos (Dateien in `public/`), neue Lektionen, die G
 Änderungen bleiben **automatisch im Browser** (`localStorage` „hornlab-bearbeiten“), auch über das Schließen hinaus.
 Andere sehen sie erst nach dem Veröffentlichen. Dafür gibt es unter „Veröffentlichen“ zwei Wege:
 
-1. **Direkt auf die Website:** mit einem Schlüssel für GitHub. Das ist ein fine-grained Personal Access Token mit Zugriff nur auf dieses Repository und „Contents: Read and write“. Anlegen unter github.com → Settings → Developer settings → Fine-grained tokens. Der Schlüssel bleibt nur in diesem Browser und geht nur an `api.github.com`.
+1. **Direkt auf die Website:** mit einem Schlüssel für GitHub (Videos und Bilder gehen als eigene Dateien mit, große Videos brauchen etwas). Das ist ein fine-grained Personal Access Token mit Zugriff nur auf dieses Repository und „Contents: Read and write“. Anlegen unter github.com → Settings → Developer settings → Fine-grained tokens. Der Schlüssel bleibt nur in diesem Browser und geht nur an `api.github.com`.
    - Alle Änderungen landen als ein Commit auf `main` (`src/settings/bearbeiten.ts`).
    - Der Workflow „Deploy“ baut die Website neu, nach etwa zwei Minuten ist die Änderung zu sehen.
    - Angewendet werden die Änderungen auf den neuesten Stand im Repository. Was andere inzwischen geändert haben, bleibt also erhalten.
@@ -71,7 +97,11 @@ Browser (bei TanzNetz die Supabase-Funktion `inhalte`). Der Editor bleibt dabei 
 | Stand, Entwurf im Browser, Rückgängig | `src/scripts/bearbeiten/zustand.ts` |
 | Texte auf der Seite finden und bearbeitbar machen | `src/scripts/bearbeiten/rahmen.ts` |
 | Abschnitte und Karten: Auswahl, Ziehen, Pfeile, Ausblenden | `src/scripts/bearbeiten/bloecke.ts` |
-| Formulare der Seitenleiste, Änderungsliste | `src/scripts/bearbeiten/formular.ts` |
+| Formulare der Seitenleiste, Änderungsliste, Vorlage einer neuen Lektion | `src/scripts/bearbeiten/formular.ts` |
+| Video-Fenster: Video, Standbild, Transkript mit Zeiten | `src/scripts/bearbeiten/studio.ts` |
+| Videos auf der Seite: Knopf am Player, Vorschau, Transkript-Zeilen schreiben | `src/scripts/bearbeiten/videos.ts` |
+| Hochgeladene Dateien im Browser (IndexedDB) | `src/scripts/bearbeiten/dateien.ts` |
+| VTT und SRT lesen, VTT und Transkript schreiben (auch beim Bauen) | `src/lib/vtt.ts` |
 | GitHub und Herunterladen | `src/scripts/bearbeiten/veroeffentlichen.ts` |
 | Alles verbinden | `src/scripts/bearbeiten/editor.ts` |
 | Knopf „Seite bearbeiten“ | `src/components/BearbeitenKnopf.astro` (Text in `texte.json` → `allgemein.bearbeiten`) |
@@ -82,8 +112,11 @@ Browser (bei TanzNetz die Supabase-Funktion `inhalte`). Der Editor bleibt dabei 
   - Texte mit Platzhaltern erkennt es an ihrem Muster.
   - Gleicher Text an mehreren Stellen: Kopf und Fuß gehören zu „Alle Seiten“, sonst gewinnt, was laut Seitenplan zur Seite gehört (`bereiche`).
 - **Verschiebbare Teile:** Abschnitte und Karten stehen in `src/settings/aufbau.json` (`abschnitte`, `listen.<name>`, `aus`). Die Ansicht holt die Reihenfolge mit `bloecke(seite, liste, ids)` aus `src/lib/aufbau.ts` (fehlende Ids hängt sie hinten an, unbekannte fallen weg) und setzt jeden Teil in `<Block>` (`src/components/Block.astro`). Der setzt `data-block`, `data-block-seite` und `data-block-liste`. Ein ausgeblendeter Teil wird zu `<template data-block-aus>`: auf der Website nicht zu sehen, im Editor packt `bloecke.ts` ihn aus und zeigt ihn blass. Neuer verschiebbarer Teil: Id in `aufbau.json` eintragen und in der Ansicht mit `bloecke()` und `<Block>` ausgeben.
+- **Untertitel:** Eine `.vtt` ist im Editor `{ zeilen: [{ start, text }], schluss }` (`src/lib/vtt.ts`); geschrieben wird sie im Format von `scripts/beispielvideos/` (unverändert bleibt sie Zeichen für Zeichen gleich), dazu die `.txt` mit der alten ersten Zeile (`folgeDatei()` in `src/lib/bearbeiten.ts`). Die Seite des Editors bettet alle `.vtt` und die Liste der Dateien in `public/videos/` ein.
+- **Neue Dateien:** Was es noch nicht gibt (neue Lektion, erstes Transkript), meldet `anmelden()` im Zustand an (Text `''`, Original `null`). Erlaubt sind nur die Muster `NEU_ERLAUBT` und `UPLOAD_ERLAUBT` (`src/lib/bearbeiten.ts`).
+- **Videos auf der Lektionsseite** erkennt der Editor an `data-video-ort="<Lektion>|<Index>"` (`LektionView.astro`). Der Player liest seine Zeilen nach dem Ereignis `vp-zeilen` neu ein.
 - **Neue Seite:** im Seitenplan von `src/pages/bearbeiten/index.astro` eintragen, mit Namen, Adressen und den Bereichen aus `texte.json`.
 - **Neues Textfeld in Lektionen oder Wiki:** in `TEXTFELDER` eintragen. Auswahlfelder kommen nach `AUSWAHL`, Formate nach `FORMAT`, lesbare Namen nach `FELDNAME` (alle in `src/lib/bearbeiten.ts`).
 - Die Bedienung des Editors ist ein deutsches Werkzeug. Ihre Texte stehen darum im Skript, nicht in `texte.json`.
 - Der Editor steht nicht in der Sitemap (`astro.config.mjs`) und hat `noindex`.
-- Test: `tests/bearbeiten.spec.ts`. Er prüft Schreiben, Klick und Strg+Klick in Links, Verschieben (Ziehen, Menüband), Ausblenden, Rückgängig, den Entwurf nach dem Neuladen, die Seitenleiste, die Suche, Veröffentlichen mit nachgestelltem GitHub, Herunterladen und axe.
+- Test: `tests/bearbeiten.spec.ts`. Er prüft Schreiben, Klick und Strg+Klick in Links, Verschieben (Ziehen, Menüband), Ausblenden, Videos (Transkript auf der Seite und im Video-Fenster, Austauschen, Standbild), eine neue Lektion mit Video und Untertiteln, Rückgängig, den Entwurf nach dem Neuladen, die Seitenleiste, die Suche, Veröffentlichen mit nachgestelltem GitHub, Herunterladen und axe.

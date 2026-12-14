@@ -7,7 +7,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
-import { anwenden, hinweise, lesen, textstellen } from '../src/lib/bearbeiten';
+import { anwenden, folgeDatei, hinweise, lesen, textstellen } from '../src/lib/bearbeiten';
 
 const rahmen = (page: Page) => page.frameLocator('[data-be-rahmen]');
 
@@ -48,6 +48,23 @@ test.describe('Regeln', () => {
     const mitSpuer = anwenden(lektion, l, [{ datei: lektion, pfad: ['videos', 1, 'spuer'], wert: 'Spür nach.' }, { datei: lektion, pfad: ['videos', 1, 'spuer_en'], wert: 'Feel it.' }]);
     expect(mitSpuer).toContain('    spuer: "Spür nach."\n    spuer_en: "Feel it."');
     expect((lesen(lektion, mitSpuer) as { videos: { spuer?: string }[] }).videos[1].spuer).toBe('Spür nach.');
+  });
+
+  test('Untertitel: VTT und Transkript zum Herunterladen bleiben, wie sie waren; Zeilen ordnen sich nach der Zeit', () => {
+    const datei = 'public/videos/01-1.de.vtt';
+    const text = readFileSync(datei, 'utf8');
+    const kopf = readFileSync('public/videos/01-1.de.txt', 'utf8').split('\n')[0];
+    // ohne inhaltliche Änderung: Zeichen für Zeichen gleich (VTT und .txt)
+    const gleich = anwenden(datei, text, [{ datei, pfad: ['zeilen', 0, 'text'], wert: (lesen(datei, text) as { zeilen: { text: string }[] }).zeilen[0].text }]);
+    expect(gleich).toBe(text);
+    expect(folgeDatei(datei, gleich, kopf)?.text).toBe(readFileSync('public/videos/01-1.de.txt', 'utf8'));
+    // Zeile mit früherer Zeit rückt nach vorn, die Enden folgen
+    const neu = anwenden(datei, text, [{ datei, pfad: ['zeilen', 2, 'start'], wert: 3 }]);
+    expect(neu).toContain('2\n00:00:03.000 --> 00:00:06.000\nDie Lippen sind');
+    // neue Datei: aus dem Nichts
+    const leer = anwenden('public/videos/09-1.en.vtt', '', [{ datei: 'public/videos/09-1.en.vtt', pfad: [], wert: { zeilen: [{ start: 1.5, text: 'Hello.' }], schluss: 4 } }]);
+    expect(leer).toBe('WEBVTT\nKind: captions\nLanguage: en\n\n1\n00:00:01.500 --> 00:00:04.000\nHello.\n');
+    expect(folgeDatei('public/videos/09-1.en.vtt', leer)?.text).toBe('hornlab · Video 09.1 · Transkript\n\n[0:01] Hello.\n');
   });
 
   test('texte.json bleibt im selben Format', () => {
@@ -240,6 +257,122 @@ test.describe('Editor', () => {
     await expect(page.locator('[data-be-alle] .be-f').first()).toBeVisible();
     await page.locator('[data-be-alle] textarea[lang="en"]').first().fill('Imprint');
     await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
+  });
+
+  test('Videos: Transkript auf der Seite und im Video-Fenster bearbeiten, Video austauschen, Standbild', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'einmal genügt');
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(String(e)));
+    await oeffnen(page, 'kurs/01/');
+    const knopf = rahmen(page).locator('[data-video-ort="01|0"] .be-vknopf');
+    await expect(knopf).toHaveText('Video bearbeiten');
+
+    // Zeile des Transkripts direkt auf der Seite: ein Klick schreibt
+    const satz = rahmen(page).locator('[data-video-ort="01|0"] [data-vp-zeilen="de"] .vp__satz').nth(1);
+    await satz.scrollIntoViewIfNeeded();
+    await satz.click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type(' Wirklich nicht.');
+    await page.keyboard.press('Enter');
+    await expect(satz).toHaveText(/Das stimmt so nicht\. Wirklich nicht\.$/);
+    await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
+
+    // Video-Fenster: dieselbe Zeile, neue Zeile mit Enter
+    await knopf.click();
+    const st = page.getByRole('dialog', { name: /Video 01\.1/ });
+    await expect(st.getByRole('textbox', { name: 'Text von Zeile 2' })).toHaveValue(/Wirklich nicht\.$/);
+    const axe = await new AxeBuilder({ page }).include('[data-be-studio-dialog]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+    const zeilen = await st.locator('.be-st-zeile').count();
+    await st.getByRole('textbox', { name: 'Text von Zeile 3' }).click();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Eine Zeile mehr.');
+    await expect(st.locator('.be-st-zeile')).toHaveCount(zeilen + 1);
+    await expect(st.getByRole('textbox', { name: 'Text von Zeile 4' })).toHaveValue('Eine Zeile mehr.');
+    // Zeit von Hand: die Zeile rückt an ihren Platz
+    const zeit = st.getByRole('textbox', { name: /Start von Zeile 4/ });
+    await zeit.fill('0:01.5');
+    await zeit.press('Enter');
+    await expect(st.getByRole('textbox', { name: 'Text von Zeile 2' })).toHaveValue('Eine Zeile mehr.');
+
+    // Video austauschen (WebM spielt jeder Browser) → neuer Name, Datei bleibt im Browser
+    await st.locator('[data-be-st-videodatei]').setInputFiles('public/videos/00-2.webm');
+    await expect(st.locator('[data-be-st-meldung]')).toContainText('Neues Video übernommen');
+    await expect(st.locator('[data-be-st-info]')).toContainText('01-1-2.webm (neu');
+    // Standbild von der aktuellen Stelle
+    const video = st.locator('video');
+    await video.evaluate((v: HTMLVideoElement) => new Promise((ok) => (v.readyState >= 2 ? ok(null) : v.addEventListener('loadeddata', () => ok(null), { once: true }))));
+    await st.getByRole('button', { name: 'Standbild von dieser Stelle' }).click();
+    await expect(st.locator('[data-be-st-info]')).toContainText('Standbild 01-1-poster-2.webp (neu)');
+    await st.getByRole('button', { name: 'Fertig' }).click();
+    // die Seite zeigt das neue Video
+    await expect.poll(() => rahmen(page).locator('[data-video-ort="01|0"] video').evaluate((v: HTMLVideoElement) => v.src)).toMatch(/^blob:/);
+
+    // eine Änderung zurück: das Standbild ist wieder das alte
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    const daten = await page.evaluate(() => JSON.parse(localStorage.getItem('hornlab-bearbeiten')!).aenderungen as { datei: string; pfad: (string | number)[]; wert: unknown }[]);
+    expect(daten.find((a) => a.pfad.join() === 'videos,0,video')?.wert).toBe('01-1-2.webm');
+    expect(daten.find((a) => a.pfad.join() === 'videos,0,poster')).toBeUndefined();
+    expect(fehler).toEqual([]);
+  });
+
+  test('Neue Lektion mit Video und Untertiteln veröffentlichen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'einmal genügt');
+    const baum: { path: string; content?: string; sha?: string }[] = [];
+    let blob = '';
+    await page.route('https://api.github.com/**', async (route) => {
+      const r = route.request();
+      const pfad = new URL(r.url()).pathname;
+      if (pfad.endsWith('/git/ref/heads/main')) return route.fulfill({ json: { object: { sha: 'basis' } } });
+      if (pfad.endsWith('/git/commits/basis')) return route.fulfill({ json: { tree: { sha: 'baum' } } });
+      if (pfad.includes('/contents/')) return route.fulfill({ status: 404, body: '' });
+      if (pfad.endsWith('/git/blobs')) {
+        blob = r.postDataJSON().content;
+        return route.fulfill({ json: { sha: 'blob-sha' } });
+      }
+      if (pfad.endsWith('/git/trees')) {
+        baum.push(...r.postDataJSON().tree);
+        return route.fulfill({ json: { sha: 'neuer-baum' } });
+      }
+      if (pfad.endsWith('/git/commits')) return route.fulfill({ json: { sha: 'neu', html_url: 'https://github.com/x/y/commit/neu' } });
+      return route.fulfill({ json: {} });
+    });
+    await oeffnen(page, 'kurs/');
+    await leisteAuf(page);
+    await page.locator('[data-be-teil="seite"]').getByRole('button', { name: 'Neue Lektion' }).click();
+    const gruppe = page.locator('[data-be-gruppe="src/content/lektionen/06.yaml"]');
+    await expect(gruppe.locator('summary').first()).toHaveText('Lektion 06 · Neue Lektion (neu)');
+    await gruppe.getByRole('textbox', { name: 'Titel, Deutsch' }).first().fill('Die Luftsäule');
+    await gruppe.getByRole('button', { name: 'Video hochladen' }).first().click();
+    const st = page.getByRole('dialog', { name: /Video 06\.1/ });
+    await st.locator('[data-be-st-videodatei]').setInputFiles('public/videos/00-3.webm');
+    await expect(st.locator('[data-be-st-info]')).toContainText('06-1.webm (neu');
+    await st.getByRole('button', { name: 'Zeile an dieser Stelle' }).click();
+    await page.keyboard.type('Erste Zeile.');
+    // englische Untertitel aus einer Datei eines anderen Programms (SRT)
+    await st.getByRole('button', { name: 'EN', exact: true }).click();
+    await st.locator('[data-be-st-vttdatei]').setInputFiles({ name: 'en.srt', mimeType: 'text/plain', buffer: Buffer.from('1\n00:00:00,000 --> 00:00:03,500\nFirst line.\n\n2\n00:00:03,500 --> 00:00:07,000\nSecond line.\n') });
+    await expect(st.locator('.be-st-zeile')).toHaveCount(2);
+    await st.getByRole('button', { name: 'Fertig' }).click();
+
+    await page.getByRole('button', { name: /Veröffentlichen/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Änderungen veröffentlichen' });
+    await expect(dialog).toContainText('in 6 Dateien');
+    await dialog.getByLabel('Schlüssel für GitHub').fill('test-schluessel');
+    await dialog.getByRole('button', { name: 'Jetzt veröffentlichen' }).click();
+    await expect(dialog).toContainText('Veröffentlicht.');
+    const datei = (p: string) => baum.find((d) => d.path === p);
+    expect(baum.map((d) => d.path).sort()).toEqual([
+      'public/videos/06-1.de.txt', 'public/videos/06-1.de.vtt', 'public/videos/06-1.en.txt', 'public/videos/06-1.en.vtt', 'public/videos/06-1.webm', 'src/content/lektionen/06.yaml',
+    ]);
+    const l = lesen('x.yaml', datei('src/content/lektionen/06.yaml')!.content!) as { titel: string; sichtbar: boolean; videos: { datei?: string; video?: string; phase: string }[] };
+    expect(l).toMatchObject({ titel: 'Die Luftsäule', sichtbar: false });
+    expect(l.videos.map((v) => v.phase)).toEqual(['understand', 'explore', 'train', 'apply']);
+    expect(l.videos[0]).toMatchObject({ datei: '06-1', video: '06-1.webm' });
+    expect(datei('public/videos/06-1.webm')?.sha).toBe('blob-sha');
+    expect(Buffer.from(blob, 'base64').equals(readFileSync('public/videos/00-3.webm'))).toBe(true);
+    expect(datei('public/videos/06-1.en.vtt')?.content).toContain('00:00:03.500 --> 00:00:07.000\nSecond line.');
+    expect(datei('public/videos/06-1.de.txt')?.content).toBe('hornlab · Video 06.1 · Transkript\n\n[0:00] Erste Zeile.\n');
   });
 
   test('Veröffentlichen: ein Commit über GitHub, danach als veröffentlicht markiert; Herunterladen', async ({ page, isMobile }) => {

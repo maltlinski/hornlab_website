@@ -2,9 +2,10 @@
  * Stand des Editors: die Dateien, wie die Website sie beim Bauen kannte (original), und die Änderungen darauf.
  * Die Änderungen bleiben im Browser (localStorage „hornlab-bearbeiten“), bis sie veröffentlicht oder verworfen sind.
  * Rückgängig/Wiederholen merkt sich jeweils die ganze Liste der Änderungen (klein); schnelles Tippen am selben
- * Text ist ein Schritt.
+ * Text ist ein Schritt. Mehrere Änderungen auf einmal (Video austauschen: Datei, Dauer …) sind mit stapel() ein Schritt.
+ * Dateien, die es noch nicht gibt (neue Lektion, neues Transkript), meldet anmelden() an: Text '', Original null.
  */
-import { gleich, holen, kopie, lesen, schluessel, setzen, unter, type Aenderung, type Pfad } from '../../lib/bearbeiten';
+import { NEU_ERLAUBT, gleich, holen, kopie, lesen, schluessel, setzen, unter, type Aenderung, type Pfad } from '../../lib/bearbeiten';
 
 const SPEICHER = 'hornlab-bearbeiten';
 /** so lange gilt weiteres Tippen am selben Text als derselbe Schritt */
@@ -20,12 +21,38 @@ export class Zustand extends EventTarget {
   private zurueckListe: Aenderung[][] = [];
   private vorListe: Aenderung[][] = [];
   private letzter = { schluessel: '', zeit: 0 };
+  private imStapel = false;
 
   constructor(roh: Record<string, string>) {
     super();
     this.roh = roh;
     this.original = Object.fromEntries(Object.entries(roh).map(([d, t]) => [d, lesen(d, t)]));
     this.laden();
+  }
+
+  /** Neue Datei anmelden (gibt es im Repository noch nicht) */
+  anmelden(datei: string): void {
+    if (datei in this.original) return;
+    this.roh[datei] = '';
+    this.original[datei] = null;
+    this.daten[datei] = null;
+  }
+  /** gibt es die Datei erst im Editor? */
+  istNeu(datei: string): boolean {
+    return this.original[datei] === null && this.roh[datei] === '';
+  }
+
+  /** mehrere Änderungen als ein Schritt (ein Rückgängig) */
+  stapel(fn: () => void): void {
+    this.merken();
+    this.imStapel = true;
+    try {
+      fn();
+    } finally {
+      this.imStapel = false;
+      this.letzter = { schluessel: '', zeit: 0 };
+      this.melden({ datei: null });
+    }
   }
 
   /** Wert im aktuellen Stand (mit Änderungen) */
@@ -51,7 +78,7 @@ export class Zustand extends EventTarget {
   setze(datei: string, pfad: Pfad, wert: unknown, quelle?: unknown): void {
     const k = schluessel(datei, pfad);
     const jetzt = Date.now();
-    if (!(this.letzter.schluessel === k && jetzt - this.letzter.zeit < ZUSAMMEN_MS)) this.merken();
+    if (!this.imStapel && !(this.letzter.schluessel === k && jetzt - this.letzter.zeit < ZUSAMMEN_MS)) this.merken();
     this.letzter = { schluessel: k, zeit: jetzt };
     // liegt die Stelle in einer schon ersetzten Liste (Wiki nach Hinzufügen/Löschen): dort mit ändern
     const oben = this.aenderungen.findIndex((a) => a.datei === datei && a.pfad.length < pfad.length && unter(pfad, a.pfad));
@@ -136,6 +163,7 @@ export class Zustand extends EventTarget {
   }
 
   private melden(e: Ereignis) {
+    if (this.imStapel) return;
     this.speichern();
     this.dispatchEvent(new CustomEvent<Ereignis>('aenderung', { detail: e }));
   }
@@ -163,6 +191,7 @@ export class Zustand extends EventTarget {
     }
     this.aenderungen = [];
     for (const a of liste) {
+      if (!(a.datei in this.original) && typeof a.datei === 'string' && NEU_ERLAUBT.test(a.datei)) this.anmelden(a.datei);
       if (!(a.datei in this.original) || !Array.isArray(a.pfad)) continue;
       if (gleich(a.wert, this.vorher(a.datei, a.pfad))) continue;
       try {

@@ -5,7 +5,8 @@
  * Untertitel liegen über dem Bild (Designsystem „Video“: body-s auf surface-inverse, 85 % Deckkraft), Sprache
  * Deutsch/Englisch umschaltbar, dazu Tempo, Ton, Vollbild, Transkript ein/aus und zum Herunterladen.
  * Ohne Skript: normales <video controls> mit Untertiteln, das Transkript steht trotzdem lesbar daneben.
- * Verhalten: src/scripts/videoplayer.ts. Dateien und Transkript aus public/videos/ (src/lib/video.ts).
+ * Verhalten: src/scripts/videoplayer.ts. Dateien und Transkript aus public/videos/ (src/lib/video.ts); `video` und
+ * `poster` nennen eine bestimmte Datei (so legt sie der Website-Editor an). Im Editor: src/scripts/bearbeiten/videos.ts.
  * Neuer Baustein, noch nicht im Designsystem: dort als „VideoPlayer“ nachtragen.
  */
 import Icon from './Icon.astro';
@@ -13,11 +14,11 @@ import { getLang, langNames, locales, tr } from '../../lib/i18n';
 import { texte } from '../../lib/texte';
 import { videoDateien, zeitText } from '../../lib/video';
 
-interface Props { datei: string; nummer: string; titel: string; dauer: string }
-const { datei, nummer, titel, dauer } = Astro.props;
+interface Props { datei: string; nummer: string; titel: string; dauer: string; video?: string; poster?: string }
+const { datei, nummer, titel, dauer, video, poster } = Astro.props;
 const lang = getLang(Astro);
 const t = texte(lang, 'lektion', 'player');
-const d = videoDateien(datei);
+const d = videoDateien(datei, { video, poster });
 const id = `vp-${datei}`;
 const [m, s] = dauer.split(':').map(Number);
 const sr = tr(lang, {
@@ -29,13 +30,12 @@ const sr = tr(lang, {
 });
 const TEMPI = [0.75, 1, 1.25, 1.5];
 ---
-<div class="vp" data-videoplayer data-lang={lang}>
+<div class="vp" data-videoplayer data-vp-datei={datei} data-lang={lang}>
   <div class="vp__bild" data-vp-bild>
     <div class="vp__buehne">
       <video class="vp__video" data-vp-video controls preload="metadata" playsinline poster={d.poster} aria-label={`${sr.video} ${nummer}: ${titel}`}>
-        <source src={d.webm} type="video/webm" />
-        <source src={d.mp4} type="video/mp4" />
-        {locales.map((l) => <track kind="captions" srclang={l} label={langNames[l]} src={d.untertitel[l]} default={l === lang} />)}
+        {d.quellen.map((q) => <source src={q.src} type={q.type} />)}
+        {locales.filter((l) => d.untertitel[l]).map((l) => <track kind="captions" srclang={l} label={langNames[l]} src={d.untertitel[l]} default={l === lang} />)}
       </video>
       <p class="vp__untertitel body-s" data-vp-untertitel aria-hidden="true" hidden></p>
       <button type="button" class="vp__start" data-vp-start aria-label={sr.abspielen} hidden><Icon name="play" /></button>
@@ -79,10 +79,11 @@ const TEMPI = [0.75, 1, 1.25, 1.5];
   <section class="vp__transkript" id={id} aria-labelledby={`${id}-titel`}>
     <div class="vp__kopf">
       <h3 class="label" id={`${id}-titel`}>{t.transkript}</h3>
-      <a class="vp__laden caption" data-vp-laden href={d.textdatei[lang]} download {...Object.fromEntries(locales.map((l) => [`data-${l}`, d.textdatei[l]]))}>{t.herunterladen}</a>
+      <a class="vp__laden caption" data-vp-laden href={d.textdatei[lang]} hidden={!d.textdatei[lang]} download {...Object.fromEntries(locales.map((l) => [`data-${l}`, d.textdatei[l]]))}>{t.herunterladen}</a>
     </div>
     {locales.map((l) => (
       <ol class="vp__zeilen" lang={l} data-vp-zeilen={l} hidden={l !== lang} data-lenis-prevent>
+        {!d.transkript[l].length && <li class="vp__leer caption">{texte(l, 'lektion', 'player').kein_transkript}</li>}
         {d.transkript[l].map((z) => (
           <li>
             <button type="button" class="vp__zeile" data-start={z.start} data-ende={z.ende}>
@@ -156,6 +157,8 @@ const TEMPI = [0.75, 1, 1.25, 1.5];
   .vp__zeile:hover { background: var(--surface-sunken); color: var(--ink); }
   .vp__zeile[aria-current="true"] { background: var(--brass-soft); color: var(--ink); }
   .vp__marke { color: var(--ink-subtle); padding-top: 1px; }
+  .vp__leer { padding: var(--space-2) var(--space-3); color: var(--ink-subtle); }
+  .vp__laden[hidden] { display: none; }
   .vp__zeile[aria-current="true"] .vp__marke, .vp__zeile:hover .vp__marke { color: var(--ink-muted); }
   .vp__satz { hyphens: auto; }
 

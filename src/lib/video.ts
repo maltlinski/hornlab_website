@@ -4,52 +4,47 @@
  * der Player (src/scripts/videoplayer.ts) markiert darin die laufende Zeile.
  * Beispielvideos im Mockup: scripts/beispielvideos/ (npm run videos:beispiel).
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { locales, type Lang } from './i18n';
 import { href } from './url';
+import { vttLesen, type Zeile } from './vtt';
 
-export interface Zeile { start: number; ende: number; text: string }
+export { vttLesen, zeitText, type Zeile } from './vtt';
+
+const ORDNER = join(process.cwd(), 'public/videos');
+const gibt = (name: string) => existsSync(join(ORDNER, name));
+const TYP: Record<string, string> = { webm: 'video/webm', mp4: 'video/mp4', m4v: 'video/mp4' };
+
+export interface VideoQuelle { src: string; type: string }
 
 export interface VideoDateien {
-  webm: string;
-  mp4: string;
-  poster: string;
-  untertitel: Record<Lang, string>;
-  textdatei: Record<Lang, string>;
+  /** Videodateien, die es gibt (leer: „Video folgt“) */
+  quellen: VideoQuelle[];
+  poster?: string;
+  /** nur Sprachen mit Untertitel-Datei */
+  untertitel: Partial<Record<Lang, string>>;
+  textdatei: Partial<Record<Lang, string>>;
   transkript: Record<Lang, Zeile[]>;
 }
 
-const sekunden = (z: string) => {
-  const teile = z.trim().replace(',', '.').split(':').map(Number);
-  return teile.reduce((summe, x) => summe * 60 + x, 0);
-};
-
-/** WebVTT lesen: Blöcke mit „start --> ende“, Text ohne Tags, Zeilen zusammengefügt. */
-export function vttLesen(vtt: string): Zeile[] {
-  return vtt.replace(/\r/g, '').split(/\n\n+/).flatMap((block) => {
-    const zeilen = block.split('\n');
-    const i = zeilen.findIndex((z) => z.includes('-->'));
-    if (i < 0) return [];
-    const [von, bis] = zeilen[i].split('-->');
-    const text = zeilen.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').trim();
-    return text ? [{ start: sekunden(von), ende: sekunden(bis.trim().split(/\s+/)[0]), text }] : [];
-  });
-}
-
-export function videoDateien(datei: string): VideoDateien {
-  const pfad = (endung: string) => href(`videos/${datei}${endung}`);
-  const lesen = (lang: Lang) => vttLesen(readFileSync(join(process.cwd(), 'public/videos', `${datei}.${lang}.vtt`), 'utf8'));
+/**
+ * Dateien eines Videos. `video` und `poster` (Felder der Lektion) nennen eine bestimmte Datei – so legt sie der
+ * Website-Editor an, wenn jemand ein Video austauscht; sonst gelten <datei>.webm, <datei>.mp4 und <datei>-poster.webp.
+ * Was fehlt, fällt weg (kein Untertitel, kein Standbild, ohne Videodatei „Video folgt“).
+ */
+export function videoDateien(datei: string, eigen: { video?: string; poster?: string } = {}): VideoDateien {
+  const pfad = (name: string) => href(`videos/${name}`);
+  const namen = eigen.video ? [eigen.video] : [`${datei}.webm`, `${datei}.mp4`];
+  const posterName = eigen.poster ?? `${datei}-poster.webp`;
+  const vtt = (lang: Lang) => `${datei}.${lang}.vtt`;
   const jeSprache = <T,>(f: (l: Lang) => T) => Object.fromEntries(locales.map((l) => [l, f(l)])) as Record<Lang, T>;
+  const nurDa = (f: (l: Lang) => string) => Object.fromEntries(locales.filter((l) => gibt(f(l))).map((l) => [l, pfad(f(l))])) as Partial<Record<Lang, string>>;
   return {
-    webm: pfad('.webm'),
-    mp4: pfad('.mp4'),
-    poster: pfad('-poster.webp'),
-    untertitel: jeSprache((l) => pfad(`.${l}.vtt`)),
-    textdatei: jeSprache((l) => pfad(`.${l}.txt`)),
-    transkript: jeSprache(lesen),
+    quellen: namen.filter(gibt).map((n) => ({ src: pfad(n), type: TYP[n.split('.').pop()!] ?? 'video/mp4' })),
+    poster: gibt(posterName) ? pfad(posterName) : undefined,
+    untertitel: nurDa(vtt),
+    textdatei: nurDa((l) => `${datei}.${l}.txt`),
+    transkript: jeSprache((l) => (gibt(vtt(l)) ? vttLesen(readFileSync(join(ORDNER, vtt(l)), 'utf8')) : [])),
   };
 }
-
-/** Sekunden als m:ss (Zeitangaben im Transkript) */
-export const zeitText = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

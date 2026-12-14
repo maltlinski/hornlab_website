@@ -11,6 +11,7 @@ Eine Datei je Lektion, Nummer zweistellig (`00`, `01` …). Jede Lektion hat gen
 | `status` | Beispielstand im Mockup: `done`, `new` (nächste), `open`, `locked`. Später aus dem Konto der Person. |
 | `videos[].dauer` | `m:ss` |
 | `videos[].datei` | optional: Name der Videodateien in `public/videos/` (`00-1` → `00-1.webm`, `.mp4`, `-poster.webp`, `.de.vtt`, `.en.vtt`, `.de.txt`, `.en.txt`). Ohne: „Video folgt“. Untertitel und Transkript kommen aus den `.vtt`-Dateien (docs/entwicklung.md#videoplayer). |
+| `videos[].video`, `videos[].poster` | optional: eine bestimmte Video- bzw. Bilddatei in `public/videos/` statt der Namen aus `datei` (legt der Website-Editor beim Austauschen an, docs/bearbeiten.md#videos). |
 | `videos[].text` | Erklärung zur Phase |
 | `videos[].spuer` | optional: Spür-Moment am Ende der Erklärung |
 | `sichtbar` | `false` blendet die Lektion aus (der Lader filtert sie, nichts im HTML) |

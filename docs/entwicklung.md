@@ -117,6 +117,9 @@ Es läuft immer nur ein Video, ein Phasenwechsel hält es an, nichts startet von
 - Dateien: `public/videos/<datei>.webm` (VP9/Opus) und `.mp4` (H.264/AAC, für Safari), `<datei>-poster.webp`,
   Untertitel `<datei>.de.vtt`/`.en.vtt`, Transkript zum Herunterladen `<datei>.de.txt`/`.en.txt`.
   Welche Datei zu welchem Video gehört, steht in der Lektion (`videos[].datei`, docs/inhalte.md).
+  Eigene Dateien statt dieser Namen: `videos[].video` und `videos[].poster` (legt der Website-Editor beim
+  Austauschen an, [bearbeiten.md#videos](bearbeiten.md#videos)). Fehlt die Videodatei, steht „Video folgt“; fehlen
+  Untertitel, steht „noch kein Transkript“.
 - Das Transkript liest `src/lib/video.ts` beim Bauen aus den `.vtt`-Dateien; es steht also im HTML und ist auch
   ohne Skript lesbar (dann mit normalem `<video controls>`).
 - Verhalten: `src/scripts/videoplayer.ts`, Test `tests/video.spec.ts`.
@@ -125,7 +128,8 @@ Es läuft immer nur ein Video, ein Phasenwechsel hält es an, nichts startet von
 (`scripts/beispielvideos/`, braucht ffmpeg mit libvpx-vp9, libopus, libx264; einzelne: `-- 00-1 01-2`). Sprechertext
 mit Zeiten und Bewegung stehen in `drehbuch.mjs`, das Bild zeichnet `szene.html` Bild für Bild (Bildsprache des
 Designsystems: Querschnitt Mundraum, Luftkanäle, Atemring, Tonverlauf), der Ton (Hornklang, Atem) entsteht aus
-denselben Spuren. Ein Video dauert etwa eine Minute zu erzeugen. Echte Videos ersetzen später einfach die Dateien.
+denselben Spuren. Ein Video dauert etwa eine Minute zu erzeugen. Echte Videos ersetzen später einfach die Dateien –
+von Hand oder im Website-Editor („Video bearbeiten“ am Player), dort auch Standbild und Transkript mit Zeiten.
 
 ## Ansatzmodell
 
