@@ -7,10 +7,12 @@
  *   Erscheinen mit ease-out (EASE).
  * - Nichts bewegt sich von selbst (keine Schleifen), außer ein Video läuft.
  * - „Bewegung reduzieren“ schaltet alles ab (motionOk()); Erklär-Animationen zeigen dann den Endzustand.
+ *   Ebenso im Website-Editor (data-bearbeiten, gesetzt in Base.astro): Texte stehen still und ungeteilt da.
  *
  * Dauern kommen aus den Tokens (tokens.css), damit eine Änderung im Designsystem auch hier wirkt.
  */
-export const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const motionOk = () =>
+  !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.hasAttribute('data-bearbeiten');
 
 /** --ease-out (cubic-bezier(0.16, 1, 0.3, 1)): Erscheinen */
 export const EASE = 'expo.out';

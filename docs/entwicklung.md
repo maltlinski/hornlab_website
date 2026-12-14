@@ -21,6 +21,9 @@ Das Gerüst stammt aus der Website des TanzNetzDresden e.V. und folgt denselben 
 | Tests: jede Seite lädt ohne Fehler, ohne externe Anfragen, ohne seitliches Scrollen, axe (WCAG 2.1 AA), Computer und Handy | `tests/site.spec.ts`, `playwright.config.ts` |
 | CI und Veröffentlichung auf GitHub Pages | `docs/github-workflows/` (Vorlagen, von Hand nach `.github/workflows/`) |
 
+Übernommen und angepasst: der Website-Editor („Seite bearbeiten“), hier ohne Anmeldung und ohne Supabase, siehe
+[bearbeiten.md](bearbeiten.md).
+
 Bewusst **nicht** übernommen (noch nicht nötig): Supabase und interner Bereich, Redaktion, News, Kalender,
 Einwilligung für externe Dienste. Kommt ein Login für den Kurs, ist der interne Bereich der
 TanzNetz-Website die Vorlage (Supabase mit Row Level Security, `PUBLIC_SUPABASE_*` im `env`-Schema).
@@ -146,6 +149,13 @@ Auf der Methode-Seite (`#ansatzmodell`) steht das **Ansatzmodell nach Kettschau*
 HTML-Datei des Modells (alle Bilder eingebettet) und schreibt die Bilder nach `public/modelle/ansatzmodell/` und die
 Messwerte (Luftstrom, Pfeile, Kiefer, Tonumfang) nach `src/lib/ansatzmodell-daten.json` (`scripts/ansatzmodell/`).
 Danach `npm run build && npm test` (Test `tests/ansatzmodell.spec.ts`).
+
+## Website-Editor
+
+„Seite bearbeiten“ unten links auf jeder Seite öffnet `/bearbeiten/`: Texte direkt auf der Seite ändern, alles andere
+(Lektionen, Wiki, unsichtbare Texte) in der Seitenleiste, veröffentlichen über GitHub oder als Dateien. Ablauf und
+Technik in [bearbeiten.md](bearbeiten.md), Test `tests/bearbeiten.spec.ts`. Im Editor ist die Bewegung aus
+(`data-bearbeiten` an `<html>`, `motionOk()`).
 
 ## Tests
 

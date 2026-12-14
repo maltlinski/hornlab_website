@@ -23,6 +23,10 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Ansatzmodell nach Kettschau (Methode-Seite): `src/components/sections/Ansatzmodell.astro` + `src/scripts/ansatzmodell.ts`,
   Bilder `public/modelle/ansatzmodell/`, Messwerte `src/lib/ansatzmodell-daten.json` – beides nur über
   `npm run modell:ansatz -- <datei.html>`. Siehe `docs/entwicklung.md#ansatzmodell`, Test `tests/ansatzmodell.spec.ts`.
+- Website-Editor (ohne Anmeldung): Knopf `src/components/BearbeitenKnopf.astro` → `src/pages/bearbeiten/index.astro`,
+  Verhalten `src/scripts/bearbeiten/`, Regeln `src/lib/bearbeiten.ts` (neue Seite → Seitenplan in index.astro; Textfeld in
+  Lektionen/Wiki → `TEXTFELDER`). Veröffentlicht per GitHub-Schlüssel im Browser (`src/settings/bearbeiten.ts`) oder als
+  Dateien. Siehe `docs/bearbeiten.md`, Test `tests/bearbeiten.spec.ts`.
 - Keine externen Anfragen (Schriften selbst gehostet in `src/styles/fonts.css`); geprüft von `tests/site.spec.ts`.
 - JSON in `<script>` nur mit `jsonImHtml()`.
 - Gestaltung: Name in `src/settings/gestaltung.ts`, genannt im Fuß, im Impressum (`#gestaltung`) und in

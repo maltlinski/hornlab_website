@@ -1,0 +1,80 @@
+# Website bearbeiten (Editor)
+
+Unten links auf jeder Seite steht **„Seite bearbeiten“**. Der Knopf öffnet dieselbe Seite im Editor
+(`/bearbeiten/?seite=…`). Im Mockup ist der Editor für alle offen, ohne Anmeldung. Die Idee stammt aus „Auf der Seite
+bearbeiten“ der TanzNetz-Website; hier ist er im Designsystem von hornlab gestaltet und kommt ohne Supabase aus.
+
+## Bedienung
+
+| Was | Wie |
+|---|---|
+| Text ändern | Auf den Text klicken und schreiben. Fertig mit Enter oder einem Klick daneben, Esc stellt den Text wie vorher her |
+| Text in Link oder Knopf | Doppelklick (ein einfacher Klick folgt dem Link), mit der Tastatur F2 |
+| Wo steht der Text? | Beim Überfahren erscheint ein Chip („Startseite › Hero › Titel“). Beim Schreiben erscheint eine Leiste mit Sprache, Zeichenzahl, Hinweisen und den Knöpfen „Wie vorher“ und „In der Seitenleiste“ |
+| Andere Seite | Wie auf der Website navigieren (Menü, Links) oder oben „Seite“ wählen. Die Änderungen bleiben erhalten |
+| Englisch | Schalter DE/EN. Ein leeres englisches Feld zeigt auf der Website den deutschen Text |
+| Ansicht | Computer/Handy. Die Seite erscheint dann 390 px breit |
+| Rückgängig/Wiederholen | Knöpfe oben, Strg/⌘+Z und Strg/⌘+Umschalt+Z. Schnelles Tippen am selben Text zählt als ein Schritt |
+| Bearbeitbares zeigen | Umrandet alles, was sich ändern lässt |
+
+Die **Seitenleiste** hat drei Reiter:
+
+- **Diese Seite:** alle Texte der Seite auf Deutsch und Englisch. Dazu gehört auch, was nicht sichtbar ist: Titel im Browser, Beschriftungen und Platzhalter wie „Lektion {n}“. Außerdem die Lektion oder das Wiki der Seite und die Texte, die auf jeder Seite stehen (Kopf, Fuß).
+- **Alle Inhalte:** alles, nach Seiten, Lektionen und Wiki geordnet, mit Suche.
+- **Änderungen:** was sich geändert hat, jeweils vorher und neu, mit „Wie vorher“ je Änderung.
+
+Bearbeitbar ist damit alles, was die Website an Inhalt hat:
+
+- `src/settings/texte.json`: alle festen Texte
+- `src/content/lektionen/*.yaml`:
+  - Titel, Kurzname, Beschreibung, Stand, ob die Lektion sichtbar ist
+  - je Video: Nummer, Phase, Titel, Dauer, Videodatei, Text, Spür-Moment
+- `src/content/wiki/begriffe.yaml`: Begriffe, Erklärungen, „Siehe auch“, Begriff anlegen und löschen
+
+Nicht im Editor: Bilder und Videos (Dateien in `public/`), neue Lektionen, die Gestaltung.
+
+**Hinweise beim Schreiben** folgen den Regeln der Marke (`tests/marke.spec.ts`): kein Ausrufezeichen, keine Emojis,
+„hornlab“ immer klein in einem Wort. Platzhalter wie `{n}` müssen im Text bleiben.
+
+## Speichern und veröffentlichen
+
+Änderungen bleiben **automatisch im Browser** (`localStorage` „hornlab-bearbeiten“), auch über das Schließen hinaus.
+Andere sehen sie erst nach dem Veröffentlichen. Dafür gibt es unter „Veröffentlichen“ zwei Wege:
+
+1. **Direkt auf die Website:** mit einem Schlüssel für GitHub. Das ist ein fine-grained Personal Access Token mit Zugriff nur auf dieses Repository und „Contents: Read and write“. Anlegen unter github.com → Settings → Developer settings → Fine-grained tokens. Der Schlüssel bleibt nur in diesem Browser und geht nur an `api.github.com`.
+   - Alle Änderungen landen als ein Commit auf `main` (`src/settings/bearbeiten.ts`).
+   - Der Workflow „Deploy“ baut die Website neu, nach etwa zwei Minuten ist die Änderung zu sehen.
+   - Angewendet werden die Änderungen auf den neuesten Stand im Repository. Was andere inzwischen geändert haben, bleibt also erhalten.
+   - Danach stehen die Änderungen als „veröffentlicht“ in der Liste. Sobald die neu gebaute Website sie selbst zeigt, fallen sie dort weg.
+2. **Als Dateien:** Die geänderten Dateien herunterladen und weitergeben. Sie ersetzen die gleichnamigen Dateien im Repository.
+
+YAML bleibt dabei, wie es war: Kommentare, Anführungszeichen und Reihenfolge bleiben erhalten. Ein neues englisches
+Feld steht direkt hinter dem deutschen.
+
+**Später mit Anmeldung:** Kommt ein Login, ersetzt eine Server-Funktion mit eigenem Schlüssel den Schlüssel im
+Browser (bei TanzNetz die Supabase-Funktion `inhalte`). Der Editor bleibt dabei gleich, nur `veroeffentlichen.ts`
+ändert sich.
+
+## Technik
+
+| Teil | Datei |
+|---|---|
+| Seite des Editors (Kopfleiste, Rahmen, Seitenleiste, Dialog), Seitenplan | `src/pages/bearbeiten/index.astro` |
+| Regeln ohne Oberfläche: Textstellen finden, Änderungen anwenden (JSON/YAML), Hinweise | `src/lib/bearbeiten.ts` |
+| Stand, Entwurf im Browser, Rückgängig | `src/scripts/bearbeiten/zustand.ts` |
+| Texte auf der Seite finden und bearbeitbar machen | `src/scripts/bearbeiten/rahmen.ts` |
+| Formulare der Seitenleiste, Änderungsliste | `src/scripts/bearbeiten/formular.ts` |
+| GitHub und Herunterladen | `src/scripts/bearbeiten/veroeffentlichen.ts` |
+| Alles verbinden | `src/scripts/bearbeiten/editor.ts` |
+| Knopf „Seite bearbeiten“ | `src/components/BearbeitenKnopf.astro` (Text in `texte.json` → `allgemein.bearbeiten`) |
+
+- **Texte finden:** Die Seite lädt in einem `<iframe>` mit `data-bearbeiten-rahmen`. Dort setzt `Base.astro` an `<html>` `data-bearbeiten`. Damit gibt es keine Bewegung (`motionOk()` ist falsch), die Überschriften bleiben ungeteilt, und der Knopf ist ausgeblendet.
+  - Zu jedem Text aus den drei Dateien sucht `rahmen.ts` das tiefste Element mit genau diesem Text.
+  - Einen Text neben anderem (z. B. „← Technik-Bibliothek“) umhüllt es mit einem `<span>`.
+  - Texte mit Platzhaltern erkennt es an ihrem Muster.
+  - Gleicher Text an mehreren Stellen: Kopf und Fuß gehören zu „Alle Seiten“, sonst gewinnt, was laut Seitenplan zur Seite gehört (`bereiche`).
+- **Neue Seite:** im Seitenplan von `src/pages/bearbeiten/index.astro` eintragen, mit Namen, Adressen und den Bereichen aus `texte.json`.
+- **Neues Textfeld in Lektionen oder Wiki:** in `TEXTFELDER` eintragen. Auswahlfelder kommen nach `AUSWAHL`, Formate nach `FORMAT`, lesbare Namen nach `FELDNAME` (alle in `src/lib/bearbeiten.ts`).
+- Die Bedienung des Editors ist ein deutsches Werkzeug. Ihre Texte stehen darum im Skript, nicht in `texte.json`.
+- Der Editor steht nicht in der Sitemap (`astro.config.mjs`) und hat `noindex`.
+- Test: `tests/bearbeiten.spec.ts`. Er prüft Schreiben, Doppelklick, Rückgängig, den Entwurf nach dem Neuladen, die Seitenleiste, die Suche, Veröffentlichen mit nachgestelltem GitHub, Herunterladen und axe.

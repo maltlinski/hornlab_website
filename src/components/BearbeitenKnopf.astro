@@ -1,0 +1,28 @@
+---
+/**
+ * „Seite bearbeiten“ unten links auf jeder Seite: öffnet diese Seite im Website-Editor (/bearbeiten/?seite=…,
+ * docs/bearbeiten.md). Im Mockup für alle, ohne Anmeldung; ein normaler Link, kein Skript.
+ * Im Editor selbst (data-bearbeiten an <html>, Base.astro) und beim Drucken ausgeblendet.
+ */
+import { getLang } from '../lib/i18n';
+import { texte } from '../lib/texte';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'allgemein', 'bearbeiten');
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const pfad = Astro.url.pathname.startsWith(base) ? Astro.url.pathname.slice(base.length) : Astro.url.pathname.replace(/^\//, '');
+---
+<a class="bearbeiten-knopf hl-btn hl-btn--secondary hl-btn--s" href={`${base}bearbeiten/?seite=${encodeURIComponent(pfad)}`} title={t.hinweis} rel="nofollow" data-astro-prefetch="false">
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  <span>{t.knopf}</span>
+</a>
+
+<style>
+  .bearbeiten-knopf {
+    position: fixed; z-index: 40; left: var(--space-4); bottom: var(--space-4); gap: var(--space-2);
+    background: var(--surface-raised); box-shadow: var(--shadow-sm);
+  }
+  .bearbeiten-knopf:hover { box-shadow: var(--shadow-md); }
+  :global(html[data-bearbeiten]) .bearbeiten-knopf { display: none; }
+  @media print { .bearbeiten-knopf { display: none; } }
+</style>

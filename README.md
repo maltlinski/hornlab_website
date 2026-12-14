@@ -46,7 +46,7 @@ tests/             Playwright
 docs/              Entwicklung, Inhalte, Designsystem
 ```
 
-Mehr in [docs/entwicklung.md](docs/entwicklung.md), [docs/inhalte.md](docs/inhalte.md) und [design/README.md](design/README.md).
+Mehr in [docs/entwicklung.md](docs/entwicklung.md), [docs/inhalte.md](docs/inhalte.md), [docs/bearbeiten.md](docs/bearbeiten.md) (Website-Editor) und [design/README.md](design/README.md).
 
 ## Veröffentlichen
 

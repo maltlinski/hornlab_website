@@ -1,0 +1,304 @@
+---
+/**
+ * Website-Editor (Mockup, ohne Anmeldung): die echte Seite der Website im Rahmen, ihre Texte direkt auf der Seite
+ * bearbeitbar, alles andere (Titel im Browser, Lektionen, Wiki) in der Seitenleiste. Übernommen von „Auf der Seite
+ * bearbeiten“ der TanzNetz-Website, im Designsystem von hornlab.
+ *
+ *   /bearbeiten/?seite=kurs/01/   öffnet diese Seite (der Knopf „Seite bearbeiten“ auf jeder Seite führt hierher)
+ *
+ * Bearbeitbar: src/settings/texte.json, src/content/lektionen/*.yaml, src/content/wiki/begriffe.yaml. Die Dateien
+ * stehen hier im Stand beim Bauen; Änderungen bleiben im Browser, bis sie veröffentlicht sind (GitHub oder
+ * Herunterladen). Verhalten: src/scripts/bearbeiten/, Regeln: src/lib/bearbeiten.ts, Ablauf: docs/bearbeiten.md.
+ * Die Bedienung ist ein Werkzeug und nur deutsch; ihre Texte stehen darum im Skript, nicht in texte.json.
+ */
+import '../../styles/global.css';
+import '../../../design/system/components/bundle.css';
+import Logo from '../../components/ui/Logo.astro';
+import texteRoh from '../../settings/texte.json?raw';
+import { getCollection } from 'astro:content';
+import { routes } from '../../lib/i18n';
+import { jsonImHtml } from '../../lib/json-im-html';
+import { istFrei } from '../../lib/lektionen';
+import { bearbeiten } from '../../settings/bearbeiten';
+
+const yamlRoh = import.meta.glob<string>('../../content/**/*.yaml', { query: '?raw', import: 'default', eager: true });
+const dateien: Record<string, string> = {
+  'src/settings/texte.json': texteRoh,
+  ...Object.fromEntries(Object.entries(yamlRoh).map(([p, t]) => [p.replace(/^(\.\.\/)+/, 'src/'), t])),
+};
+
+const lektionen = (await getCollection('lektionen')).map((e) => e.data).sort((a, b) => a.nummer.localeCompare(b.nummer));
+const seite = (name: string, key: keyof typeof routes, bereiche: string[]) => ({
+  name, de: routes[key].de, en: `en/${routes[key].en}`, bereiche,
+});
+const seiten = [
+  seite('Startseite', 'home', ['startseite', 'phasen']),
+  seite('Methode', 'methode', ['methode', 'phasen']),
+  seite('Kurs', 'kurs', ['kurs', ...lektionen.map((l) => l.nummer)]),
+  ...lektionen.filter((l) => l.sichtbar && istFrei(l)).map((l) => ({
+    name: `Lektion ${l.nummer} · ${l.titel}`, de: `${routes.kurs.de}${l.nummer}/`, en: `en/${routes.kurs.en}${l.nummer}/`, bereiche: ['lektion', l.nummer],
+  })),
+  seite('Wiki', 'wiki', ['wiki']),
+  seite('Über uns', 'ueber', ['ueber']),
+  seite('Impressum', 'impressum', ['impressum']),
+  seite('Datenschutz', 'datenschutz', ['datenschutz']),
+];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten });
+---
+<!doctype html>
+<html lang="de" class="be-html">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Website bearbeiten · hornlab</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body class="be">
+    <header class="be-kopf">
+      <a class="be-kopf__marke" href={base} data-be-zurueck-zur-seite aria-label="Zur Website, ohne Editor">
+        <Logo size={28} />
+      </a>
+      <h1 class="be-kopf__titel label">Website bearbeiten</h1>
+
+      <label class="be-kopf__seite">
+        <span class="eyebrow">Seite</span>
+        <select class="body-s" data-be-seite>
+          {seiten.map((s) => <option value={s.de}>{s.name}</option>)}
+        </select>
+      </label>
+
+      <div class="be-schalter" role="group" aria-label="Sprache der Seite">
+        <button type="button" class="label" aria-pressed="true" data-be-sprache="de" title="Deutsche Fassung bearbeiten">DE</button>
+        <button type="button" class="label" aria-pressed="false" data-be-sprache="en" title="Englische Fassung bearbeiten">EN</button>
+      </div>
+      <div class="be-schalter be-nur-breit" role="group" aria-label="Ansicht">
+        <button type="button" class="label" aria-pressed="true" data-be-ansicht="computer">Computer</button>
+        <button type="button" class="label" aria-pressed="false" data-be-ansicht="handy">Handy</button>
+      </div>
+
+      <div class="be-kopf__verlauf">
+        <button type="button" class="hl-btn hl-btn--quiet hl-btn--s" data-be-rueckgaengig disabled aria-label="Rückgängig" title="Rückgängig (Strg+Z)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>Rückgängig</span>
+        </button>
+        <button type="button" class="hl-btn hl-btn--quiet hl-btn--s" data-be-wiederholen disabled aria-label="Wiederholen" title="Wiederholen (Strg+Umschalt+Z)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>Wiederholen</span>
+        </button>
+      </div>
+
+      <p class="be-kopf__stand caption" data-be-stand role="status">Noch keine Änderungen</p>
+
+      <div class="be-kopf__aktionen">
+        <label class="be-markieren body-s"><input type="checkbox" data-be-markieren checked /> Bearbeitbares zeigen</label>
+        <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" aria-expanded="true" aria-controls="be-leiste" data-be-leiste-schalter><span>Seitenleiste</span></button>
+        <button type="button" class="hl-btn hl-btn--primary hl-btn--s" data-be-veroeffentlichen><span>Veröffentlichen</span><span class="be-zahl" data-be-zahl hidden></span></button>
+        <a class="hl-btn hl-btn--quiet hl-btn--s" href={base} data-be-fertig><span>Fertig</span></a>
+      </div>
+    </header>
+
+    <div class="be-tipp" data-be-tipp hidden>
+      <p class="body-s">
+        <strong>So geht es:</strong> Klick auf einen Text und schreib los. Texte in Links und Knöpfen änderst du mit
+        Doppelklick. Was nicht sichtbar auf der Seite steht (Titel im Browser, Lektionen, Wiki), findest du in der
+        Seitenleiste. Deine Änderungen bleiben in diesem Browser, bis du sie veröffentlichst.
+      </p>
+      <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-be-tipp-zu><span>Verstanden</span></button>
+    </div>
+
+    <div class="be-mitte" data-be-mitte>
+      <main class="be-flaeche" data-be-flaeche>
+        <iframe class="be-rahmen" data-be-rahmen data-bearbeiten-rahmen title="Seite der Website zum Bearbeiten"></iframe>
+        <p class="be-laden caption" data-be-laden>Die Seite wird geöffnet …</p>
+      </main>
+
+      <aside class="be-leiste" id="be-leiste" data-be-leiste aria-label="Texte und Inhalte">
+        <div class="be-reiter" role="tablist" aria-label="Seitenleiste">
+          <button type="button" role="tab" class="label" id="be-r-seite" aria-controls="be-t-seite" aria-selected="true" data-be-reiter="seite">Diese Seite</button>
+          <button type="button" role="tab" class="label" id="be-r-alle" aria-controls="be-t-alle" aria-selected="false" tabindex="-1" data-be-reiter="alle">Alle Inhalte</button>
+          <button type="button" role="tab" class="label" id="be-r-aenderungen" aria-controls="be-t-aenderungen" aria-selected="false" tabindex="-1" data-be-reiter="aenderungen">
+            Änderungen <span class="be-zahl" data-be-zahl hidden></span>
+          </button>
+        </div>
+        <div class="be-teil" role="tabpanel" id="be-t-seite" aria-labelledby="be-r-seite" data-be-teil="seite"></div>
+        <div class="be-teil" role="tabpanel" id="be-t-alle" aria-labelledby="be-r-alle" data-be-teil="alle" hidden>
+          <label class="be-suche">
+            <span class="eyebrow">Suchen</span>
+            <input type="search" class="body-s" placeholder="Wort oder Satz, z. B. Zungendichtung" data-be-suche />
+          </label>
+          <div data-be-alle></div>
+        </div>
+        <div class="be-teil" role="tabpanel" id="be-t-aenderungen" aria-labelledby="be-r-aenderungen" data-be-teil="aenderungen" hidden>
+          <div data-be-liste></div>
+          <div class="be-teil__fuss">
+            <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-be-alle-verwerfen><span>Alle Änderungen verwerfen</span></button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <dialog class="be-dialog" data-be-dialog aria-labelledby="be-dialog-titel">
+      <div data-be-dialog-inhalt></div>
+    </dialog>
+
+    <noscript><p class="be-ohne-skript body">Der Editor braucht JavaScript.</p></noscript>
+    <script type="application/json" data-be-daten set:html={daten} />
+    <script>
+      import '../../scripts/bearbeiten/editor';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .be-html, .be-html body { height: 100%; overflow: hidden; }
+  .be { display: grid; grid-template-rows: auto auto 1fr; height: 100dvh; background: var(--surface-sunken); }
+
+  /* Kopf: eine Leiste wie die Kopfleiste der Website (surface-raised, Haarlinie) */
+  .be-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-4);
+    background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+  .be-kopf__marke { display: inline-flex; text-decoration: none; }
+  .be-kopf__titel { margin-right: var(--space-2); }
+  .be-kopf__seite { display: flex; align-items: center; gap: var(--space-2); }
+  .be-kopf__seite .eyebrow { color: var(--ink-subtle); }
+  .be-kopf select, .be-suche input { min-height: 36px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line-control); border-radius: var(--radius-sm);
+    background: var(--surface-raised); color: var(--ink); }
+  .be-kopf select { max-width: 230px; }
+  .be-kopf__verlauf { display: flex; gap: var(--space-1); }
+  .be-kopf__verlauf .hl-btn { gap: var(--space-1); }
+  .be-kopf__verlauf .hl-btn:disabled { opacity: 0.4; cursor: default; }
+  .be-kopf__stand { color: var(--ink-subtle); min-width: 12ch; }
+  .be-kopf__aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; }
+  .be-markieren { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); cursor: pointer; }
+  .be-markieren input, .be-f--ja input, .be-siehe input { accent-color: var(--clay); width: 18px; height: 18px; }
+  .be-zahl { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: var(--space-2); padding: 0 6px;
+    border-radius: var(--radius-pill); background: var(--brass); color: var(--on-brass); font: 500 12px/1 var(--font-mono); }
+  .be-zahl[hidden] { display: none; }
+
+  /* Schalter (Sprache, Ansicht): Segmente, das gewählte gefüllt */
+  .be-schalter { display: inline-flex; padding: 2px; border: 1px solid var(--line-control); border-radius: var(--radius-pill); }
+  .be-schalter button { min-height: 30px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-muted); cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  .be-schalter button[aria-pressed='true'] { background: var(--surface-inverse); color: var(--ink-inverse); }
+  .be-schalter button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .be-tipp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-4);
+    background: var(--brass-soft); border-bottom: 1px solid var(--line); }
+  .be-tipp[hidden] { display: none; }
+  .be-tipp p { flex: 1 1 420px; max-width: 90ch; }
+
+  /* Mitte: Seite links, Seitenleiste rechts */
+  .be-mitte { display: grid; grid-template-columns: minmax(0, 1fr) min(440px, 40vw); min-height: 0; }
+  .be-mitte[data-ohne-leiste] { grid-template-columns: minmax(0, 1fr) 0; }
+  .be-mitte[data-ohne-leiste] .be-leiste { display: none; }
+  .be-flaeche { position: relative; display: flex; justify-content: center; min-height: 0; overflow: auto; }
+  .be-rahmen { display: block; width: 100%; height: 100%; border: 0; background: var(--surface); }
+  .be-flaeche[data-ansicht='handy'] { padding: var(--space-5); }
+  .be-flaeche[data-ansicht='handy'] .be-rahmen { width: 390px; flex: none; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+  .be-laden { position: absolute; top: var(--space-5); left: 50%; translate: -50% 0; padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+    background: var(--surface-inverse); color: var(--ink-inverse); }
+  .be-laden[hidden] { display: none; }
+
+  .be-leiste { display: flex; flex-direction: column; min-height: 0; background: var(--surface-raised); border-left: 1px solid var(--line); }
+  .be-reiter { display: flex; gap: var(--space-1); padding: var(--space-2) var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .be-reiter button { display: inline-flex; align-items: center; padding: var(--space-2) var(--space-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-muted); cursor: pointer; }
+  .be-reiter button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--clay); }
+  .be-reiter button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .be-teil { flex: 1; min-height: 0; overflow: auto; padding: var(--space-4); overscroll-behavior: contain; }
+  .be-teil[hidden] { display: none; }
+  .be-teil__fuss { padding-top: var(--space-4); }
+  .be-teil__einleitung { margin-bottom: var(--space-4); color: var(--ink-muted); }
+  .be-zwischen { margin: var(--space-5) 0 var(--space-2); color: var(--ink-subtle); }
+  .be-suche { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+  .be-suche .eyebrow { color: var(--ink-subtle); }
+  .be-suche input { width: 100%; }
+
+  /* Gruppen und Felder */
+  .be-gruppe { border-top: 1px solid var(--line); }
+  .be-gruppe__titel, .be-eintrag > summary, .be-technik > summary { padding: var(--space-3) 0; cursor: pointer; list-style-position: outside; }
+  .be-gruppe[open] > .be-gruppe__titel { color: var(--clay-ink); }
+  .be-gruppe > :not(summary) { margin-bottom: var(--space-3); }
+  .be-gruppe__aktion { padding-top: var(--space-2); }
+  .be-eintrag { padding-left: var(--space-3); border-left: 2px solid var(--line); margin-bottom: var(--space-2); }
+  .be-eintrag[open] { border-left-color: var(--brass); }
+  .be-technik { margin: 0 0 var(--space-4); }
+  .be-technik > summary { color: var(--ink-subtle); padding: var(--space-2) 0; }
+  .be-video { margin: var(--space-3) 0 var(--space-4); padding: var(--space-3) var(--space-3) 0; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .be-video legend { padding: 0 var(--space-1); color: var(--ink-subtle); }
+  .be-f { margin: 0 0 var(--space-4); padding-left: var(--space-3); border-left: 3px solid transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
+  .be-f--geaendert { border-left-color: var(--brass); }
+  .be-f:focus-within { border-left-color: var(--clay); }
+  .be-f__kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin-bottom: var(--space-1); }
+  .be-f__ort, .be-f__still { color: var(--ink-subtle); }
+  .be-f__sprache { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: var(--space-2); margin-top: var(--space-1); }
+  .be-f__kurz { padding-top: 7px; font: 500 12px/16px var(--font-mono); color: var(--ink-subtle); }
+  .be-f textarea, .be-f input[type='text'], .be-f select { width: 100%; padding: 6px var(--space-3); border: 1px solid var(--line-control); border-radius: var(--radius-sm);
+    background: var(--surface-raised); color: var(--ink); font: 400 15px/22px var(--font-text); resize: vertical; }
+  .be-f input.data { font-family: var(--font-mono); font-size: 14px; }
+  .be-f textarea::placeholder { color: var(--ink-subtle); font-style: italic; }
+  .be-f :is(textarea, input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .be-f [aria-invalid='true'] { border-color: var(--danger); }
+  .be-f__hinweis { margin-top: var(--space-1); color: var(--danger); }
+  .be-f__hinweis:empty { display: none; }
+  .be-f__hilfe { margin-top: var(--space-1); color: var(--ink-subtle); }
+  .be-f--angabe .be-f__name { display: block; margin-bottom: var(--space-1); }
+  .be-f--ja { display: flex; align-items: center; gap: var(--space-2); }
+  .be-siehe { border: 0; padding: 0 0 0 var(--space-3); }
+  .be-siehe legend { margin-bottom: var(--space-1); }
+  .be-siehe__wahl { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0 var(--space-3) var(--space-1) 0; cursor: pointer; }
+  .be-mini { padding: 0; border: 0; background: none; color: var(--clay-ink); font: 400 13px/20px var(--font-text); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  .be-mini:hover { text-decoration-thickness: 2px; }
+  .be-mini--weg { margin: 0 0 var(--space-3); color: var(--danger); }
+  .be-mini:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* Änderungen */
+  .be-leer { color: var(--ink-muted); display: grid; gap: var(--space-2); }
+  .be-aenderungen__datei { margin-bottom: var(--space-5); }
+  .be-aenderungen__datei h3 { margin-bottom: var(--space-2); color: var(--ink-subtle); }
+  .be-aenderungen ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
+  .be-aenderung { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: var(--radius-sm); background: var(--surface); }
+  .be-aenderung del { color: var(--ink-subtle); }
+  .be-aenderung ins { text-decoration: none; }
+  .be-vh { display: inline-block; min-width: 6ch; margin-right: var(--space-2); font: 500 11px/16px var(--font-mono); color: var(--ink-subtle); text-transform: uppercase; letter-spacing: 0.08em; }
+  .be-aenderung .be-mini { justify-self: start; }
+  .be-marke { color: var(--success); }
+
+  /* Veröffentlichen */
+  .be-dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-lg); }
+  .be-dialog::backdrop { background: color-mix(in srgb, var(--surface-inverse) 45%, transparent); }
+  .be-dialog__inhalt { display: grid; gap: var(--space-4); padding: var(--space-6); }
+  .be-dialog__weg { border-top: 1px solid var(--line); padding-top: var(--space-4); display: grid; gap: var(--space-3); }
+  .be-dialog__weg > p, .be-dialog__klein { color: var(--ink-muted); }
+  .be-dialog label { display: grid; gap: var(--space-1); }
+  .be-dialog input[type='password'], .be-dialog input[type='text'] { padding: 6px var(--space-3); border: 1px solid var(--line-control); border-radius: var(--radius-sm);
+    background: var(--surface-raised); color: var(--ink); font: 400 15px/22px var(--font-text); }
+  .be-dialog input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .be-dialog__knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .be-dialog__meldung { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+  .be-dialog__meldung[data-art='gut'] { background: var(--success-soft); }
+  .be-dialog__meldung[data-art='fehler'] { background: var(--danger-soft); }
+  .be-dialog__meldung:empty { display: none; }
+  .be-dialog ol { margin: 0; padding-left: var(--space-5); }
+
+  .be-ohne-skript { padding: var(--space-6); }
+
+  /* schmaler: Titel nur für Screenreader, „Bearbeitbares zeigen“ und Stand rücken zusammen */
+  @media (max-width: 1560px) {
+    .be-kopf__titel, .be-kopf__seite .eyebrow, .be-kopf__verlauf span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .be-kopf__stand { max-width: 15ch; }
+    .be-kopf select { max-width: 210px; }
+  }
+  @media (max-width: 1340px) { .be-nur-breit { display: none; } }
+  @media (max-width: 1100px) {
+    .be-nur-breit { display: none; }
+    .be-mitte { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 45%); }
+    .be-mitte[data-ohne-leiste] { grid-template-rows: minmax(0, 1fr) 0; grid-template-columns: minmax(0, 1fr); }
+    .be-leiste { border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 720px) {
+    .be-kopf__verlauf span, .be-markieren, .be-kopf__stand { display: none; }
+    .be-kopf__aktionen { margin-left: 0; }
+  }
+</style>

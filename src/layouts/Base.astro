@@ -15,6 +15,7 @@ import { getLang, htmlLang, tr } from '../lib/i18n';
 import { texte } from '../lib/texte';
 import { jsonImHtml } from '../lib/json-im-html';
 import { gestaltung } from '../settings/gestaltung';
+import BearbeitenKnopf from '../components/BearbeitenKnopf.astro';
 
 export interface Alternates { de?: string | null; en?: string | null }
 
@@ -75,9 +76,11 @@ const jsonLd = {
     <script is:inline>
       // js: Skripte laufen. bewegung: Bewegung erlaubt – global.css hält die Teile, die auftreten, bis zum Start
       // des Skripts (seite.ts setzt „bewegung-bereit“) unsichtbar; startet es nicht, ist nach 2,5 s alles sichtbar.
+      // data-bearbeiten: Seite liegt im Website-Editor (/bearbeiten/) – ohne Bewegung, ohne Knopf „Seite bearbeiten“.
       (function (h) {
         h.classList.add('js');
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        try { if (window.frameElement && window.frameElement.hasAttribute('data-bearbeiten-rahmen')) h.setAttribute('data-bearbeiten', ''); } catch (e) {}
+        if (h.hasAttribute('data-bearbeiten') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         h.classList.add('bewegung');
         setTimeout(function () { if (!h.classList.contains('bewegung-bereit')) h.classList.remove('bewegung'); }, 2500);
       })(document.documentElement);
@@ -94,6 +97,7 @@ const jsonLd = {
   <body>
     <a class="skip-link" href="#inhalt">{t.skip}</a>
     <slot />
+    <BearbeitenKnopf />
     <script>
       // weiches Scrollen und Bewegung jeder Seite (src/scripts/seite.ts)
       import '../scripts/seite';

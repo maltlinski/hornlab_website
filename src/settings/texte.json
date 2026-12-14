@@ -98,6 +98,18 @@
             "en": "Unlocks after lesson {n}."
           }
         }
+      },
+      "bearbeiten": {
+        "texte": {
+          "knopf": {
+            "de": "Seite bearbeiten",
+            "en": "Edit page"
+          },
+          "hinweis": {
+            "de": "Texte, Lektionen und Wiki dieser Website bearbeiten",
+            "en": "Edit the texts, lessons and wiki of this website"
+          }
+        }
       }
     }
   },
