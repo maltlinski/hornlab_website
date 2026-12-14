@@ -5,6 +5,8 @@
  */
 import Page from '../layouts/Page.astro';
 import PageIntro from '../components/sections/PageIntro.astro';
+import Block from '../components/Block.astro';
+import { bloecke } from '../lib/aufbau';
 import { getLang } from '../lib/i18n';
 import { texte } from '../lib/texte';
 
@@ -12,34 +14,38 @@ const lang = getLang(Astro);
 const k = texte(lang, 'ueber', 'kopf');
 const t = texte(lang, 'ueber', 'team');
 const h = texte(lang, 'ueber', 'haltung');
-const team = [t.rolle1, t.rolle2, t.rolle3];
 ---
 <Page route="ueber" title={k.titel} description={k.lead}>
   <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
-  <section class="abschnitt" aria-labelledby="team">
-    <div class="wrap">
-      <h2 class="heading-2 team__titel" id="team">{t.titel}</h2>
-      <ul class="raster-3 team">
-        {team.map((rolle) => (
-          <li class="person" data-einblenden>
-            <div class="person__foto schraffur" aria-hidden="true"></div>
-            <div class="person__text">
-              <span class="eyebrow">{rolle}</span>
-              <h3 class="heading-4">{t.name}</h3>
-              <p class="body-s muted">{t.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-  <section class="abschnitt abschnitt--sunken" aria-labelledby="haltung">
-    <div class="wrap prose">
-      <h2 class="heading-2" id="haltung">{h.titel}</h2>
-      <p class="lead">{h.text1}</p>
-      <p>{h.text2}</p>
-    </div>
-  </section>
+  {bloecke('ueber', 'abschnitte', ['team', 'haltung'] as const).map(({ id, aus }) => (
+    id === 'team' ? (
+      <Block seite="ueber" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby="team">
+        <div class="wrap">
+          <h2 class="heading-2 team__titel" id="team">{t.titel}</h2>
+          <ul class="raster-3 team">
+            {bloecke('ueber', 'team', ['rolle1', 'rolle2', 'rolle3'] as const).map(({ id: rolle, aus: weg }) => (
+              <Block seite="ueber" liste="team" id={rolle} aus={weg} tag="li" class="person" data-einblenden>
+                <div class="person__foto schraffur" aria-hidden="true"></div>
+                <div class="person__text">
+                  <span class="eyebrow">{t[rolle]}</span>
+                  <h3 class="heading-4">{t.name}</h3>
+                  <p class="body-s muted">{t.text}</p>
+                </div>
+              </Block>
+            ))}
+          </ul>
+        </div>
+      </Block>
+    ) : (
+      <Block seite="ueber" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="haltung">
+        <div class="wrap prose">
+          <h2 class="heading-2" id="haltung">{h.titel}</h2>
+          <p class="lead">{h.text1}</p>
+          <p>{h.text2}</p>
+        </div>
+      </Block>
+    )
+  ))}
 </Page>
 
 <style>

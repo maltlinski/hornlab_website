@@ -157,6 +157,10 @@ Danach `npm run build && npm test` (Test `tests/ansatzmodell.spec.ts`).
 Technik in [bearbeiten.md](bearbeiten.md), Test `tests/bearbeiten.spec.ts`. Im Editor ist die Bewegung aus
 (`data-bearbeiten` an `<html>`, `motionOk()`).
 
+Abschnitte und Karten, die sich verschieben und ausblenden lassen, stehen in `src/settings/aufbau.json`. Ansichten
+geben sie über `bloecke()` (`src/lib/aufbau.ts`) und `<Block>` (`src/components/Block.astro`) aus; Ausgeblendetes
+kommt als `<template>` ins HTML und ist auf der Website nicht zu sehen.
+
 ## Tests
 
 ```bash

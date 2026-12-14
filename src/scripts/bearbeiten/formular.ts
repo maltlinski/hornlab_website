@@ -302,6 +302,7 @@ const kurz = (v: unknown) => {
   if (v === undefined) return '(leer)';
   if (typeof v === 'string') return v === '' ? '(leer)' : v.length > 160 ? `${v.slice(0, 160)} …` : v;
   if (typeof v === 'boolean') return v ? 'ja' : 'nein';
+  if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.length ? v.join(' · ') : '(keine)';
   if (Array.isArray(v)) return `${v.length} ${v.length === 1 ? 'Eintrag' : 'Einträge'}`;
   return JSON.stringify(v);
 };
@@ -313,6 +314,12 @@ export function ortVon(z: Zustand, a: Aenderung): string {
   if (s) return `${s.ort} (${s.sprache.toUpperCase()})`;
   const art = artVon(a.datei);
   if (art === 'wiki' && !a.pfad.length) return 'Wiki › Liste der Begriffe';
+  if (art === 'aufbau') {
+    const seite = String(z.wert('src/settings/texte.json', [String(a.pfad[0]), 'titel']) ?? a.pfad[0]);
+    if (a.pfad[1] === 'aus') return `${seite} › Ausgeblendet`;
+    if (a.pfad[1] === 'abschnitte') return `${seite} › Reihenfolge der Abschnitte`;
+    return `${seite} › Reihenfolge der Karten (${String(a.pfad[2])})`;
+  }
   const name = art === 'lektion' ? `Lektion ${String(z.wert(a.datei, ['nummer']))}` : art === 'wiki' ? `Wiki › ${String(z.wert(a.datei, [a.pfad[0], 'begriff']))}` : 'Texte';
   const rest = a.pfad.filter((k) => typeof k === 'string' && k !== 'videos').map((k) => FELDNAME[String(k)] ?? schluesselName(String(k)));
   const video = a.pfad[0] === 'videos' ? ` › Video ${String(z.wert(a.datei, ['videos', a.pfad[1], 'nummer']))}` : '';

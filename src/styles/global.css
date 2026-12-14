@@ -76,6 +76,8 @@ p { margin: 0; text-wrap: pretty; }
 .abschnitt--sunken { background: var(--surface-sunken); }
 .abschnitt__kopf { display: grid; gap: var(--space-3); max-width: var(--measure); margin-bottom: var(--space-7); }
 .abschnitt__kopf .lead { color: var(--ink-muted); }
+/* Karte, die der Website-Editor verschieben kann (Block.astro): füllt ihre Zelle */
+.block-zelle { display: grid; }
 .raster-3 { display: grid; gap: var(--space-5); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .raster-karten { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 @media (max-width: 900px) { .raster-3 { grid-template-columns: 1fr; } }

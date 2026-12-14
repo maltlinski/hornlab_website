@@ -1,5 +1,6 @@
 /**
- * Website-Editor (/bearbeiten/, docs/bearbeiten.md): Texte direkt auf der Seite, Seitenleiste, Rückgängig,
+ * Website-Editor (/bearbeiten/, docs/bearbeiten.md): Texte direkt auf der Seite (Klick schreibt, Strg+Klick folgt
+ * Links), Abschnitte und Karten verschieben und ausblenden (src/settings/aufbau.json), Seitenleiste, Rückgängig,
  * Entwurf im Browser, Veröffentlichen (GitHub nachgestellt) und Herunterladen. Dazu die Regeln aus
  * src/lib/bearbeiten.ts an den echten Dateien (YAML bleibt, wie es war).
  */
@@ -9,6 +10,18 @@ import { readFileSync } from 'node:fs';
 import { anwenden, hinweise, lesen, textstellen } from '../src/lib/bearbeiten';
 
 const rahmen = (page: Page) => page.frameLocator('[data-be-rahmen]');
+
+async function leisteAuf(page: Page) {
+  const schalter = page.locator('[data-be-leiste-schalter]');
+  if ((await schalter.getAttribute('aria-expanded')) === 'false') await schalter.click();
+  await expect(page.locator('[data-be-leiste]')).toBeVisible();
+}
+
+/** Reihenfolge der Teile einer Liste im Rahmen, ausgeblendete mit „(aus)“ */
+const reihe = (page: Page, liste: string) =>
+  rahmen(page).locator(`[data-block-liste="${liste}"]`).evaluateAll((els) =>
+    els.map((e) => (e as HTMLElement).dataset.block + (e.classList.contains('be-aus') ? '(aus)' : '')).join(','),
+  );
 
 async function oeffnen(page: Page, seite = '') {
   await page.goto(`/bearbeiten/?seite=${encodeURIComponent(seite)}`);
@@ -102,9 +115,8 @@ test.describe('Editor', () => {
     await expect(rahmen(page).locator('h1').first()).toHaveText('Begriffe von A bis Z');
     await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
 
-    // Seitenleiste auf (am Handy ist sie anfangs zu)
-    const schalter = page.getByRole('button', { name: 'Seitenleiste' });
-    if ((await schalter.getAttribute('aria-expanded')) === 'false') await schalter.click();
+    // Seitenleiste auf (anfangs zu, damit die Seite Platz hat)
+    await leisteAuf(page);
     await page.getByRole('tab', { name: /Änderungen/ }).click();
     await page.locator('[data-be-liste]').getByRole('button', { name: 'Wie vorher' }).click();
     await expect(rahmen(page).locator('h1').first()).not.toHaveText('Begriffe von A bis Z');
@@ -113,30 +125,87 @@ test.describe('Editor', () => {
     expect(fehler).toEqual([]);
   });
 
-  test('Link-Text: Klick folgt dem Link, Doppelklick bearbeitet; gleicher Text ändert sich überall', async ({ page, isMobile }) => {
+  test('Link-Text: ein Klick bearbeitet, Strg+Klick öffnet den Link; gleicher Text ändert sich überall', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Menü ist am Handy eingeklappt');
     await oeffnen(page, '');
-    // Seitenleiste zu: die Seite bekommt die ganze Breite, das Menü steht ausgeklappt da
-    await page.getByRole('button', { name: 'Seitenleiste' }).click();
     const menue = rahmen(page).locator('.site-nav a', { hasText: 'Wiki' });
-    await menue.dblclick();
+    await menue.click();
     await page.keyboard.press('End');
     await page.keyboard.type(' & Begriffe');
     await page.keyboard.press('Enter');
     await expect(menue).toHaveText('Wiki & Begriffe');
+    await expect(page).toHaveURL(/seite=$/);
     await expect(rahmen(page).locator('.site-footer a', { hasText: 'Wiki & Begriffe' })).toBeVisible();
     // Strg+Z im Editor
     await page.keyboard.press('ControlOrMeta+z');
     await expect(rahmen(page).locator('.site-nav a').nth(2)).toHaveText('Wiki');
-    // ein Klick navigiert, die Kopfleiste stellt sich um
-    await rahmen(page).locator('.site-nav a', { hasText: 'Methode' }).click();
+    // Strg+Klick öffnet die Seite, die Kopfleiste stellt sich um
+    await rahmen(page).locator('.site-nav a', { hasText: 'Methode' }).click({ modifiers: ['ControlOrMeta'] });
     await expect(page).toHaveURL(/seite=methode/);
     await expect(page.locator('[data-be-seite]')).toHaveValue('methode/');
+  });
+
+  test('Abschnitte und Karten verschieben (ziehen, Menüband) und ausblenden, Rückgängig', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Ziehen mit der Maus');
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(String(e)));
+    await oeffnen(page, '');
+    expect(await reihe(page, 'einstiege')).toBe('profi,ambi,selbst');
+
+    // Karte am Griff vor die erste ziehen
+    const ambi = rahmen(page).locator('[data-block="ambi"]');
+    await ambi.scrollIntoViewIfNeeded();
+    await ambi.hover();
+    const griff = rahmen(page).locator('.be-blockleiste [data-bl="griff"]');
+    await expect(griff).toBeVisible();
+    const g = (await griff.boundingBox())!;
+    const profi = (await rahmen(page).locator('[data-block="profi"]').boundingBox())!;
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(g.x - 40, g.y + 40, { steps: 4 });
+    await page.mouse.move(profi.x + 20, profi.y + profi.height / 2, { steps: 8 });
+    await page.mouse.up();
+    expect(await reihe(page, 'einstiege')).toBe('ambi,profi,selbst');
+    await expect(page.locator('[data-be-stand]')).toContainText('1 Änderung');
+
+    // Abschnitt anklicken: das Menüband zeigt ihn, nach oben und ausblenden
+    await rahmen(page).locator('#prinzip').click({ position: { x: 5, y: 5 } });
+    await expect(page.locator('[data-be-auswahl]')).toContainText('Abschnitt');
+    await page.locator('[data-be-block="vor"]').click();
+    await page.locator('[data-be-block="aus"]').click();
+    expect(await reihe(page, 'abschnitte')).toBe('prinzip(aus),einstiege,phasen,pfad');
+    await expect(page.locator('[data-be-block="aus"]')).toContainText('Einblenden');
+
+    // Rückgängig in drei Schritten, Wiederholen bringt alles zurück
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Rückgängig' }).click();
+    expect(await reihe(page, 'abschnitte')).toBe('einstiege,prinzip,phasen,pfad');
+    expect(await reihe(page, 'einstiege')).toBe('profi,ambi,selbst');
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Wiederholen' }).click();
+    expect(await reihe(page, 'abschnitte')).toBe('prinzip(aus),einstiege,phasen,pfad');
+
+    // bleibt nach dem Neuladen; der ausgeblendete Abschnitt steht blass da
+    await page.reload();
+    await expect(rahmen(page).locator('[data-be-text]').first()).toBeAttached();
+    expect(await reihe(page, 'abschnitte')).toBe('prinzip(aus),einstiege,phasen,pfad');
+    expect(await reihe(page, 'einstiege')).toBe('ambi,profi,selbst');
+    await expect(page.locator('[data-be-stand]')).toContainText('3 Änderungen');
+    expect(fehler).toEqual([]);
+  });
+
+  test('Ausgeblendetes fehlt auf der Website, ohne Spur im HTML', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-block="prinzip"]')).toBeVisible();
+    // ein ausgeblendeter Teil stünde als <template data-block-aus> da und wäre nicht zu sehen
+    expect(await page.locator('[data-block-aus]').count()).toBe(0);
+    const reihenfolge = await page.locator('[data-block-liste="abschnitte"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.block));
+    const aufbau = JSON.parse(readFileSync('src/settings/aufbau.json', 'utf8'));
+    expect(reihenfolge).toEqual(aufbau.startseite.abschnitte.filter((id: string) => !aufbau.startseite.aus.includes(id)));
   });
 
   test('Seitenleiste: unsichtbare Texte, Englisch, Lektion mit Videos, Wiki-Begriff anlegen', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Seitenleiste auf dem Computer');
     await oeffnen(page, 'kurs/01/');
+    await leisteAuf(page);
     const leiste = page.locator('[data-be-teil="seite"]');
     await expect(leiste.getByText('nicht sichtbar auf dieser Seite').first()).toBeVisible();
     // Feld der Lektion schreibt in die Seite
@@ -165,6 +234,7 @@ test.describe('Editor', () => {
   test('Alle Inhalte: Suche findet Texte jeder Seite', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Seitenleiste auf dem Computer');
     await oeffnen(page, '');
+    await leisteAuf(page);
     await page.getByRole('tab', { name: 'Alle Inhalte' }).click();
     await page.getByPlaceholder(/Wort oder Satz/).fill('Impressum');
     await expect(page.locator('[data-be-alle] .be-f').first()).toBeVisible();
@@ -194,10 +264,15 @@ test.describe('Editor', () => {
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('Begriffe');
     await page.keyboard.press('Enter');
+    // auf der Startseite einen Abschnitt ausblenden: landet in aufbau.json
+    await page.locator('[data-be-seite]').selectOption('');
+    await expect(rahmen(page).locator('#prinzip')).toBeAttached();
+    await rahmen(page).locator('#prinzip').click({ position: { x: 5, y: 5 } });
+    await page.locator('[data-be-block="aus"]').click();
 
     await page.getByRole('button', { name: /Veröffentlichen/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Änderungen veröffentlichen' });
-    await expect(dialog).toContainText('1 Änderung in 1 Datei: settings/texte.json');
+    await expect(dialog).toContainText('2 Änderungen in 2 Dateien');
     // Herunterladen: Datei mit der Änderung
     const [laden] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'texte.json herunterladen' }).click()]);
     const pfad = await laden.path();
@@ -207,9 +282,10 @@ test.describe('Editor', () => {
     await dialog.getByRole('button', { name: 'Jetzt veröffentlichen' }).click();
     await expect(dialog).toContainText('Veröffentlicht.');
     const baum = anfragen.find((a) => a.pfad.endsWith('/git/trees'))?.daten as { tree: { path: string; content: string }[] };
-    expect(baum.tree).toHaveLength(1);
-    expect(baum.tree[0].path).toBe('src/settings/texte.json');
-    expect(JSON.parse(baum.tree[0].content).wiki.abschnitte.kopf.texte.titel.de).toBe('Begriffe');
+    expect(baum.tree.map((d) => d.path).sort()).toEqual(['src/settings/aufbau.json', 'src/settings/texte.json']);
+    const datei = (pfad: string) => JSON.parse(baum.tree.find((d) => d.path === pfad)!.content);
+    expect(datei('src/settings/texte.json').wiki.abschnitte.kopf.texte.titel.de).toBe('Begriffe');
+    expect(datei('src/settings/aufbau.json').startseite.aus).toEqual(['prinzip']);
     expect(anfragen.at(-1)).toMatchObject({ methode: 'PATCH', daten: { sha: 'neu' } });
     await expect(page.locator('[data-be-stand]')).toContainText('Veröffentlicht');
     // Schlüssel gemerkt

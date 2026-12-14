@@ -9,6 +9,7 @@
 import { schluessel, textstellen, type Pfad, type Sprache } from '../../lib/bearbeiten';
 import { Zustand } from './zustand';
 import { rahmenEinrichten, type Rahmen, type Treffer } from './rahmen';
+import { auspacken, bloeckeEinrichten, type Auswahl, type Bloecke } from './bloecke';
 import { abschnitt, aenderungenListe, felderAktualisieren, h, lektion, ortVon, wiki, zuhoeren, type FeldOptionen } from './formular';
 import { dateiText, dateienVon, fehlerText, herunterladen, schluesselLesen, schluesselMerken, veroeffentlichen, type Ziel } from './veroeffentlichen';
 
@@ -39,6 +40,7 @@ const stand = $('[data-be-stand]');
 const laden = $('[data-be-laden]');
 
 let rahmen: Rahmen | null = null;
+let bloecke: Bloecke | null = null;
 let sprache: Sprache = 'de';
 let seite: Seite | undefined;
 let pfad = '';
@@ -66,7 +68,9 @@ oeffnen(start);
 
 rahmenEl.addEventListener('load', () => {
   rahmen?.aufraeumen();
+  bloecke?.aufraeumen();
   rahmen = null;
+  bloecke = null;
   let doc: Document;
   try {
     doc = rahmenEl.contentDocument!;
@@ -85,13 +89,16 @@ rahmenEl.addEventListener('load', () => {
   history.replaceState(null, '', `?seite=${encodeURIComponent(pfad)}`);
   document.title = `${doc.title.replace(/ · hornlab$/, '') || 'hornlab'} bearbeiten · hornlab`;
 
+  // Ausgeblendete Abschnitte und Karten zeigen (blass), dann Texte suchen
+  auspacken(doc);
+  bloecke = bloeckeEinrichten(doc, z, { auswahl: auswahlZeigen });
   rahmen = rahmenEinrichten(doc, z, {
     sprache,
     bereiche: seite?.bereiche ?? [],
     inLeiste: zeigeInLeiste,
     fokus: () => {},
   });
-  rahmen.markieren($<HTMLInputElement>('[data-be-markieren]').checked);
+  rahmen.markieren(markieren.getAttribute('aria-pressed') === 'true');
   // Tasten auch, wenn der Cursor in der Seite steht
   doc.addEventListener('keydown', tasten);
   seiteZeichnen();
@@ -276,12 +283,25 @@ reiterKnoepfe.forEach((b, i) => {
 });
 
 const leisteSchalter = $<HTMLButtonElement>('[data-be-leiste-schalter]');
+const LEISTE = 'hornlab-bearbeiten-leiste';
 function leisteAuf(an: boolean) {
   mitte.toggleAttribute('data-ohne-leiste', !an);
   leisteSchalter.setAttribute('aria-expanded', String(an));
+  try {
+    localStorage.setItem(LEISTE, an ? '1' : '0');
+  } catch {
+    /* egal */
+  }
 }
 leisteSchalter.addEventListener('click', () => leisteAuf(mitte.hasAttribute('data-ohne-leiste')));
-if (matchMedia('(max-width: 1100px)').matches) leisteAuf(false);
+// anfangs zu: die Seite bekommt den Platz (wie ein Dokument); die Wahl merkt sich der Browser
+let leisteGemerkt: string | null = null;
+try {
+  leisteGemerkt = localStorage.getItem(LEISTE);
+} catch {
+  /* egal */
+}
+leisteAuf(leisteGemerkt === '1' && !matchMedia('(max-width: 1100px)').matches);
 
 // -----------------------------------------------------------------------------------------------------------------
 // Kopfleiste
@@ -306,7 +326,34 @@ for (const b of $$('[data-be-ansicht]')) {
     $('[data-be-flaeche]').dataset.ansicht = b.dataset.beAnsicht;
   });
 }
-$<HTMLInputElement>('[data-be-markieren]').addEventListener('change', (e) => rahmen?.markieren((e.target as HTMLInputElement).checked));
+const markieren = $<HTMLButtonElement>('[data-be-markieren]');
+markieren.addEventListener('click', () => {
+  const an = markieren.getAttribute('aria-pressed') !== 'true';
+  markieren.setAttribute('aria-pressed', String(an));
+  rahmen?.markieren(an);
+});
+
+// Menüband „Abschnitt“: bedient den Abschnitt oder die Karte, in die zuletzt geklickt wurde
+const blockGruppe = $('.be-band__gruppe--block');
+function auswahlZeigen(a: Auswahl | null) {
+  blockGruppe.toggleAttribute('data-aktiv', !!a);
+  $('[data-be-auswahl]').textContent = a ? `${a.art}: ${a.name}` : 'Klick in einen Abschnitt, um ihn zu verschieben';
+  $('#be-g-block').textContent = a?.art ?? 'Abschnitt';
+  const vor = $<HTMLButtonElement>('[data-be-block="vor"]');
+  const nach = $<HTMLButtonElement>('[data-be-block="nach"]');
+  const aus = $<HTMLButtonElement>('[data-be-block="aus"]');
+  vor.disabled = !a || a.erster;
+  nach.disabled = !a || a.letzter;
+  aus.disabled = !a;
+  vor.querySelector('span')!.textContent = a?.quer ? 'Nach links' : 'Nach oben';
+  nach.querySelector('span')!.textContent = a?.quer ? 'Nach rechts' : 'Nach unten';
+  vor.querySelector('svg')!.style.rotate = a?.quer ? '-90deg' : '';
+  nach.querySelector('svg')!.style.rotate = a?.quer ? '-90deg' : '';
+  $('[data-be-aus-text]').textContent = a?.aus ? 'Einblenden' : 'Ausblenden';
+}
+$('[data-be-block="vor"]').addEventListener('click', () => bloecke?.verschieben(-1));
+$('[data-be-block="nach"]').addEventListener('click', () => bloecke?.verschieben(1));
+$('[data-be-block="aus"]').addEventListener('click', () => bloecke?.umschalten());
 $('[data-be-rueckgaengig]').addEventListener('click', () => z.zurueck());
 $('[data-be-wiederholen]').addEventListener('click', () => z.vor());
 $('[data-be-alle-verwerfen]').addEventListener('click', () => {
@@ -331,6 +378,12 @@ $('[data-be-tipp-zu]').addEventListener('click', () => {
 });
 
 function tasten(e: KeyboardEvent) {
+  // Alt+Umschalt+Pfeil verschiebt den gewählten Abschnitt (wie Absätze in einem Textprogramm)
+  if (e.altKey && e.shiftKey && /^Arrow(Up|Down|Left|Right)$/.test(e.key)) {
+    e.preventDefault();
+    bloecke?.verschieben(e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1);
+    return;
+  }
   const mod = e.ctrlKey || e.metaKey;
   if (!mod) return;
   const k = e.key.toLowerCase();
@@ -426,7 +479,7 @@ function dialogZeichnen(meldung?: { art: 'gut' | 'fehler' | 'info'; text: string
           h('li', { text: 'Den Schlüssel hier einfügen. Er bleibt nur in diesem Browser und geht nur an GitHub.' }),
         ),
       ),
-      h('label', { class: 'be-markieren body-s', style: 'display:flex' }, merken, ' In diesem Browser merken'),
+      h('label', { class: 'be-merken body-s' }, merken, ' In diesem Browser merken'),
     );
   } else {
     direkt.append(

@@ -1,0 +1,53 @@
+{
+  "_hinweis": "Aufbau der Seiten: Reihenfolge der Abschnitte und der Karten darin, Ausgeblendetes (Abschnitt: id, Karte: liste.id). Gelesen mit bloecke() aus src/lib/aufbau.ts; der Website-Editor verschiebt und blendet hier aus (docs/bearbeiten.md).",
+  "startseite": {
+    "abschnitte": [
+      "einstiege",
+      "prinzip",
+      "phasen",
+      "pfad"
+    ],
+    "listen": {
+      "einstiege": [
+        "profi",
+        "ambi",
+        "selbst"
+      ],
+      "prinzip": [
+        "luft",
+        "zunge",
+        "winkel"
+      ]
+    },
+    "aus": []
+  },
+  "methode": {
+    "abschnitte": [
+      "mundraum",
+      "ansatzmodell",
+      "phasen"
+    ],
+    "aus": []
+  },
+  "kurs": {
+    "abschnitte": [
+      "pfad",
+      "bibliothek"
+    ],
+    "aus": []
+  },
+  "ueber": {
+    "abschnitte": [
+      "team",
+      "haltung"
+    ],
+    "listen": {
+      "team": [
+        "rolle1",
+        "rolle2",
+        "rolle3"
+      ]
+    },
+    "aus": []
+  }
+}

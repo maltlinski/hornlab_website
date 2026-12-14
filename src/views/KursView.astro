@@ -7,6 +7,8 @@ import Page from '../layouts/Page.astro';
 import PageIntro from '../components/sections/PageIntro.astro';
 import LessonCard from '../components/ui/LessonCard.astro';
 import PathProgress from '../components/ui/PathProgress.astro';
+import Block from '../components/Block.astro';
+import { bloecke } from '../lib/aufbau';
 import { getLang, loc, url } from '../lib/i18n';
 import { fuellen, texte } from '../lib/texte';
 import { getLektionen, gesamtdauer, istFrei, stationen, vorgaenger } from '../lib/lektionen';
@@ -21,31 +23,35 @@ const lektionen = await getLektionen();
 <Page route="kurs" title={k.titel} description={k.lead} uebungsmodus>
   <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
 
-  <section class="abschnitt abschnitt--kurz" aria-labelledby="pfad">
-    <div class="wrap">
-      <h2 class="heading-3" id="pfad">{p.titel}</h2>
-      <div class="pfad" tabindex="0" role="region" aria-label={p.titel}>
-        <PathProgress label={p.titel} steps={stationen(lektionen).map(({ lektion, status }) => ({
-          number: lektion.nummer, label: loc(lektion, 'kurz', lang), status,
-          href: istFrei(lektion) ? url(lang, 'kurs', `${lektion.nummer}/`) : undefined,
-        }))} />
-      </div>
-      <p class="caption muted">{p.demo}</p>
-    </div>
-  </section>
-
-  <section class="abschnitt abschnitt--sunken" aria-labelledby="bibliothek">
-    <div class="wrap">
-      <h2 class="heading-2 bibliothek__titel" id="bibliothek">{b.titel}</h2>
-      <div class="raster-karten">
-        {lektionen.map((l) => (
-          <LessonCard number={l.nummer} title={loc(l, 'titel', lang)} duration={gesamtdauer(l)} status={l.status}
-            href={istFrei(l) ? url(lang, 'kurs', `${l.nummer}/`) : undefined}
-            lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
-        ))}
-      </div>
-    </div>
-  </section>
+  {bloecke('kurs', 'abschnitte', ['pfad', 'bibliothek'] as const).map(({ id, aus }) => (
+    id === 'pfad' ? (
+      <Block seite="kurs" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--kurz" aria-labelledby="pfad">
+        <div class="wrap">
+          <h2 class="heading-3" id="pfad">{p.titel}</h2>
+          <div class="pfad" tabindex="0" role="region" aria-label={p.titel}>
+            <PathProgress label={p.titel} steps={stationen(lektionen).map(({ lektion, status }) => ({
+              number: lektion.nummer, label: loc(lektion, 'kurz', lang), status,
+              href: istFrei(lektion) ? url(lang, 'kurs', `${lektion.nummer}/`) : undefined,
+            }))} />
+          </div>
+          <p class="caption muted">{p.demo}</p>
+        </div>
+      </Block>
+    ) : (
+      <Block seite="kurs" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="bibliothek">
+        <div class="wrap">
+          <h2 class="heading-2 bibliothek__titel" id="bibliothek">{b.titel}</h2>
+          <div class="raster-karten">
+            {lektionen.map((l) => (
+              <LessonCard number={l.nummer} title={loc(l, 'titel', lang)} duration={gesamtdauer(l)} status={l.status}
+                href={istFrei(l) ? url(lang, 'kurs', `${l.nummer}/`) : undefined}
+                lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
+            ))}
+          </div>
+        </div>
+      </Block>
+    )
+  ))}
 </Page>
 
 <style>

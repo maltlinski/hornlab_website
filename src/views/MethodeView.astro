@@ -7,6 +7,8 @@ import Page from '../layouts/Page.astro';
 import PageIntro from '../components/sections/PageIntro.astro';
 import Mundraum from '../components/sections/Mundraum.astro';
 import Ansatzmodell from '../components/sections/Ansatzmodell.astro';
+import Block from '../components/Block.astro';
+import { bloecke } from '../lib/aufbau';
 import FeelCue from '../components/ui/FeelCue.astro';
 import Button from '../components/ui/Button.astro';
 import PhaseTag from '../components/ui/PhaseTag.astro';
@@ -34,57 +36,61 @@ const labels = {
 <Page route="methode" title={k.eyebrow} description={k.lead}>
   <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
 
-  <section class="abschnitt" aria-labelledby="mundraum">
-    <div class="wrap zwei">
-      <div class="prose" data-einblenden>
-        <h2 class="heading-2" id="mundraum">{m.titel}</h2>
-        <p>{m.text1}</p>
-        <p>{m.text2}</p>
-        <h3 class="heading-3">{li.titel}</h3>
-        <p>{li.text}</p>
-      </div>
-      <figure class="abb">
-        <Mundraum labels={labels} titel={m.abb} />
-        <figcaption class="abb__unter">
-          <span class="caption muted">{m.abb}</span>
-          <Button variant="quiet" size="s" icon="play" data-mundraum-abspielen data-nur-mit-bewegung>{m.abspielen}</Button>
-        </figcaption>
-      </figure>
-    </div>
-    <div class="wrap">
-      <FeelCue eyebrow={spuerT.spuer}>
-        {sp.text}
-        <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'kurs', '00/')}>{sp.aktion}</Button>
-      </FeelCue>
-    </div>
-  </section>
-
-  <section class="abschnitt" id="ansatzmodell" aria-labelledby="ansatzmodell-titel">
-    <div class="wrap">
-      <div class="abschnitt__kopf" data-einblenden>
-        <h2 class="heading-2" id="ansatzmodell-titel">{am.titel}</h2>
-        <p class="lead">{am.lead}</p>
-      </div>
-      <Ansatzmodell />
-    </div>
-  </section>
-
-  <section class="abschnitt abschnitt--sunken" aria-labelledby="phasen">
-    <div class="wrap">
-      <div class="abschnitt__kopf" data-einblenden>
-        <h2 class="heading-2" id="phasen">{ph.titel}</h2>
-        <p class="lead">{ph.lead}</p>
-      </div>
-      <ol class="phasenliste">
-        {PHASEN.map((p, i) => (
-          <li>
-            <span class="numeral">0{i + 1}</span>
-            <div><PhaseTag phase={p} /><p>{phText[p]}</p></div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  {bloecke('methode', 'abschnitte', ['mundraum', 'ansatzmodell', 'phasen'] as const).map(({ id, aus }) => (
+    id === 'mundraum' ? (
+      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby="mundraum">
+        <div class="wrap zwei">
+          <div class="prose" data-einblenden>
+            <h2 class="heading-2" id="mundraum">{m.titel}</h2>
+            <p>{m.text1}</p>
+            <p>{m.text2}</p>
+            <h3 class="heading-3">{li.titel}</h3>
+            <p>{li.text}</p>
+          </div>
+          <figure class="abb">
+            <Mundraum labels={labels} titel={m.abb} />
+            <figcaption class="abb__unter">
+              <span class="caption muted">{m.abb}</span>
+              <Button variant="quiet" size="s" icon="play" data-mundraum-abspielen data-nur-mit-bewegung>{m.abspielen}</Button>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="wrap">
+          <FeelCue eyebrow={spuerT.spuer}>
+            {sp.text}
+            <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'kurs', '00/')}>{sp.aktion}</Button>
+          </FeelCue>
+        </div>
+      </Block>
+    ) : id === 'ansatzmodell' ? (
+      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" id="ansatzmodell" aria-labelledby="ansatzmodell-titel">
+        <div class="wrap">
+          <div class="abschnitt__kopf" data-einblenden>
+            <h2 class="heading-2" id="ansatzmodell-titel">{am.titel}</h2>
+            <p class="lead">{am.lead}</p>
+          </div>
+          <Ansatzmodell />
+        </div>
+      </Block>
+    ) : (
+      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="phasen">
+        <div class="wrap">
+          <div class="abschnitt__kopf" data-einblenden>
+            <h2 class="heading-2" id="phasen">{ph.titel}</h2>
+            <p class="lead">{ph.lead}</p>
+          </div>
+          <ol class="phasenliste">
+            {PHASEN.map((p, i) => (
+              <li>
+                <span class="numeral">0{i + 1}</span>
+                <div><PhaseTag phase={p} /><p>{phText[p]}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Block>
+    )
+  ))}
 </Page>
 
 <style>

@@ -1,0 +1,26 @@
+---
+/**
+ * Ein verschiebbarer Teil einer Seite (Abschnitt oder Karte), Reihenfolge aus src/settings/aufbau.json
+ * (src/lib/aufbau.ts). Trägt data-block, damit der Website-Editor ihn findet, verschieben und ausblenden kann.
+ * Ausgeblendet steht er nur als <template> im HTML: nicht sichtbar, nicht vorgelesen; der Editor zeigt ihn blass.
+ */
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  seite: string;
+  /** „abschnitte“ oder der Name der Liste in aufbau.json (einstiege, prinzip, team) */
+  liste: string;
+  id: string;
+  aus?: boolean;
+  tag?: HTMLTag;
+  [attr: string]: unknown;
+}
+const { seite, liste, id, aus = false, tag = 'div', ...rest } = Astro.props;
+const Tag = tag;
+const attrs = { ...rest, 'data-block': id, 'data-block-seite': seite, 'data-block-liste': liste };
+---
+{aus ? (
+  <template data-block-aus><Tag {...attrs}><slot /></Tag></template>
+) : (
+  <Tag {...attrs}><slot /></Tag>
+)}

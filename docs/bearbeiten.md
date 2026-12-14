@@ -6,16 +6,22 @@ bearbeiten“ der TanzNetz-Website; hier ist er im Designsystem von hornlab gest
 
 ## Bedienung
 
+Der Editor arbeitet wie ein Textprogramm: oben ein Menüband (Bearbeiten, Abschnitt/Karte, Ansicht, Inhalte,
+Veröffentlichen), darunter die Seite, unten eine Statusleiste mit dem Stand. Die Seitenleiste ist anfangs zu, damit
+die Seite den Platz hat; „Alle Texte“ öffnet sie (der Editor merkt sich das).
+
 | Was | Wie |
 |---|---|
-| Text ändern | Auf den Text klicken und schreiben. Fertig mit Enter oder einem Klick daneben, Esc stellt den Text wie vorher her |
-| Text in Link oder Knopf | Doppelklick (ein einfacher Klick folgt dem Link), mit der Tastatur F2 |
+| Text ändern | Auf den Text klicken und schreiben, die Einfügemarke steht dort, wo du klickst. Fertig mit Enter oder einem Klick daneben, Esc stellt den Text wie vorher her |
+| Text in Link oder Knopf | Genauso: ein Klick bearbeitet. **Strg+Klick** (Mac: ⌘+Klick) öffnet den Link. Mit der Tastatur F2 |
+| Abschnitt oder Karte verschieben | Beim Überfahren erscheint oben rechts eine kleine Leiste: am Griff ⠿ ziehen (eine Linie zeigt, wo der Teil landet) oder die Pfeile nutzen. Ein Klick in einen Abschnitt wählt ihn, dann gehen auch die Pfeile im Menüband und Alt+Umschalt+Pfeil |
+| Ausblenden | „Ausblenden“ in der kleinen Leiste oder im Menüband. Ausgeblendetes steht im Editor blass mit dem Hinweis „Ausgeblendet“ da und lässt sich wieder einblenden. Auf der Website fehlt es ganz |
 | Wo steht der Text? | Beim Überfahren erscheint ein Chip („Startseite › Hero › Titel“). Beim Schreiben erscheint eine Leiste mit Sprache, Zeichenzahl, Hinweisen und den Knöpfen „Wie vorher“ und „In der Seitenleiste“ |
 | Andere Seite | Wie auf der Website navigieren (Menü, Links) oder oben „Seite“ wählen. Die Änderungen bleiben erhalten |
 | Englisch | Schalter DE/EN. Ein leeres englisches Feld zeigt auf der Website den deutschen Text |
 | Ansicht | Computer/Handy. Die Seite erscheint dann 390 px breit |
 | Rückgängig/Wiederholen | Knöpfe oben, Strg/⌘+Z und Strg/⌘+Umschalt+Z. Schnelles Tippen am selben Text zählt als ein Schritt |
-| Bearbeitbares zeigen | Umrandet alles, was sich ändern lässt |
+| Bearbeitbares | Schalter im Menüband: umrandet alles, was sich ändern lässt |
 
 Die **Seitenleiste** hat drei Reiter:
 
@@ -30,6 +36,7 @@ Bearbeitbar ist damit alles, was die Website an Inhalt hat:
   - Titel, Kurzname, Beschreibung, Stand, ob die Lektion sichtbar ist
   - je Video: Nummer, Phase, Titel, Dauer, Videodatei, Text, Spür-Moment
 - `src/content/wiki/begriffe.yaml`: Begriffe, Erklärungen, „Siehe auch“, Begriff anlegen und löschen
+- `src/settings/aufbau.json`: Reihenfolge der Abschnitte und Karten je Seite, was ausgeblendet ist
 
 Nicht im Editor: Bilder und Videos (Dateien in `public/`), neue Lektionen, die Gestaltung.
 
@@ -63,6 +70,7 @@ Browser (bei TanzNetz die Supabase-Funktion `inhalte`). Der Editor bleibt dabei 
 | Regeln ohne Oberfläche: Textstellen finden, Änderungen anwenden (JSON/YAML), Hinweise | `src/lib/bearbeiten.ts` |
 | Stand, Entwurf im Browser, Rückgängig | `src/scripts/bearbeiten/zustand.ts` |
 | Texte auf der Seite finden und bearbeitbar machen | `src/scripts/bearbeiten/rahmen.ts` |
+| Abschnitte und Karten: Auswahl, Ziehen, Pfeile, Ausblenden | `src/scripts/bearbeiten/bloecke.ts` |
 | Formulare der Seitenleiste, Änderungsliste | `src/scripts/bearbeiten/formular.ts` |
 | GitHub und Herunterladen | `src/scripts/bearbeiten/veroeffentlichen.ts` |
 | Alles verbinden | `src/scripts/bearbeiten/editor.ts` |
@@ -73,8 +81,9 @@ Browser (bei TanzNetz die Supabase-Funktion `inhalte`). Der Editor bleibt dabei 
   - Einen Text neben anderem (z. B. „← Technik-Bibliothek“) umhüllt es mit einem `<span>`.
   - Texte mit Platzhaltern erkennt es an ihrem Muster.
   - Gleicher Text an mehreren Stellen: Kopf und Fuß gehören zu „Alle Seiten“, sonst gewinnt, was laut Seitenplan zur Seite gehört (`bereiche`).
+- **Verschiebbare Teile:** Abschnitte und Karten stehen in `src/settings/aufbau.json` (`abschnitte`, `listen.<name>`, `aus`). Die Ansicht holt die Reihenfolge mit `bloecke(seite, liste, ids)` aus `src/lib/aufbau.ts` (fehlende Ids hängt sie hinten an, unbekannte fallen weg) und setzt jeden Teil in `<Block>` (`src/components/Block.astro`). Der setzt `data-block`, `data-block-seite` und `data-block-liste`. Ein ausgeblendeter Teil wird zu `<template data-block-aus>`: auf der Website nicht zu sehen, im Editor packt `bloecke.ts` ihn aus und zeigt ihn blass. Neuer verschiebbarer Teil: Id in `aufbau.json` eintragen und in der Ansicht mit `bloecke()` und `<Block>` ausgeben.
 - **Neue Seite:** im Seitenplan von `src/pages/bearbeiten/index.astro` eintragen, mit Namen, Adressen und den Bereichen aus `texte.json`.
 - **Neues Textfeld in Lektionen oder Wiki:** in `TEXTFELDER` eintragen. Auswahlfelder kommen nach `AUSWAHL`, Formate nach `FORMAT`, lesbare Namen nach `FELDNAME` (alle in `src/lib/bearbeiten.ts`).
 - Die Bedienung des Editors ist ein deutsches Werkzeug. Ihre Texte stehen darum im Skript, nicht in `texte.json`.
 - Der Editor steht nicht in der Sitemap (`astro.config.mjs`) und hat `noindex`.
-- Test: `tests/bearbeiten.spec.ts`. Er prüft Schreiben, Doppelklick, Rückgängig, den Entwurf nach dem Neuladen, die Seitenleiste, die Suche, Veröffentlichen mit nachgestelltem GitHub, Herunterladen und axe.
+- Test: `tests/bearbeiten.spec.ts`. Er prüft Schreiben, Klick und Strg+Klick in Links, Verschieben (Ziehen, Menüband), Ausblenden, Rückgängig, den Entwurf nach dem Neuladen, die Seitenleiste, die Suche, Veröffentlichen mit nachgestelltem GitHub, Herunterladen und axe.

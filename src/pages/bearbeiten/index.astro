@@ -15,6 +15,7 @@ import '../../styles/global.css';
 import '../../../design/system/components/bundle.css';
 import Logo from '../../components/ui/Logo.astro';
 import texteRoh from '../../settings/texte.json?raw';
+import aufbauRoh from '../../settings/aufbau.json?raw';
 import { getCollection } from 'astro:content';
 import { routes } from '../../lib/i18n';
 import { jsonImHtml } from '../../lib/json-im-html';
@@ -24,6 +25,7 @@ import { bearbeiten } from '../../settings/bearbeiten';
 const yamlRoh = import.meta.glob<string>('../../content/**/*.yaml', { query: '?raw', import: 'default', eager: true });
 const dateien: Record<string, string> = {
   'src/settings/texte.json': texteRoh,
+  'src/settings/aufbau.json': aufbauRoh,
   ...Object.fromEntries(Object.entries(yamlRoh).map(([p, t]) => [p.replace(/^(\.\.\/)+/, 'src/'), t])),
 };
 
@@ -57,53 +59,89 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten });
   </head>
   <body class="be">
     <header class="be-kopf">
-      <a class="be-kopf__marke" href={base} data-be-zurueck-zur-seite aria-label="Zur Website, ohne Editor">
-        <Logo size={28} />
-      </a>
-      <h1 class="be-kopf__titel label">Website bearbeiten</h1>
-
-      <label class="be-kopf__seite">
-        <span class="eyebrow">Seite</span>
-        <select class="body-s" data-be-seite>
-          {seiten.map((s) => <option value={s.de}>{s.name}</option>)}
-        </select>
-      </label>
-
-      <div class="be-schalter" role="group" aria-label="Sprache der Seite">
-        <button type="button" class="label" aria-pressed="true" data-be-sprache="de" title="Deutsche Fassung bearbeiten">DE</button>
-        <button type="button" class="label" aria-pressed="false" data-be-sprache="en" title="Englische Fassung bearbeiten">EN</button>
-      </div>
-      <div class="be-schalter be-nur-breit" role="group" aria-label="Ansicht">
-        <button type="button" class="label" aria-pressed="true" data-be-ansicht="computer">Computer</button>
-        <button type="button" class="label" aria-pressed="false" data-be-ansicht="handy">Handy</button>
+      <div class="be-titel">
+        <a class="be-kopf__marke" href={base} data-be-zurueck-zur-seite aria-label="Zur Website, ohne Editor">
+          <Logo size={28} />
+        </a>
+        <h1 class="be-kopf__titel label">Website bearbeiten</h1>
+        <label class="be-kopf__seite">
+          <span class="eyebrow">Seite</span>
+          <select class="body-s" data-be-seite>
+            {seiten.map((s) => <option value={s.de}>{s.name}</option>)}
+          </select>
+        </label>
+        <div class="be-schalter" role="group" aria-label="Sprache der Seite">
+          <button type="button" class="label" aria-pressed="true" data-be-sprache="de" title="Deutsche Fassung bearbeiten">DE</button>
+          <button type="button" class="label" aria-pressed="false" data-be-sprache="en" title="Englische Fassung bearbeiten">EN</button>
+        </div>
+        <a class="hl-btn hl-btn--quiet hl-btn--s be-titel__fertig" href={base} data-be-fertig><span>Fertig</span></a>
       </div>
 
-      <div class="be-kopf__verlauf">
-        <button type="button" class="hl-btn hl-btn--quiet hl-btn--s" data-be-rueckgaengig disabled aria-label="Rückgängig" title="Rückgängig (Strg+Z)">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          <span>Rückgängig</span>
-        </button>
-        <button type="button" class="hl-btn hl-btn--quiet hl-btn--s" data-be-wiederholen disabled aria-label="Wiederholen" title="Wiederholen (Strg+Umschalt+Z)">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          <span>Wiederholen</span>
-        </button>
-      </div>
+      <!-- Menüband wie in einem Textprogramm: Gruppen mit Symbol und Wort, Name der Gruppe darunter -->
+      <div class="be-band" role="toolbar" aria-label="Menüband">
+        <div class="be-band__gruppe" role="group" aria-labelledby="be-g-bearbeiten">
+          <div class="be-band__knoepfe">
+            <button type="button" class="be-bb" data-be-rueckgaengig disabled title="Rückgängig (Strg+Z)">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg><span>Rückgängig</span>
+            </button>
+            <button type="button" class="be-bb" data-be-wiederholen disabled title="Wiederholen (Strg+Umschalt+Z)">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></svg><span>Wiederholen</span>
+            </button>
+          </div>
+          <span class="be-band__name" id="be-g-bearbeiten">Bearbeiten</span>
+        </div>
 
-      <p class="be-kopf__stand caption" data-be-stand role="status">Noch keine Änderungen</p>
+        <div class="be-band__gruppe be-band__gruppe--block" role="group" aria-labelledby="be-g-block">
+          <div class="be-band__knoepfe">
+            <p class="be-band__auswahl caption" data-be-auswahl aria-live="polite">Klick in einen Abschnitt, um ihn zu verschieben</p>
+            <button type="button" class="be-bb" data-be-block="vor" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" data-be-pfeil="vor"><path d="M12 19V5M6 11l6-6 6 6" /></svg><span>Nach oben</span>
+            </button>
+            <button type="button" class="be-bb" data-be-block="nach" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" data-be-pfeil="nach"><path d="M12 5v14M6 13l6 6 6-6" /></svg><span>Nach unten</span>
+            </button>
+            <button type="button" class="be-bb" data-be-block="aus" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.3 6.4C4.4 7.7 2.9 9.6 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg><span data-be-aus-text>Ausblenden</span>
+            </button>
+          </div>
+          <span class="be-band__name" id="be-g-block">Abschnitt</span>
+        </div>
 
-      <div class="be-kopf__aktionen">
-        <label class="be-markieren body-s"><input type="checkbox" data-be-markieren checked /> Bearbeitbares zeigen</label>
-        <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" aria-expanded="true" aria-controls="be-leiste" data-be-leiste-schalter><span>Seitenleiste</span></button>
-        <button type="button" class="hl-btn hl-btn--primary hl-btn--s" data-be-veroeffentlichen><span>Veröffentlichen</span><span class="be-zahl" data-be-zahl hidden></span></button>
-        <a class="hl-btn hl-btn--quiet hl-btn--s" href={base} data-be-fertig><span>Fertig</span></a>
+        <div class="be-band__gruppe be-nur-breit" role="group" aria-labelledby="be-g-ansicht">
+          <div class="be-band__knoepfe">
+            <button type="button" class="be-bb" aria-pressed="true" data-be-ansicht="computer">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4" /></svg><span>Computer</span>
+            </button>
+            <button type="button" class="be-bb" aria-pressed="false" data-be-ansicht="handy">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2" /></svg><span>Handy</span>
+            </button>
+            <button type="button" class="be-bb" aria-pressed="true" data-be-markieren title="Alles umranden, was sich bearbeiten lässt">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M9 12h6" /></svg><span>Bearbeitbares</span>
+            </button>
+          </div>
+          <span class="be-band__name" id="be-g-ansicht">Ansicht</span>
+        </div>
+
+        <div class="be-band__gruppe" role="group" aria-labelledby="be-g-inhalte">
+          <div class="be-band__knoepfe">
+            <button type="button" class="be-bb" aria-expanded="false" aria-controls="be-leiste" data-be-leiste-schalter title="Alle Texte, auch unsichtbare, Lektionen und Wiki">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM15 4v16M18 8h-1M18 11h-1" /></svg><span>Alle Texte</span>
+            </button>
+          </div>
+          <span class="be-band__name" id="be-g-inhalte">Inhalte</span>
+        </div>
+
+        <div class="be-band__ende">
+          <button type="button" class="hl-btn hl-btn--primary hl-btn--m" data-be-veroeffentlichen><span>Veröffentlichen</span><span class="be-zahl" data-be-zahl hidden></span></button>
+        </div>
       </div>
     </header>
 
     <div class="be-tipp" data-be-tipp hidden>
       <p class="body-s">
-        <strong>So geht es:</strong> Klick auf einen Text und schreib los. Texte in Links und Knöpfen änderst du mit
-        Doppelklick. Was nicht sichtbar auf der Seite steht (Titel im Browser, Lektionen, Wiki), findest du in der
-        Seitenleiste. Deine Änderungen bleiben in diesem Browser, bis du sie veröffentlichst.
+        <strong>So geht es, wie in einem Textprogramm:</strong> Klick auf einen Text und schreib los, auch in Links und
+        Knöpfen. Abschnitte und Karten verschiebst du am Griff ⠿ oder mit „Nach oben“ und „Nach unten“ im Menüband.
+        Einen Link öffnest du mit Strg+Klick. Deine Änderungen bleiben in diesem Browser, bis du sie veröffentlichst.
       </p>
       <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-be-tipp-zu><span>Verstanden</span></button>
     </div>
@@ -139,6 +177,11 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten });
       </aside>
     </div>
 
+    <footer class="be-status caption">
+      <span data-be-stand role="status">Noch keine Änderungen</span>
+      <span class="be-status__hilfe">Klick: schreiben · Strg+Klick: Link öffnen · ⠿ ziehen: verschieben · Strg+Z: rückgängig</span>
+    </footer>
+
     <dialog class="be-dialog" data-be-dialog aria-labelledby="be-dialog-titel">
       <div data-be-dialog-inhalt></div>
     </dialog>
@@ -153,30 +196,47 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten });
 
 <style is:global>
   .be-html, .be-html body { height: 100%; overflow: hidden; }
-  .be { display: grid; grid-template-rows: auto auto 1fr; height: 100dvh; background: var(--surface-sunken); }
+  .be { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100dvh; background: var(--surface-sunken); }
+  /* feste Zeilen: der Tipp kann fehlen, ohne dass Seite und Statusleiste verrutschen */
+  .be-kopf { grid-row: 1; } .be-tipp { grid-row: 2; } .be-mitte { grid-row: 3; } .be-status { grid-row: 4; }
 
-  /* Kopf: eine Leiste wie die Kopfleiste der Website (surface-raised, Haarlinie) */
-  .be-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-4);
-    background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+  /* Kopf: oben Titel und Seite, darunter das Menüband (wie in einem Textprogramm) */
+  .be-kopf { background: var(--surface-raised); border-bottom: 1px solid var(--line); }
+  .be-titel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); }
+  .be-titel__fertig { margin-left: auto; }
   .be-kopf__marke { display: inline-flex; text-decoration: none; }
-  .be-kopf__titel { margin-right: var(--space-2); }
   .be-kopf__seite { display: flex; align-items: center; gap: var(--space-2); }
   .be-kopf__seite .eyebrow { color: var(--ink-subtle); }
   .be-kopf select, .be-suche input { min-height: 36px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line-control); border-radius: var(--radius-sm);
     background: var(--surface-raised); color: var(--ink); }
-  .be-kopf select { max-width: 230px; }
-  .be-kopf__verlauf { display: flex; gap: var(--space-1); }
-  .be-kopf__verlauf .hl-btn { gap: var(--space-1); }
-  .be-kopf__verlauf .hl-btn:disabled { opacity: 0.4; cursor: default; }
-  .be-kopf__stand { color: var(--ink-subtle); min-width: 12ch; }
-  .be-kopf__aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; }
-  .be-markieren { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); cursor: pointer; }
-  .be-markieren input, .be-f--ja input, .be-siehe input { accent-color: var(--clay); width: 18px; height: 18px; }
+  .be-kopf select { max-width: 280px; }
   .be-zahl { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: var(--space-2); padding: 0 6px;
     border-radius: var(--radius-pill); background: var(--brass); color: var(--on-brass); font: 500 12px/1 var(--font-mono); }
   .be-zahl[hidden] { display: none; }
 
-  /* Schalter (Sprache, Ansicht): Segmente, das gewählte gefüllt */
+  .be-band { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-1); padding: var(--space-1) var(--space-3); }
+  .be-band__gruppe { display: flex; flex-direction: column; align-items: center; padding: 0 var(--space-2); border-right: 1px solid var(--line); }
+  .be-band__knoepfe { display: flex; align-items: center; gap: 2px; flex: 1; }
+  .be-band__name { padding: 2px 0 var(--space-1); font: 500 11px/14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle); }
+  .be-band__auswahl { max-width: 20ch; margin-right: var(--space-2); color: var(--ink-muted); line-height: 16px; }
+  .be-band__ende { display: flex; align-items: center; margin-left: auto; padding: 0 var(--space-2); }
+  .be-bb { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 68px; min-height: 52px; padding: var(--space-1) var(--space-2);
+    border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 500 12px/16px var(--font-display); cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard); }
+  .be-bb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--duration-base) var(--ease-standard); }
+  .be-bb:hover:not(:disabled) { background: var(--surface-sunken); }
+  .be-bb[aria-pressed='true'], .be-bb[aria-expanded='true'] { background: var(--brass-soft); color: var(--ink); }
+  .be-bb:disabled { color: var(--ink-subtle); opacity: 0.55; cursor: default; }
+  .be-bb:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .be-band__gruppe--block[data-aktiv] .be-band__auswahl { color: var(--ink); }
+  .be-merken { display: flex !important; grid-template-columns: none; align-items: center; gap: var(--space-2); color: var(--ink-muted); cursor: pointer; }
+  .be-merken input, .be-f--ja input, .be-siehe input { accent-color: var(--clay); width: 18px; height: 18px; }
+
+  .be-status { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); justify-content: space-between; padding: var(--space-1) var(--space-4);
+    background: var(--surface-raised); border-top: 1px solid var(--line); color: var(--ink-muted); }
+  .be-status__hilfe { color: var(--ink-subtle); }
+
+  /* Schalter (Sprache): Segmente, das gewählte gefüllt */
   .be-schalter { display: inline-flex; padding: 2px; border: 1px solid var(--line-control); border-radius: var(--radius-pill); }
   .be-schalter button { min-height: 30px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-muted); cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
@@ -284,21 +344,16 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten });
 
   .be-ohne-skript { padding: var(--space-6); }
 
-  /* schmaler: Titel nur für Screenreader, „Bearbeitbares zeigen“ und Stand rücken zusammen */
-  @media (max-width: 1560px) {
-    .be-kopf__titel, .be-kopf__seite .eyebrow, .be-kopf__verlauf span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .be-kopf__stand { max-width: 15ch; }
-    .be-kopf select { max-width: 210px; }
-  }
-  @media (max-width: 1340px) { .be-nur-breit { display: none; } }
   @media (max-width: 1100px) {
     .be-nur-breit { display: none; }
     .be-mitte { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 45%); }
     .be-mitte[data-ohne-leiste] { grid-template-rows: minmax(0, 1fr) 0; grid-template-columns: minmax(0, 1fr); }
     .be-leiste { border-left: 0; border-top: 1px solid var(--line); }
+    .be-status__hilfe { display: none; }
   }
   @media (max-width: 720px) {
-    .be-kopf__verlauf span, .be-markieren, .be-kopf__stand { display: none; }
-    .be-kopf__aktionen { margin-left: 0; }
+    .be-kopf__titel, .be-kopf__seite .eyebrow, .be-band__name, .be-band__auswahl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .be-bb { min-width: 52px; }
+    .be-band__ende { margin-left: 0; }
   }
 </style>

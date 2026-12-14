@@ -21,9 +21,9 @@ export interface Aenderung {
 }
 
 /** Bearbeitbare Dateien: Pfad im Repository → Art */
-export type Art = 'texte' | 'lektion' | 'wiki';
+export type Art = 'texte' | 'aufbau' | 'lektion' | 'wiki';
 export const artVon = (datei: string): Art =>
-  datei.endsWith('texte.json') ? 'texte' : datei.includes('/lektionen/') ? 'lektion' : 'wiki';
+  datei.endsWith('texte.json') ? 'texte' : datei.endsWith('aufbau.json') ? 'aufbau' : datei.includes('/lektionen/') ? 'lektion' : 'wiki';
 
 /** Felder in Lektionen und Wiki, die Lesetext sind (mit englischer Fassung in <feld>_en) */
 export const TEXTFELDER = ['titel', 'kurz', 'beschreibung', 'text', 'spuer', 'begriff'] as const;
@@ -164,6 +164,7 @@ export function textstellen(daten: Dateien, sprache: Sprache): Textstelle[] {
   const aus: Textstelle[] = [];
   for (const [datei, d] of Object.entries(daten)) {
     const art = artVon(datei);
+    if (art === 'aufbau') continue; // Reihenfolge, kein Text
     if (art === 'texte') {
       for (const [seite, s] of Object.entries(d as Record<string, { titel?: string; abschnitte?: Record<string, { texte: Record<string, Record<Sprache, string>> }> }>)) {
         if (seite.startsWith('_') || !s.abschnitte) continue;

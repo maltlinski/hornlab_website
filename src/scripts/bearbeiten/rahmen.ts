@@ -5,8 +5,8 @@
  * „Alle Seiten“, sonst die Seite selbst, ihre Lektion oder das Wiki). Texte mit Platzhaltern („Lektion {n}“) werden
  * an ihrem Muster erkannt; beim Bearbeiten steht die Vorlage da.
  *
- * Bedienung: Klick auf einen Text → schreiben. Texte in Links und Knöpfen: Doppelklick (ein Klick folgt dem Link).
- * Enter oder Klick daneben: fertig. Esc: wie vor dem Bearbeiten. Über dem Text steht eine kleine Leiste: wo der Text
+ * Bedienung wie in einem Textprogramm: Klick auf einen Text → schreiben, auch in Links und Knöpfen. Strg+Klick
+ * (Mac: ⌘+Klick) öffnet den Link oder drückt den Knopf. Enter oder Klick daneben: fertig. Esc: wie vor dem Bearbeiten. Über dem Text steht eine kleine Leiste: wo der Text
  * steht, Sprache, Zeichen, Hinweise nach den Regeln der Marke, „Wie vorher“ und „In der Seitenleiste“.
  */
 import {
@@ -286,34 +286,48 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
   const an = <K extends keyof DocumentEventMap>(typ: K, fn: (e: DocumentEventMap[K]) => void, capture = true) =>
     doc.addEventListener(typ, fn as EventListener, { capture, signal: ab.signal });
 
+  const mac = /Mac|iPhone|iPad/.test(win.navigator.platform);
+  const mod = (e: MouseEvent | KeyboardEvent) => (mac ? e.metaKey : e.ctrlKey);
+  /** Cursor an die Stelle unter dem Zeiger (auch in Links und Knöpfen, die selbst keinen Cursor setzen) */
+  const cursorBei = (x: number, y: number) => {
+    const d = doc as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };
+    const sel = win.getSelection();
+    const pos = d.caretPositionFromPoint?.(x, y);
+    const r = pos ? null : doc.caretRangeFromPoint?.(x, y);
+    if (pos && aktiv?.el.contains(pos.offsetNode)) sel?.collapse(pos.offsetNode, pos.offset);
+    else if (r && aktiv?.el.contains(r.startContainer)) sel?.collapse(r.startContainer, r.startOffset);
+  };
+
+  // Wie in einem Textprogramm: ein Klick setzt den Cursor in den Text – auch in Links und Knöpfen.
+  // Strg+Klick (Mac: ⌘+Klick) bedient die Seite wie sonst: Link öffnen, Reiter wechseln.
   an('mousedown', (e) => {
     const el = ziel(e);
     if (aktiv && !aktiv.el.contains(e.target as Node) && !leiste.contains(e.target as Node)) beenden();
-    // Klick auf einen Text (nicht in Link oder Knopf): gleich schreiben, Cursor an der Klickstelle
-    if (el && e.button === 0 && !el.closest(BEDIENUNG) && !el.matches(BEDIENUNG)) starten(el, false);
-  });
-  an('dblclick', (e) => {
-    win.clearTimeout(folgen);
-    const el = ziel(e);
-    if (el && (el.closest(BEDIENUNG) || el.matches(BEDIENUNG))) {
+    if (!el || e.button !== 0 || mod(e)) return;
+    if (el.closest(BEDIENUNG) || el.matches(BEDIENUNG)) {
+      if (aktiv?.el === el) return;
       e.preventDefault();
       starten(el, true);
+      cursorBei(e.clientX, e.clientY);
+    } else {
+      starten(el, false);
     }
   });
-  // in Bearbeitung folgt ein Klick keinem Link und drückt keinen Knopf. Link mit Text: erst kurz warten, ob ein
-  // zweiter Klick folgt (Doppelklick = bearbeiten), dann dem Link folgen
-  let folgen = 0;
   an('click', (e) => {
-    if (aktiv && aktiv.el.contains(e.target as Node)) {
-      e.preventDefault();
-      e.stopPropagation();
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
+    if (mod(e)) {
+      // Strg+Klick: dem Link folgen (im Editor, externe Links in neuem Tab)
+      if (a && a.target !== '_blank') {
+        e.preventDefault();
+        win.location.assign(a.href);
+      }
       return;
     }
-    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
-    if (!a || !ziel(e) || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank') return;
-    e.preventDefault();
-    win.clearTimeout(folgen);
-    if (e.detail < 2) folgen = win.setTimeout(() => win.location.assign(a.href), 300);
+    // ein Klick auf Text bearbeitet nur; Links führen nirgendwohin (Navigation: Strg+Klick oder „Seite“ oben)
+    if (ziel(e) || (aktiv && aktiv.el.contains(e.target as Node)) || a) {
+      e.preventDefault();
+      if (ziel(e) || aktiv?.el.contains(e.target as Node)) e.stopPropagation();
+    }
   });
   an('input', (e) => {
     if (aktiv && e.target === aktiv.el) schreiben(aktiv.el);
@@ -371,8 +385,8 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
       return;
     }
     const tr = zuEl.get(el)!;
-    const link = el.closest(BEDIENUNG) || el.matches(BEDIENUNG);
-    chip.textContent = `${tr.stelle.ort}${link ? ' · Doppelklick zum Bearbeiten' : ''}`;
+    const link = el.closest('a[href]');
+    chip.textContent = `${tr.stelle.ort}${link ? ` · ${mac ? '⌘' : 'Strg'}+Klick öffnet den Link` : ''}`;
     chip.hidden = false;
     ueber(chip, el);
   });
