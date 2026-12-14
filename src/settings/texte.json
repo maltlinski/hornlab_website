@@ -207,11 +207,11 @@
             "en": "The method in three sentences"
           },
           "titel": {
-            "de": "Der Ton entsteht nicht an der Lippe.",
+            "de": "Ohne Luftfluss kein Ton",
             "en": "The tone is not made at the lips."
           },
           "luft_titel": {
-            "de": "Luftgeschwindigkeit",
+            "de": "Luftgeschwindigkeit und Luftmenge",
             "en": "Air speed"
           },
           "luft_text": {
@@ -239,7 +239,7 @@
             "en": "Feel it"
           },
           "spuer_text": {
-            "de": "Leg die Zungenränder an die oberen Backenzähne und atme langsam aus. Spür, wo die Luft vorbeigeht.",
+            "de": "Leg die Zungenränder an die oberen Backenzähne und atme langsam aus. Zu Position der Zunge liegt wie bei „Ch“, wenn du China sagst.",
             "en": "Place the edges of your tongue against your upper molars and breathe out slowly. Feel where the air passes."
           },
           "spuer_aktion": {
@@ -321,7 +321,7 @@
             "en": "Method"
           },
           "titel": {
-            "de": "Einfach. Nicht leicht.",
+            "de": "",
             "en": "Play with your body, not against it."
           },
           "lead": {
