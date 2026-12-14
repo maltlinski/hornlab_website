@@ -333,15 +333,15 @@
       "mundraum": {
         "texte": {
           "titel": {
-            "de": "Was im Mundraum passiert",
+            "de": "Warum wir nicht mehr ansatzgesteuert spielen wollen",
             "en": "What happens in the oral cavity"
           },
           "text1": {
-            "de": "Die Zunge hebt sich nach hinten oben, bis ihre Ränder an den oberen Backenzähnen anliegen. Diese Zungendichtung trennt den hinteren Mundraum vom vorderen.",
+            "de": "Ein gut aussehender Ansatz ist nicht die Ursache für gutes Spielen, sondern ein (Abfall-)Produkt der richtigen Mundraumeinstellung. / wenn im Mundraum alles stimmt.",
             "en": "The tongue rises back and up until its edges rest against the upper molars. This tongue seal separates the back of the oral cavity from the front."
           },
           "text2": {
-            "de": "Vor der Dichtung bleibt ein schmaler Kanal. Je enger er ist, desto schneller strömt die Luft – und desto höher klingt der Ton. Die Luftmenge bleibt dabei fast gleich.",
+            "de": "Horn ist ein Blasinstrument, kein Muskelverkrampfinstrument. Ein reiner Hornklang kann dann entstehen, wenn die Oberlippe so entspannt wie möglich ist.",
             "en": "In front of the seal a narrow channel remains. The narrower it is, the faster the air flows – and the higher the note. The air volume stays almost the same."
           },
           "abb": {
@@ -369,11 +369,11 @@
       "lippen": {
         "texte": {
           "titel": {
-            "de": "Die Lippen als passive Membran",
+            "de": "Schluss mit Tagesform",
             "en": "The lips as a passive membrane"
           },
           "text": {
-            "de": "Die Lippen schwingen, weil Luft durch sie strömt. Du spannst sie nicht an, um die Tonhöhe zu ändern. Sie reagieren auf den Luftstrom, aber du setzt sie nicht aktiv ein.",
+            "de": "Die Ansatzmuskulatur ermüdet schnell, dadurch geht schnell Kontrolle verloren, man wird platt und kann nicht mehr alle Tonhöhen produzieren. Der Zungenmuskel ist einer der stärksten Muskel im Körper und ermöglicht us dadurch präzisere, effiziente und ausdauernde Tonhöhensteuerung.",
             "en": "The lips vibrate because air flows through them. You don't tense them to change pitch. They respond to the air stream, but you don't use them actively."
           }
         }
@@ -381,7 +381,7 @@
       "spuer": {
         "texte": {
           "text": {
-            "de": "Sag lautlos „i“ und dann „u“. Spür, wie sich die Zunge hinten hebt und senkt, während der Kiefer still bleibt.",
+            "de": "Sag lautlos „i“ und dann „u“. Spür, wie sich die Zunge hinten hebt und senkt, während der Kiefer still bleibt. // Versuche zu Pfeifen, ohne dass deine Zunge die Backenzähne seitlich berührt.",
             "en": "Silently say “ee” and then “oo”. Feel how the back of your tongue rises and falls while your jaw stays still."
           },
           "aktion": {
