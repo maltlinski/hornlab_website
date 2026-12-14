@@ -235,7 +235,7 @@
             "en": "Tongue back and up, jaw forward and down: both work at a 45° angle. The lips stay a passive membrane."
           },
           "spuer_eyebrow": {
-            "de": "Spür-Moment",
+            "de": "Probier's aus",
             "en": "Feel it"
           },
           "spuer_text": {
@@ -381,7 +381,7 @@
       "spuer": {
         "texte": {
           "text": {
-            "de": "Sag lautlos „i“ und dann „u“. Spür, wie sich die Zunge hinten hebt und senkt, während der Kiefer still bleibt. // Versuche zu Pfeifen, ohne dass deine Zunge die Backenzähne seitlich berührt.",
+            "de": "hornlab zeigt dir Schritt für Schritt, wie du ",
             "en": "Silently say “ee” and then “oo”. Feel how the back of your tongue rises and falls while your jaw stays still."
           },
           "aktion": {
