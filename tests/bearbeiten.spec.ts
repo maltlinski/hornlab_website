@@ -8,6 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { anwenden, folgeDatei, hinweise, lesen, textstellen } from '../src/lib/bearbeiten';
+import { teileAus } from '../src/lib/aufbau-regeln';
 import { aufbau, lektion, naechsteLektion, transkript } from './inhalt';
 
 const rahmen = (page: Page) => page.frameLocator('[data-be-rahmen]');
@@ -20,9 +21,9 @@ async function leisteAuf(page: Page) {
   await expect(page.locator('[data-be-leiste]')).toBeVisible();
 }
 
-/** Reihenfolge der Teile einer Liste im Rahmen, ausgeblendete mit „(aus)“ */
+/** Reihenfolge der Teile einer Liste im Rahmen, ausgeblendete mit „(aus)“, gelöschte nicht */
 const reihe = (page: Page, liste: string) =>
-  rahmen(page).locator(`[data-block-liste="${liste}"]`).evaluateAll((els) =>
+  rahmen(page).locator(`[data-block-liste="${liste}"]:not([hidden])`).evaluateAll((els) =>
     els.map((e) => (e as HTMLElement).dataset.block + (e.classList.contains('be-aus') ? '(aus)' : '')).join(','),
   );
 
@@ -70,6 +71,16 @@ test.describe('Regeln', () => {
     const leer = anwenden('public/videos/09-1.en.vtt', '', [{ datei: 'public/videos/09-1.en.vtt', pfad: [], wert: { zeilen: [{ start: 1.5, text: 'Hello.' }], schluss: 4 } }]);
     expect(leer).toBe('WEBVTT\nKind: captions\nLanguage: en\n\n1\n00:00:01.500 --> 00:00:04.000\nHello.\n');
     expect(folgeDatei('public/videos/09-1.en.vtt', leer)?.text).toBe('hornlab · Video 09.1 · Transkript\n\n[0:01] Hello.\n');
+  });
+
+  test('Aufbau: Kopien, freie Abschnitte, Gelöschtes und Unbekanntes', () => {
+    const bekannt = ['a', 'b', 'c'] as const;
+    const teile = teileAus({ abschnitte: ['b', 'a--2', 'neu-1', 'x', 'a', 'x--2'], aus: ['a--2'], weg: ['c', 'neu-9'] }, 'abschnitte', bekannt);
+    // Reihenfolge der Datei, Unbekanntes (x) fällt weg, was fehlt (c) steht am Ende – gelöscht nur als Vorlage im HTML
+    expect(teile.map((t) => `${t.id}:${t.vorlage}:${t.aus}`)).toEqual(['b:b:false', 'a--2:a:true', 'neu-1:neu:false', 'a:a:false', 'c:c:weg']);
+    // Karten: Schlüssel „liste.id“, freie Abschnitte gibt es dort nicht
+    const karten = teileAus({ abschnitte: [], listen: { l: ['k2', 'k1--3', 'neu-1'] }, weg: ['l.k1'] }, 'l', ['k1', 'k2']);
+    expect(karten.map((t) => `${t.id}:${t.aus}`)).toEqual(['k2:false', 'k1--3:false', 'k1:weg']);
   });
 
   test('texte.json bleibt im selben Format', () => {
@@ -223,6 +234,96 @@ test.describe('Editor', () => {
     expect(await reihe(page, 'abschnitte')).toBe(abschnitteNeu);
     expect(await reihe(page, 'einstiege')).toBe(kartenNeu);
     await expect(page.locator('[data-be-stand]')).toContainText('3 Änderungen');
+    expect(fehler).toEqual([]);
+  });
+
+  test('Duplizieren, Löschen und Einfügen wie in einem Textprogramm, bleibt nach dem Neuladen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'einmal genügt');
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(String(e)));
+    await oeffnen(page, '');
+    const aenderungen = () => page.evaluate(() => (JSON.parse(localStorage.getItem('hornlab-bearbeiten') ?? '{}').aenderungen ?? []) as { datei: string; pfad: (string | number)[]; wert: unknown }[]);
+    const ohneAus = (id: string) => id.replace('(aus)', '');
+
+    // Karte duplizieren (Menüband): die Kopie steht direkt dahinter, ihr Text lässt sich für sich ändern
+    const karten = (await reihe(page, 'einstiege')).split(',');
+    const k0 = ohneAus(karten[0]);
+    const text0 = rahmen(page).locator(`[data-block="${k0}"] [data-be-text]:not(:empty)`).first();
+    const textVorher = (await text0.textContent())!;
+    await text0.click();
+    await expect(page.locator('[data-be-auswahl]')).toContainText('Karte');
+    await page.keyboard.press('Escape');
+    await page.locator('[data-be-block="kopie"]').click();
+    const kartenNeu = (await reihe(page, 'einstiege')).split(',');
+    expect(kartenNeu.length).toBe(karten.length + 1);
+    const kopie = kartenNeu[1];
+    expect(kopie).toMatch(new RegExp(`^${k0.split('--')[0]}--\\d+$`));
+    const kopieText = rahmen(page).locator(`[data-block="${kopie}"] [data-be-text]:not(:empty)`).first();
+    await expect(kopieText).toHaveText(textVorher);
+    await kopieText.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Kopie (Test)');
+    await page.keyboard.press('Enter');
+    await expect(text0).toHaveText(textVorher);
+    expect((await aenderungen()).some((a) => JSON.stringify(a.wert).includes('Kopie (Test)') && a.pfad.some((k) => String(k).startsWith(kopie)))).toBe(true);
+
+    // Absatz in den ersten Abschnitt einfügen, schreiben; Enter beginnt den nächsten, Rücktaste im leeren nimmt ihn weg
+    const abschnitte = (await reihe(page, 'abschnitte')).split(',');
+    const erster = rahmen(page).locator(`[data-block="${ohneAus(abschnitte[0])}"]`);
+    await erster.click({ position: { x: 5, y: 5 } });
+    await expect(page.locator('[data-be-auswahl]')).toContainText('Abschnitt');
+    // eingefügte Felder kann der Abschnitt schon haben (Redaktion): gezählt wird, was dazukommt
+    const absaetze = erster.locator('.feld[data-feld-art="absatz"]:not([hidden])');
+    const vorher = await absaetze.count();
+    const freiVorher = await rahmen(page).locator('.feld[data-block-frei]:not([hidden])').count();
+    await page.locator('[data-be-einfuegen="absatz"]').click();
+    await expect(absaetze).toHaveCount(vorher + 1);
+    const neuerAbsatz = absaetze.last();
+    await expect(neuerAbsatz.locator('[contenteditable]')).toBeFocused();
+    await page.keyboard.type('Neuer Absatz (Test)');
+    await page.keyboard.press('Enter');
+    await expect(absaetze).toHaveCount(vorher + 2);
+    await expect(absaetze.nth(vorher)).toHaveText('Neuer Absatz (Test)');
+    await page.keyboard.press('Backspace');
+    await expect(absaetze).toHaveCount(vorher + 1);
+    const felder = (await aenderungen()).filter((a) => a.datei === 'src/settings/aufbau.json' && a.pfad.includes('felder'));
+    expect(JSON.stringify(felder.at(-1)?.wert)).toContain('"art":"absatz"');
+
+    // zweiten Abschnitt löschen (Entf), Strg+Z holt ihn zurück
+    const zweiter = ohneAus(abschnitte[1]);
+    await page.keyboard.press('Escape');
+    await rahmen(page).locator(`[data-block="${zweiter}"]`).click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('Delete');
+    expect((await reihe(page, 'abschnitte')).split(',').map(ohneAus)).not.toContain(zweiter);
+    await page.keyboard.press('ControlOrMeta+z');
+    expect(await reihe(page, 'abschnitte')).toBe(abschnitte.join(','));
+
+    // neuer Abschnitt mit Überschrift und Absatz, Strg+D dupliziert ihn
+    await rahmen(page).locator(`[data-block="${zweiter}"]`).click({ position: { x: 5, y: 5 } });
+    await page.locator('[data-be-einfuegen="abschnitt"]').click();
+    const mitNeu = (await reihe(page, 'abschnitte')).split(',');
+    expect(mitNeu).toEqual([...abschnitte.slice(0, 2), expect.stringMatching(/^neu-\d+$/), ...abschnitte.slice(2)]);
+    await page.keyboard.type('Freier Text (Test)');
+    await page.keyboard.press('Escape');
+    const neu = rahmen(page).locator(`[data-block="${mitNeu[2]}"]`);
+    await expect(neu.locator('h2')).not.toBeEmpty();
+    await neu.click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('ControlOrMeta+d');
+    expect((await reihe(page, 'abschnitte')).split(',').length).toBe(abschnitte.length + 2);
+
+    // alles bleibt nach dem Neuladen; „Alle Änderungen verwerfen“ stellt die Seite wieder her
+    await page.reload();
+    await expect(rahmen(page).locator('[data-be-text]').first()).toBeAttached();
+    expect((await reihe(page, 'abschnitte')).split(',').length).toBe(abschnitte.length + 2);
+    expect(await reihe(page, 'einstiege')).toBe(kartenNeu.join(','));
+    await expect(rahmen(page).locator('.feld[data-feld-art="absatz"]', { hasText: 'Neuer Absatz (Test)' })).toHaveCount(1);
+    await leisteAuf(page);
+    await page.locator('#be-r-aenderungen').click();
+    page.once('dialog', (d) => d.accept());
+    await page.locator('[data-be-alle-verwerfen]').click();
+    expect(await reihe(page, 'abschnitte')).toBe(abschnitte.join(','));
+    expect(await reihe(page, 'einstiege')).toBe(karten.join(','));
+    await expect(rahmen(page).locator('.feld[data-block-frei]:not([hidden])')).toHaveCount(freiVorher);
     expect(fehler).toEqual([]);
   });
 

@@ -712,19 +712,35 @@
             "de": "Horn und Methodik",
             "en": "Horn and methodology"
           },
+          "rolle1_name": {
+            "de": "Name folgt",
+            "en": "Name to follow"
+          },
+          "rolle1_text": {
+            "de": "Kurzbiografie folgt.",
+            "en": "Short biography to follow."
+          },
           "rolle2": {
             "de": "Physiotherapie",
             "en": "Physiotherapy"
+          },
+          "rolle2_name": {
+            "de": "Name folgt",
+            "en": "Name to follow"
+          },
+          "rolle2_text": {
+            "de": "Kurzbiografie folgt.",
+            "en": "Short biography to follow."
           },
           "rolle3": {
             "de": "Akustik und Physik",
             "en": "Acoustics and physics"
           },
-          "name": {
+          "rolle3_name": {
             "de": "Name folgt",
             "en": "Name to follow"
           },
-          "text": {
+          "rolle3_text": {
             "de": "Kurzbiografie folgt.",
             "en": "Short biography to follow."
           }

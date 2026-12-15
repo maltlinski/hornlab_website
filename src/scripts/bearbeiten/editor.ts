@@ -116,13 +116,15 @@ rahmenEl.addEventListener('load', () => {
 
   // Ausgeblendete Abschnitte und Karten zeigen (blass), dann Texte suchen
   auspacken(doc);
-  bloecke = bloeckeEinrichten(doc, z, { auswahl: auswahlZeigen });
+  // Rahmen zuerst: die Blöcke binden neue und kopierte Felder darüber an
   rahmen = rahmenEinrichten(doc, z, {
     sprache,
     bereiche: seite?.bereiche ?? [],
     inLeiste: zeigeInLeiste,
     fokus: () => {},
+    feldTaste: (el, taste) => bloecke?.feldTaste(el, taste) ?? false,
   });
+  bloecke = bloeckeEinrichten(doc, z, { auswahl: auswahlZeigen, rahmen, sprache });
   rahmen.markieren(markieren.getAttribute('aria-pressed') === 'true');
   videos = videosEinrichten(doc, kontext, { sprache, oeffnen: (l, i) => studio.oeffnen(l, i, sprache) });
   // Tasten auch, wenn der Cursor in der Seite steht
@@ -406,14 +408,18 @@ markieren.addEventListener('click', () => {
 const blockGruppe = $('.be-band__gruppe--block');
 function auswahlZeigen(a: Auswahl | null) {
   blockGruppe.toggleAttribute('data-aktiv', !!a);
-  $('[data-be-auswahl]').textContent = a ? `${a.art}: ${a.name}` : 'Klick in einen Abschnitt, um ihn zu verschieben';
+  $('[data-be-auswahl]').textContent = a ? `${a.art}: ${a.name}` : 'Klick in einen Abschnitt, um ihn zu bearbeiten';
   $('#be-g-block').textContent = a?.art ?? 'Abschnitt';
   const vor = $<HTMLButtonElement>('[data-be-block="vor"]');
   const nach = $<HTMLButtonElement>('[data-be-block="nach"]');
   const aus = $<HTMLButtonElement>('[data-be-block="aus"]');
   vor.disabled = !a || a.erster;
   nach.disabled = !a || a.letzter;
-  aus.disabled = !a;
+  aus.disabled = !a || a.art === 'Feld';
+  $<HTMLButtonElement>('[data-be-block="kopie"]').disabled = !a || !a.kopierbar;
+  $<HTMLButtonElement>('[data-be-block="weg"]').disabled = !a;
+  // Felder kommen in den gewählten Abschnitt (hinter das gewählte Feld), einen neuen Abschnitt gibt es immer
+  $$<HTMLButtonElement>('[data-be-einfuegen]').forEach((b) => (b.disabled = b.dataset.beEinfuegen !== 'abschnitt' && !a));
   vor.querySelector('span')!.textContent = a?.quer ? 'Nach links' : 'Nach oben';
   nach.querySelector('span')!.textContent = a?.quer ? 'Nach rechts' : 'Nach unten';
   vor.querySelector('svg')!.style.rotate = a?.quer ? '-90deg' : '';
@@ -423,6 +429,11 @@ function auswahlZeigen(a: Auswahl | null) {
 $('[data-be-block="vor"]').addEventListener('click', () => bloecke?.verschieben(-1));
 $('[data-be-block="nach"]').addEventListener('click', () => bloecke?.verschieben(1));
 $('[data-be-block="aus"]').addEventListener('click', () => bloecke?.umschalten());
+$('[data-be-block="kopie"]').addEventListener('click', () => bloecke?.duplizieren());
+$('[data-be-block="weg"]').addEventListener('click', () => bloecke?.loeschen());
+$$<HTMLButtonElement>('[data-be-einfuegen]').forEach((b) =>
+  b.addEventListener('click', () => bloecke?.einfuegen(b.dataset.beEinfuegen as Parameters<Bloecke['einfuegen']>[0])),
+);
 $('[data-be-rueckgaengig]').addEventListener('click', () => z.zurueck());
 $('[data-be-wiederholen]').addEventListener('click', () => z.vor());
 $('[data-be-alle-verwerfen]').addEventListener('click', () => {
@@ -454,9 +465,19 @@ function tasten(e: KeyboardEvent) {
     return;
   }
   const mod = e.ctrlKey || e.metaKey;
+  // Entf löscht den gewählten Abschnitt, die Karte oder das Feld – nur, wenn gerade kein Text bearbeitet wird
+  if (e.key === 'Delete' && !mod && !imText(e)) {
+    e.preventDefault();
+    bloecke?.loeschen();
+    return;
+  }
   if (!mod) return;
   const k = e.key.toLowerCase();
-  if (k === 'z' && !e.shiftKey) {
+  if (k === 'd' && !imText(e)) {
+    // Strg+D: duplizieren (statt Lesezeichen)
+    e.preventDefault();
+    bloecke?.duplizieren();
+  } else if (k === 'z' && !e.shiftKey) {
     e.preventDefault();
     z.zurueck();
   } else if ((k === 'z' && e.shiftKey) || k === 'y') {
@@ -466,6 +487,11 @@ function tasten(e: KeyboardEvent) {
     e.preventDefault();
     standZeigen(true);
   }
+}
+/** Steht der Cursor in einem Eingabefeld oder bearbeitbaren Text? */
+function imText(e: KeyboardEvent) {
+  const el = e.target as HTMLElement | null;
+  return !!el?.closest?.('input, textarea, select, [contenteditable="true"], [contenteditable=""]');
 }
 document.addEventListener('keydown', tasten);
 

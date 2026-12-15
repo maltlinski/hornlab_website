@@ -13,31 +13,25 @@ import LessonCard from '../components/ui/LessonCard.astro';
 import PathProgress from '../components/ui/PathProgress.astro';
 import Cover from '../components/sections/Cover.astro';
 import Block from '../components/Block.astro';
+import Felder from '../components/Felder.astro';
+import FreierAbschnitt from '../components/FreierAbschnitt.astro';
 import { bloecke } from '../lib/aufbau';
 import { PHASEN } from '../lib/phasen';
 import { getLang, loc, url } from '../lib/i18n';
-import { fuellen, texte } from '../lib/texte';
+import { fuellen, texte, texteVon } from '../lib/texte';
 import { getLektionen, gesamtdauer, istFrei, stationen, vorgaenger } from '../lib/lektionen';
 
 const lang = getLang(Astro);
 const hero = texte(lang, 'startseite', 'hero');
-const ein = texte(lang, 'startseite', 'einstiege');
-const pr = texte(lang, 'startseite', 'prinzip');
-const ph = texte(lang, 'startseite', 'phasen');
 const phText = texte(lang, 'phasen', 'beschreibung');
-const pf = texte(lang, 'startseite', 'pfad');
 const kursT = texte(lang, 'kurs', 'pfad');
 const st = texte(lang, 'allgemein', 'status');
 
 const lektionen = await getLektionen();
 const erste = lektionen[0];
 const vorschau = lektionen.slice(0, 3);
-// Abschnitte und Karten in der Reihenfolge aus src/settings/aufbau.json (verschiebbar im Website-Editor)
-const prinzipien = {
-  luft: { icon: 'air', titel: pr.luft_titel, text: pr.luft_text },
-  zunge: { icon: 'tongue-seal', titel: pr.zunge_titel, text: pr.zunge_text },
-  winkel: { icon: 'angle-45', titel: pr.winkel_titel, text: pr.winkel_text },
-} as const;
+// Abschnitte und Karten in der Reihenfolge aus src/settings/aufbau.json (verschiebbar, kopierbar im Website-Editor)
+const ICONS = { luft: 'air', zunge: 'tongue-seal', winkel: 'angle-45' } as const;
 ---
 <Page route="home">
   <section class="hero" data-kopf-auftritt>
@@ -57,96 +51,114 @@ const prinzipien = {
     </div>
   </section>
 
-  {bloecke('startseite', 'abschnitte', ['einstiege', 'prinzip', 'phasen', 'pfad'] as const).map(({ id, aus }) => (
-    id === 'einstiege' ? (
-      <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby="einstiege">
-        <div class="wrap">
-          <div class="abschnitt__kopf" data-einblenden>
-            <span class="eyebrow">{ein.eyebrow}</span>
-            <h2 class="heading-2" id="einstiege">{ein.titel}</h2>
-          </div>
-          <div class="raster-3">
-            {bloecke('startseite', 'einstiege', ['profi', 'ambi', 'selbst'] as const).map((k) => (
-              <Block seite="startseite" liste="einstiege" id={k.id} aus={k.aus} class="block-zelle">
-                {k.id === 'profi' && <AudienceCard tone="clay" eyebrow={ein.profi_eyebrow} title={ein.profi_titel} cta={ein.profi_cta} href={url(lang, 'ueber')}>{ein.profi_text}</AudienceCard>}
-                {k.id === 'ambi' && <AudienceCard tone="brass" eyebrow={ein.ambi_eyebrow} title={ein.ambi_titel} cta={ein.ambi_cta} href={url(lang, 'kurs')}>{ein.ambi_text}</AudienceCard>}
-                {k.id === 'selbst' && <AudienceCard tone="air" eyebrow={ein.selbst_eyebrow} title={ein.selbst_titel} cta={ein.selbst_cta} href={url(lang, 'kurs', `${erste.nummer}/`)}>{ein.selbst_text}</AudienceCard>}
-              </Block>
-            ))}
-          </div>
-        </div>
-      </Block>
-    ) : id === 'prinzip' ? (
-      <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="prinzip">
-        <div class="wrap">
-          <div class="abschnitt__kopf" data-einblenden>
-            <span class="eyebrow">{pr.eyebrow}</span>
-            <h2 class="heading-2" id="prinzip">{pr.titel}</h2>
-          </div>
-          <ul class="raster-3 prinzipien">
-            {bloecke('startseite', 'prinzip', ['luft', 'zunge', 'winkel'] as const).map((k) => {
-              const p = prinzipien[k.id];
-              return (
-                <Block seite="startseite" liste="prinzip" id={k.id} aus={k.aus} tag="li" class="prinzip" data-einblenden>
-                  <span class="prinzip__icon"><Icon name={p.icon} /></span>
-                  <h3 class="heading-4">{p.titel}</h3>
-                  <p class="body-s muted">{p.text}</p>
+  {bloecke('startseite', 'abschnitte', ['einstiege', 'prinzip', 'phasen', 'pfad'] as const).map(({ id, vorlage, aus }) => {
+    // Kopien („einstiege--2“) sehen aus wie ihre Vorlage und haben eigene Texte (src/lib/aufbau.ts)
+    if (vorlage === 'einstiege') {
+      const ein = texteVon(lang, 'startseite', 'einstiege', id);
+      const ziel = { profi: url(lang, 'ueber'), ambi: url(lang, 'kurs'), selbst: url(lang, 'kurs', `${erste.nummer}/`) };
+      const ton = { profi: 'clay', ambi: 'brass', selbst: 'air' } as const;
+      return (
+        <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby={id}>
+          <div class="wrap">
+            <div class="abschnitt__kopf" data-einblenden>
+              <span class="eyebrow">{ein.eyebrow}</span>
+              <h2 class="heading-2" id={id}>{ein.titel}</h2>
+            </div>
+            <div class="raster-3">
+              {bloecke('startseite', id, ['profi', 'ambi', 'selbst'] as const).map((k) => k.vorlage !== 'neu' && (
+                <Block seite="startseite" liste={id} id={k.id} aus={k.aus} class="block-zelle">
+                  <AudienceCard tone={ton[k.vorlage]} eyebrow={ein[`${k.id}_eyebrow`]} title={ein[`${k.id}_titel`]} cta={ein[`${k.id}_cta`]} href={ziel[k.vorlage]}>{ein[`${k.id}_text`]}</AudienceCard>
                 </Block>
-              );
-            })}
-          </ul>
-          <FeelCue eyebrow={pr.spuer_eyebrow}>
-            {pr.spuer_text}
-            <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'methode')}>{pr.spuer_aktion}</Button>
-          </FeelCue>
-        </div>
-      </Block>
-    ) : id === 'phasen' ? (
-      <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby="phasen">
-        <div class="wrap">
-          <div class="abschnitt__kopf" data-einblenden>
-            <span class="eyebrow">{ph.eyebrow}</span>
-            <h2 class="heading-2" id="phasen">{ph.titel}</h2>
-            <p class="lead">{ph.lead}</p>
+              ))}
+            </div>
           </div>
-          <ol class="phasen">
-            {PHASEN.map((p, i) => (
-              <li class="phase" data-einblenden>
-                <span class="data muted">0{i + 1}</span>
-                <PhaseTag phase={p} />
-                <p class="body-s">{phText[p]}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Block>
-    ) : (
-      <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="pfad">
-        <div class="wrap">
-          <div class="abschnitt__kopf" data-einblenden>
-            <span class="eyebrow">{pf.eyebrow}</span>
-            <h2 class="heading-2" id="pfad">{pf.titel}</h2>
-            <p class="lead">{pf.lead}</p>
+          <Felder seite="startseite" abschnitt={id} />
+        </Block>
+      );
+    }
+    if (vorlage === 'prinzip') {
+      const pr = texteVon(lang, 'startseite', 'prinzip', id);
+      return (
+        <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby={id}>
+          <div class="wrap">
+            <div class="abschnitt__kopf" data-einblenden>
+              <span class="eyebrow">{pr.eyebrow}</span>
+              <h2 class="heading-2" id={id}>{pr.titel}</h2>
+            </div>
+            <ul class="raster-3 prinzipien">
+              {bloecke('startseite', id, ['luft', 'zunge', 'winkel'] as const).map((k) => k.vorlage !== 'neu' && (
+                <Block seite="startseite" liste={id} id={k.id} aus={k.aus} tag="li" class="prinzip" data-einblenden>
+                  <span class="prinzip__icon"><Icon name={ICONS[k.vorlage]} /></span>
+                  <h3 class="heading-4">{pr[`${k.id}_titel`]}</h3>
+                  <p class="body-s muted">{pr[`${k.id}_text`]}</p>
+                </Block>
+              ))}
+            </ul>
+            <FeelCue eyebrow={pr.spuer_eyebrow}>
+              {pr.spuer_text}
+              <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'methode')}>{pr.spuer_aktion}</Button>
+            </FeelCue>
           </div>
-          <div class="pfad" tabindex="0" role="region" aria-label={kursT.titel}>
-            <PathProgress label={kursT.titel} steps={stationen(lektionen).map(({ lektion, status }) => ({
-              number: lektion.nummer, label: loc(lektion, 'kurz', lang), status,
-            }))} />
+          <Felder seite="startseite" abschnitt={id} />
+        </Block>
+      );
+    }
+    if (vorlage === 'phasen') {
+      const ph = texteVon(lang, 'startseite', 'phasen', id);
+      return (
+        <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby={id}>
+          <div class="wrap">
+            <div class="abschnitt__kopf" data-einblenden>
+              <span class="eyebrow">{ph.eyebrow}</span>
+              <h2 class="heading-2" id={id}>{ph.titel}</h2>
+              <p class="lead">{ph.lead}</p>
+            </div>
+            <ol class="phasen">
+              {PHASEN.map((p, i) => (
+                <li class="phase" data-einblenden>
+                  <span class="data muted">0{i + 1}</span>
+                  <PhaseTag phase={p} />
+                  <p class="body-s">{phText[p]}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div class="raster-3 pfad__karten">
-            {vorschau.map((l) => (
-              <LessonCard number={l.nummer} title={loc(l, 'titel', lang)} duration={gesamtdauer(l)} status={l.status}
-                href={istFrei(l) ? url(lang, 'kurs', `${l.nummer}/`) : undefined}
-                lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
-            ))}
+          <Felder seite="startseite" abschnitt={id} />
+        </Block>
+      );
+    }
+    if (vorlage === 'pfad') {
+      const pf = texteVon(lang, 'startseite', 'pfad', id);
+      return (
+        <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby={id}>
+          <div class="wrap">
+            <div class="abschnitt__kopf" data-einblenden>
+              <span class="eyebrow">{pf.eyebrow}</span>
+              <h2 class="heading-2" id={id}>{pf.titel}</h2>
+              <p class="lead">{pf.lead}</p>
+            </div>
+            <div class="pfad" tabindex="0" role="region" aria-label={kursT.titel}>
+              <PathProgress label={kursT.titel} steps={stationen(lektionen).map(({ lektion, status }) => ({
+                number: lektion.nummer, label: loc(lektion, 'kurz', lang), status,
+              }))} />
+            </div>
+            <div class="raster-3 pfad__karten">
+              {vorschau.map((l) => (
+                <LessonCard number={l.nummer} title={loc(l, 'titel', lang)} duration={gesamtdauer(l)} status={l.status}
+                  href={istFrei(l) ? url(lang, 'kurs', `${l.nummer}/`) : undefined}
+                  lockedHint={fuellen(st.frei_nach, { n: vorgaenger(lektionen, l)?.nummer ?? '00' })}>{loc(l, 'beschreibung', lang)}</LessonCard>
+              ))}
+            </div>
+            <div class="knoepfe pfad__mehr" data-einblenden>
+              <Button variant="secondary" icon="arrow" href={url(lang, 'kurs')}>{fuellen(pf.alle, { n: lektionen.length })}</Button>
+            </div>
           </div>
-          <div class="knoepfe pfad__mehr" data-einblenden>
-            <Button variant="secondary" icon="arrow" href={url(lang, 'kurs')}>{fuellen(pf.alle, { n: lektionen.length })}</Button>
-          </div>
-        </div>
-      </Block>
-    )
-  ))}
+          <Felder seite="startseite" abschnitt={id} />
+        </Block>
+      );
+    }
+    return <FreierAbschnitt seite="startseite" id={id} aus={aus} />;
+  })}
 </Page>
 
 <style>

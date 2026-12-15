@@ -7,9 +7,10 @@
  * Deutsch und Englisch stehen untereinander; Englisch leer = die Website zeigt Deutsch.
  */
 import {
-  AUSWAHL, FELDNAME, FORMAT, artVon, gleich, hinweise, istTextfeld, schluessel, schluesselName, textstellen, vttTeile,
+  AUSWAHL, FELDNAME, FORMAT, abschnittName, artVon, gleich, hinweise, istTextfeld, schluessel, schluesselName, textstellen, vttTeile,
   type Aenderung, type Pfad, type Sprache,
 } from '../../lib/bearbeiten';
+import { FELDART_NAME, type Feld } from '../../lib/felder';
 import { PHASEN } from '../../lib/phasen';
 import { zeitGenau } from '../../lib/vtt';
 import type { Zustand } from './zustand';
@@ -135,7 +136,7 @@ const gruppe = (titel: string, offen: boolean, schl: string, ...inhalt: (HTMLEle
 export function abschnitt(z: Zustand, datei: string, seite: string, ab: string, sprache: Sprache, o: FeldOptionen, offen = false) {
   const s = (z.wert(datei, [seite]) ?? {}) as { titel?: string };
   const texte = (z.wert(datei, [seite, 'abschnitte', ab, 'texte']) ?? {}) as Record<string, unknown>;
-  return gruppe(`${s.titel ?? seite} › ${schluesselName(ab)}`, offen, `${datei}|${seite}|${ab}`,
+  return gruppe(`${s.titel ?? seite} › ${abschnittName(ab)}`, offen, `${datei}|${seite}|${ab}`,
     ...Object.keys(texte).map((k) => {
       const basis = [seite, 'abschnitte', ab, 'texte', k];
       return textFeld(z, datei, schluesselName(k), [...basis, 'de'], [...basis, 'en'], sprache, o);
@@ -327,7 +328,7 @@ export function zuhoeren(wurzel: HTMLElement, z: Zustand, o: FeldOptionen & { ze
 // -----------------------------------------------------------------------------------------------------------------
 // Änderungen
 
-const kurz = (v: unknown) => {
+const kurz = (v: unknown): string => {
   if (v === undefined || v === null) return '(leer)';
   if (typeof v === 'number') return zeitGenau(v);
   if (v && typeof v === 'object' && 'zeilen' in v) return `${(v as { zeilen: unknown[] }).zeilen.length} Zeilen`;
@@ -335,7 +336,10 @@ const kurz = (v: unknown) => {
   if (typeof v === 'string') return v === '' ? '(leer)' : v.length > 160 ? `${v.slice(0, 160)} …` : v;
   if (typeof v === 'boolean') return v ? 'ja' : 'nein';
   if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.length ? v.join(' · ') : '(keine)';
+  if (Array.isArray(v) && v.every((x) => x && typeof x === 'object' && 'art' in x)) return v.map((x) => FELDART_NAME[(x as Feld).art] ?? '?').join(' · ') || '(keine)';
   if (Array.isArray(v)) return `${v.length} ${v.length === 1 ? 'Eintrag' : 'Einträge'}`;
+  if (v && typeof v === 'object' && 'de' in v) return kurz((v as { de: unknown }).de);
+  if (v && typeof v === 'object' && 'texte' in v) return `Abschnitt „${String((v as { texte: { titel?: { de?: string } } }).texte.titel?.de ?? '')}“`;
   return JSON.stringify(v);
 };
 
@@ -355,8 +359,11 @@ export function ortVon(z: Zustand, a: Aenderung): string {
   if (art === 'aufbau') {
     const seite = String(z.wert('src/settings/texte.json', [String(a.pfad[0]), 'titel']) ?? a.pfad[0]);
     if (a.pfad[1] === 'aus') return `${seite} › Ausgeblendet`;
-    if (a.pfad[1] === 'abschnitte') return `${seite} › Reihenfolge der Abschnitte`;
-    return `${seite} › Reihenfolge der Karten (${String(a.pfad[2])})`;
+    if (a.pfad[1] === 'weg') return `${seite} › Gelöscht`;
+    if (a.pfad[1] === 'abschnitte') return `${seite} › Abschnitte`;
+    if (a.pfad[1] === 'felder') return a.pfad[2] ? `${seite} › ${abschnittName(String(a.pfad[2]))} › Eingefügte Felder` : `${seite} › Eingefügte Felder`;
+    if (a.pfad.length === 1) return `${seite} › Aufbau`;
+    return `${seite} › Karten in ${abschnittName(String(a.pfad[2] ?? ''))}`;
   }
   const name = art === 'lektion' ? `Lektion ${String(z.wert(a.datei, ['nummer']))}` : art === 'wiki' ? `Wiki › ${String(z.wert(a.datei, [a.pfad[0], 'begriff']))}` : 'Texte';
   const rest = a.pfad.filter((k) => typeof k === 'string' && k !== 'videos').map((k) => FELDNAME[String(k)] ?? schluesselName(String(k)));

@@ -44,6 +44,7 @@ export class Zustand extends EventTarget {
 
   /** mehrere Änderungen als ein Schritt (ein Rückgängig) */
   stapel(fn: () => void): void {
+    if (this.imStapel) return fn(); // schon in einem Schritt
     this.merken();
     this.imStapel = true;
     try {

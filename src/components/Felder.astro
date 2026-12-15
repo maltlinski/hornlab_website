@@ -1,0 +1,26 @@
+---
+/**
+ * Frei eingefügte Felder am Ende eines Abschnitts (Website-Editor, „Einfügen“): src/lib/felder.ts.
+ * Ohne Felder steht nichts im HTML; der Editor legt den Behälter beim ersten Feld selbst an.
+ */
+import Block from './Block.astro';
+import { felderVon, type AufbauSeite } from '../lib/aufbau';
+import { feldHtml, istRoute } from '../lib/felder';
+import { getLang, url } from '../lib/i18n';
+import { texteLose } from '../lib/texte';
+
+interface Props { seite: AufbauSeite; abschnitt: string }
+const { seite, abschnitt } = Astro.props;
+const lang = getLang(Astro);
+const felder = felderVon(seite, abschnitt);
+const t = texteLose(lang, seite, abschnitt);
+---
+{felder.length > 0 && (
+  <div class="wrap felder" data-felder={abschnitt}>
+    {felder.map((f) => (
+      <Block seite={seite} liste={`felder-${abschnitt}`} id={f.id} aus={f.aus} frei class="feld" data-feld-art={f.art}>
+        <Fragment set:html={feldHtml(f, t, url(lang, istRoute(f.ziel) ? f.ziel : 'kurs'))} />
+      </Block>
+    ))}
+  </div>
+)}

@@ -193,8 +193,21 @@ export interface Textstelle {
 }
 
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
-/** Lesbarer Name eines Schlüssels aus texte.json („cta_kurs“ → „Cta kurs“) */
-export const schluesselName = (k: string) => FELDNAME[k] ?? gross(k);
+/** Kopien („profi--2“) und Felder („feld-3“) lesbar */
+const kopieName = (s: string) => s.replace(/^([a-z0-9]+)--(\d+)/, (_, v: string, n: string) => `${gross(v)} (Kopie ${n})`);
+/** Lesbarer Name eines Schlüssels aus texte.json („cta_kurs“ → „Cta kurs“, „feld-3_titel“ → „Feld 3 titel“) */
+export const schluesselName = (k: string) => {
+  if (FELDNAME[k]) return FELDNAME[k];
+  const feld = /^feld-(\d+)(?:_(.+))?$/.exec(k);
+  if (feld) return `Feld ${feld[1]}${feld[2] ? ` ${feld[2].replace(/_/g, ' ')}` : ''}`;
+  return k.includes('--') ? kopieName(k).replace(/_/g, ' ') : gross(k);
+};
+/** Lesbarer Name eines Abschnitts („einstiege--2“ → „Einstiege (Kopie 2)“, „neu-1“ → „Neuer Abschnitt 1“) */
+export const abschnittName = (ab: string) => {
+  const neu = /^neu-(\d+)$/.exec(ab);
+  if (neu) return `Neuer Abschnitt ${neu[1]}`;
+  return ab.includes('--') ? kopieName(ab) : gross(ab);
+};
 
 type Dateien = Record<string, unknown>;
 
@@ -209,11 +222,11 @@ export function textstellen(daten: Dateien, sprache: Sprache): Textstelle[] {
       for (const [seite, s] of Object.entries(d as Record<string, { titel?: string; abschnitte?: Record<string, { texte: Record<string, Record<Sprache, string>> }> }>)) {
         if (seite.startsWith('_') || !s.abschnitte) continue;
         for (const [ab, a] of Object.entries(s.abschnitte)) {
-          for (const [k, e] of Object.entries(a.texte)) {
+          for (const [k, e] of Object.entries(a.texte ?? {})) {
             const anzeige = (sprache === 'en' && e.en?.trim()) || e.de;
             aus.push({
               datei, pfad: [seite, 'abschnitte', ab, 'texte', k, sprache], sprache, anzeige,
-              ort: `${s.titel ?? seite} › ${gross(ab)} › ${schluesselName(k)}`, gruppe: [seite, 'abschnitte', ab], bereich: seite,
+              ort: `${s.titel ?? seite} › ${abschnittName(ab)} › ${schluesselName(k)}`, gruppe: [seite, 'abschnitte', ab], bereich: seite,
             });
           }
         }

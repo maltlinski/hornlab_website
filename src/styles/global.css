@@ -88,6 +88,17 @@ p { margin: 0; text-wrap: pretty; }
 .prose h3 { margin-top: var(--space-6); }
 .prose ul, .prose ol { padding-left: 1.2em; }
 
+/* Frei eingefügte Felder am Ende eines Abschnitts (src/lib/felder.ts, Website-Editor „Einfügen“) */
+.felder { display: grid; gap: var(--space-4); justify-items: start; margin-top: var(--space-7); }
+.felder > .feld { max-width: var(--measure); width: 100%; }
+.felder > .feld[data-feld-art='ueberschrift'] { margin-top: var(--space-4); }
+.felder > .feld[data-feld-art='hinweis'] .hl-feel { max-width: none; }
+.felder > .feld > p { margin: 0; }
+.abschnitt--frei .abschnitt__kopf { margin-bottom: 0; }
+.abschnitt--frei .felder { margin-top: var(--space-5); }
+/* Im Website-Editor gelöschter Text (leer in beiden Sprachen): steht nicht da */
+main :where(h1, h2, h3, h4, p, .eyebrow, .hl-feel-eyebrow):empty:not([contenteditable]) { display: none; }
+
 .knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 
 /* Sprungmarke für Tastatur und Screenreader */

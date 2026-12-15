@@ -8,20 +8,21 @@ import PageIntro from '../components/sections/PageIntro.astro';
 import Mundraum from '../components/sections/Mundraum.astro';
 import Ansatzmodell from '../components/sections/Ansatzmodell.astro';
 import Block from '../components/Block.astro';
+import Felder from '../components/Felder.astro';
+import FreierAbschnitt from '../components/FreierAbschnitt.astro';
 import { bloecke } from '../lib/aufbau';
 import FeelCue from '../components/ui/FeelCue.astro';
 import Button from '../components/ui/Button.astro';
 import PhaseTag from '../components/ui/PhaseTag.astro';
 import { PHASEN } from '../lib/phasen';
 import { getLang, url } from '../lib/i18n';
-import { texte } from '../lib/texte';
+import { texte, texteVon } from '../lib/texte';
 
 const lang = getLang(Astro);
 const k = texte(lang, 'methode', 'kopf');
 const m = texte(lang, 'methode', 'mundraum');
 const li = texte(lang, 'methode', 'lippen');
 const sp = texte(lang, 'methode', 'spuer');
-const ph = texte(lang, 'methode', 'phasen');
 const am = texte(lang, 'methode', 'ansatzmodell');
 const phText = texte(lang, 'phasen', 'beschreibung');
 const spuerT = texte(lang, 'lektion', 'seite');
@@ -36,9 +37,9 @@ const labels = {
 <Page route="methode" title={k.eyebrow} description={k.lead}>
   <PageIntro eyebrow={k.eyebrow} titel={k.titel} lead={k.lead} />
 
-  {bloecke('methode', 'abschnitte', ['mundraum', 'ansatzmodell', 'phasen'] as const).map(({ id, aus }) => (
-    id === 'mundraum' ? (
-      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby="mundraum">
+  {bloecke('methode', 'abschnitte', ['mundraum', 'ansatzmodell', 'phasen'] as const).map(({ id, vorlage, aus }) => (
+    vorlage === 'mundraum' ? (
+      <Block seite="methode" liste="abschnitte" id={id} aus={aus} fest tag="section" class="abschnitt" aria-labelledby="mundraum">
         <div class="wrap zwei">
           <div class="prose" data-einblenden>
             <h2 class="heading-2" id="mundraum">{m.titel}</h2>
@@ -61,9 +62,10 @@ const labels = {
             <Button slot="action" variant="quiet" icon="arrow" href={url(lang, 'kurs', '00/')}>{sp.aktion}</Button>
           </FeelCue>
         </div>
+        <Felder seite="methode" abschnitt={id} />
       </Block>
-    ) : id === 'ansatzmodell' ? (
-      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" id="ansatzmodell" aria-labelledby="ansatzmodell-titel">
+    ) : vorlage === 'ansatzmodell' ? (
+      <Block seite="methode" liste="abschnitte" id={id} aus={aus} fest tag="section" class="abschnitt" id="ansatzmodell" aria-labelledby="ansatzmodell-titel">
         <div class="wrap">
           <div class="abschnitt__kopf" data-einblenden>
             <h2 class="heading-2" id="ansatzmodell-titel">{am.titel}</h2>
@@ -71,13 +73,14 @@ const labels = {
           </div>
           <Ansatzmodell />
         </div>
+        <Felder seite="methode" abschnitt={id} />
       </Block>
-    ) : (
-      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="phasen">
+    ) : vorlage === 'phasen' ? (
+      <Block seite="methode" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt abschnitt--sunken" aria-labelledby={id}>
         <div class="wrap">
           <div class="abschnitt__kopf" data-einblenden>
-            <h2 class="heading-2" id="phasen">{ph.titel}</h2>
-            <p class="lead">{ph.lead}</p>
+            <h2 class="heading-2" id={id}>{texteVon(lang, 'methode', 'phasen', id).titel}</h2>
+            <p class="lead">{texteVon(lang, 'methode', 'phasen', id).lead}</p>
           </div>
           <ol class="phasenliste">
             {PHASEN.map((p, i) => (
@@ -88,7 +91,10 @@ const labels = {
             ))}
           </ol>
         </div>
+        <Felder seite="methode" abschnitt={id} />
       </Block>
+    ) : (
+      <FreierAbschnitt seite="methode" id={id} aus={aus} />
     )
   ))}
 </Page>

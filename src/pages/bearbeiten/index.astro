@@ -86,6 +86,8 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
           <button type="button" class="label" aria-pressed="false" data-be-sprache="en" title="Englische Fassung bearbeiten">EN</button>
         </div>
         <a class="hl-btn hl-btn--quiet hl-btn--s be-titel__fertig" href={base} data-be-fertig><span>Fertig</span></a>
+        <!-- oben rechts wie „Teilen“ in einem Online-Textprogramm; so bleibt das Menüband einzeilig -->
+        <button type="button" class="hl-btn hl-btn--primary hl-btn--s" data-be-veroeffentlichen><span>Veröffentlichen</span><span class="be-zahl" data-be-zahl hidden></span></button>
       </div>
 
       <!-- Menüband wie in einem Textprogramm: Gruppen mit Symbol und Wort, Name der Gruppe darunter -->
@@ -104,7 +106,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
 
         <div class="be-band__gruppe be-band__gruppe--block" role="group" aria-labelledby="be-g-block">
           <div class="be-band__knoepfe">
-            <p class="be-band__auswahl caption" data-be-auswahl aria-live="polite">Klick in einen Abschnitt, um ihn zu verschieben</p>
+            <p class="be-band__auswahl caption" data-be-auswahl aria-live="polite">Klick in einen Abschnitt, um ihn zu bearbeiten</p>
             <button type="button" class="be-bb" data-be-block="vor" disabled>
               <svg aria-hidden="true" viewBox="0 0 24 24" data-be-pfeil="vor"><path d="M12 19V5M6 11l6-6 6 6" /></svg><span>Nach oben</span>
             </button>
@@ -114,8 +116,35 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
             <button type="button" class="be-bb" data-be-block="aus" disabled>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.3 6.4C4.4 7.7 2.9 9.6 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg><span data-be-aus-text>Ausblenden</span>
             </button>
+            <button type="button" class="be-bb" data-be-block="kopie" disabled title="Duplizieren (Strg+D)">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1" /></svg><span>Duplizieren</span>
+            </button>
+            <button type="button" class="be-bb" data-be-block="weg" disabled title="Löschen (Entf)">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg><span>Löschen</span>
+            </button>
           </div>
           <span class="be-band__name" id="be-g-block">Abschnitt</span>
+        </div>
+
+        <div class="be-band__gruppe" role="group" aria-labelledby="be-g-einfuegen">
+          <div class="be-band__knoepfe">
+            <button type="button" class="be-bb" data-be-einfuegen="absatz" disabled title="Absatz in den gewählten Abschnitt">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10" /></svg><span>Absatz</span>
+            </button>
+            <button type="button" class="be-bb" data-be-einfuegen="ueberschrift" disabled title="Zwischenüberschrift in den gewählten Abschnitt">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12" /></svg><span>Überschrift</span>
+            </button>
+            <button type="button" class="be-bb" data-be-einfuegen="hinweis" disabled title="Hinweiskasten in den gewählten Abschnitt">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v13H8l-4 4zM12 8v4M12 15h.01" /></svg><span>Hinweis</span>
+            </button>
+            <button type="button" class="be-bb" data-be-einfuegen="knopf" disabled title="Knopf mit Link zu einer Seite">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM8 12h8" /></svg><span>Knopf</span>
+            </button>
+            <button type="button" class="be-bb" data-be-einfuegen="abschnitt" title="Neuer Abschnitt hinter dem gewählten">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v6H3zM3 14h8M3 18h8M17 13v8M13 17h8" /></svg><span>Abschnitt</span>
+            </button>
+          </div>
+          <span class="be-band__name" id="be-g-einfuegen">Einfügen</span>
         </div>
 
         <div class="be-band__gruppe be-nur-breit" role="group" aria-labelledby="be-g-ansicht">
@@ -141,18 +170,15 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
           </div>
           <span class="be-band__name" id="be-g-inhalte">Inhalte</span>
         </div>
-
-        <div class="be-band__ende">
-          <button type="button" class="hl-btn hl-btn--primary hl-btn--m" data-be-veroeffentlichen><span>Veröffentlichen</span><span class="be-zahl" data-be-zahl hidden></span></button>
-        </div>
       </div>
     </header>
 
     <div class="be-tipp" data-be-tipp hidden>
       <p class="body-s">
         <strong>So geht es, wie in einem Textprogramm:</strong> Klick auf einen Text und schreib los, auch in Links und
-        Knöpfen. Abschnitte und Karten verschiebst du am Griff ⠿ oder mit „Nach oben“ und „Nach unten“ im Menüband.
-        Einen Link öffnest du mit Strg+Klick. Deine Änderungen bleiben in diesem Browser, bis du sie veröffentlichst.
+        Knöpfen. Abschnitte, Karten und Felder verschiebst du am Griff ⠿; im Menüband kopierst, löschst und blendest du sie
+        aus. Unter „Einfügen“ kommen Absätze, Überschriften, Hinweise, Knöpfe und ganze Abschnitte dazu, Enter beginnt
+        einen neuen Absatz. Einen Link öffnest du mit Strg+Klick. Alles bleibt in diesem Browser, bis du es veröffentlichst.
       </p>
       <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-be-tipp-zu><span>Verstanden</span></button>
     </div>
@@ -190,7 +216,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
 
     <footer class="be-status caption">
       <span data-be-stand role="status">Noch keine Änderungen</span>
-      <span class="be-status__hilfe">Klick: schreiben · Strg+Klick: Link öffnen · ⠿ ziehen: verschieben · Strg+Z: rückgängig</span>
+      <span class="be-status__hilfe">Klick: schreiben · Strg+Klick: Link öffnen · ⠿ ziehen: verschieben · Strg+D: duplizieren · Entf: löschen · Strg+Z: rückgängig</span>
     </footer>
 
     <dialog class="be-dialog" data-be-dialog aria-labelledby="be-dialog-titel">
@@ -230,8 +256,11 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   .be-band__knoepfe { display: flex; align-items: center; gap: 2px; flex: 1; }
   .be-band__name { padding: 2px 0 var(--space-1); font: 500 11px/14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle); }
   .be-band__auswahl { max-width: 20ch; margin-right: var(--space-2); color: var(--ink-muted); line-height: 16px; }
-  .be-band__ende { display: flex; align-items: center; margin-left: auto; padding: 0 var(--space-2); }
-  .be-bb { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 68px; min-height: 52px; padding: var(--space-1) var(--space-2);
+  /* unter 1600 px Breite zeigt nur die Leiste an der Seite, was gewählt ist (das Menüband bleibt einzeilig) */
+  @media (max-width: 1600px) {
+    .be-band__auswahl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  .be-bb { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 60px; min-height: 52px; padding: var(--space-1) var(--space-2);
     border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 500 12px/16px var(--font-display); cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-standard); }
   .be-bb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--duration-base) var(--ease-standard); }
@@ -419,6 +448,5 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   @media (max-width: 720px) {
     .be-kopf__titel, .be-kopf__seite .eyebrow, .be-band__name, .be-band__auswahl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .be-bb { min-width: 52px; }
-    .be-band__ende { margin-left: 0; }
   }
 </style>

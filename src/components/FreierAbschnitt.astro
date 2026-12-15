@@ -1,0 +1,20 @@
+---
+/**
+ * Ein im Website-Editor eingefügter Abschnitt („Einfügen → Abschnitt“, Id „neu-<n>“): Überschrift und Felder.
+ * Texte in src/settings/texte.json unter <seite>.abschnitte.<id>, Felder in aufbau.json (src/lib/felder.ts).
+ */
+import Block from './Block.astro';
+import Felder from './Felder.astro';
+import type { AufbauSeite } from '../lib/aufbau';
+import { freierKopfHtml } from '../lib/felder';
+import { getLang } from '../lib/i18n';
+import { texteLose } from '../lib/texte';
+
+interface Props { seite: AufbauSeite; id: string; aus: boolean | 'weg' }
+const { seite, id, aus } = Astro.props;
+const t = texteLose(getLang(Astro), seite, id);
+---
+<Block seite={seite} liste="abschnitte" id={id} aus={aus} frei tag="section" class="abschnitt abschnitt--frei" aria-labelledby={id}>
+  <Fragment set:html={freierKopfHtml(id, t.titel ?? '')} />
+  <Felder seite={seite} abschnitt={id} />
+</Block>

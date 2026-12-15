@@ -10,7 +10,7 @@
  * steht, Sprache, Zeichen, Hinweise nach den Regeln der Marke, „Wie vorher“ und „In der Seitenleiste“.
  */
 import {
-  artVon, fuellen, gleich, hatPlatzhalter, hinweise, muster, schluessel, textstellen,
+  abschnittName, artVon, fuellen, gleich, hatPlatzhalter, hinweise, muster, schluessel, schluesselName, textstellen,
   type Pfad, type Sprache, type Textstelle,
 } from '../../lib/bearbeiten';
 import type { Zustand } from './zustand';
@@ -39,6 +39,11 @@ export interface RahmenOptionen {
   inLeiste: (t: Treffer) => void;
   /** ein Text ist gerade in Bearbeitung (oder nicht mehr: null) */
   fokus: (t: Treffer | null) => void;
+  /**
+   * Taste in einem eingefügten Feld (wie in einem Textprogramm): Enter → neuer Absatz dahinter, Rücktaste im leeren
+   * Feld oder „Feld löschen“ → Feld weg. true: erledigt.
+   */
+  feldTaste?: (el: HTMLElement, taste: 'enter' | 'weg') => boolean;
 }
 
 export interface Rahmen {
@@ -49,6 +54,13 @@ export interface Rahmen {
   zeigen: (datei: string, pfad: Pfad) => boolean;
   /** alle bearbeitbaren Texte markieren (an/aus) */
   markieren: (an: boolean) => void;
+  /**
+   * Kopierte Teile der Seite (Duplizieren) an ihre eigenen Texte binden: Die Elemente tragen noch die Bindung der
+   * Vorlage, `umrechnen` gibt den Pfad der Kopie (oder null: bleibt). Dazu Felder mit data-be-feld binden.
+   */
+  binden: (wurzel: HTMLElement, umrechnen: (p: Pfad) => Pfad | null) => void;
+  /** Text bearbeiten, Inhalt ausgewählt (neu eingefügtes Feld) */
+  bearbeiten: (el: HTMLElement) => void;
   aufraeumen: () => void;
 }
 
@@ -61,6 +73,9 @@ const STIL = `
   [data-be-text].be-geaendert:not([contenteditable]) { outline: 2px dotted var(--brass-ink) !important; outline-offset: 3px; }
   [data-be-text].be-gezeigt { outline: 3px solid var(--brass) !important; outline-offset: 5px; background: var(--brass-soft); }
   [data-be-text].be-weg { opacity: 0.4; text-decoration: line-through; }
+  /* eingefügte Felder bleiben auch leer greifbar */
+  [data-be-feld]:empty { display: revert !important; min-width: 4ch; min-height: 1lh; }
+  [data-be-feld]:empty:not([contenteditable])::before { content: 'Leer – hier schreiben'; color: var(--ink-subtle); font-style: italic; }
   .be-leiste, .be-chip { position: absolute; z-index: 2147483000; font: 500 12px/16px var(--font-mono); letter-spacing: 0.02em;
     color: var(--ink-inverse); background: var(--surface-inverse); border-radius: var(--radius-xs); box-shadow: var(--shadow-md); }
   .be-chip { padding: 4px 8px; pointer-events: none; white-space: nowrap; max-width: calc(100vw - 16px); overflow: hidden; text-overflow: ellipsis; }
@@ -102,17 +117,29 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
     if (hatPlatzhalter(t)) vorlagen.push({ re: new RegExp(muster(t).source.replaceAll('(.+?)', '(\\S{1,24})')), stelle: s });
     else genau.set(t, [...(genau.get(t) ?? []), s]);
   }
+  /** gleicher Text in Abschnitt/Karte und deren Kopie: der Text des Abschnitts und der Karte, in denen er steht */
+  const imBlock = (s: Textstelle, el: Element) => {
+    if (artVon(s.datei) !== 'texte') return 0;
+    const [seite, , ab, , k] = s.pfad as string[];
+    const sec = el.closest<HTMLElement>('[data-block-liste="abschnitte"]');
+    const karte = el.closest<HTMLElement>('[data-block]:not([data-block-liste="abschnitte"])');
+    let b = 0;
+    if (sec?.dataset.block === ab && sec.dataset.blockSeite === seite) b += 0.5;
+    const id = karte?.dataset.block;
+    if (id && (k === id || k.startsWith(`${id}_`))) b += 0.25;
+    return b;
+  };
   const rang = (s: Textstelle, el: Element) => {
     const imRand = !!el.closest(KOPF_FUSS);
     if (s.bereich === 'allgemein') return imRand ? 4 : 1;
     if (imRand) return 0;
-    if (o.bereiche.includes(s.bereich)) return 3;
+    if (o.bereiche.includes(s.bereich)) return 3 + imBlock(s, el);
     return artVon(s.datei) === 'texte' ? 1 : 2;
   };
 
   const nachSchluessel = new Map<string, Treffer>();
   for (const el of doc.body.querySelectorAll<HTMLElement>('*')) {
-    if (el.closest(UNSICHTBAR)) continue;
+    if (el.closest(UNSICHTBAR) || el.closest('[data-be-feld]')) continue;
     const t = glatt(el.textContent);
     if (!t || t.length > 4000) continue;
     let kandidaten = genau.get(t);
@@ -143,7 +170,7 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
   for (const n of knoten) {
     const t = glatt(n.data);
     const eltern = n.parentElement;
-    if (!t || !eltern || eltern.closest('[data-be-text]') || eltern.closest(UNSICHTBAR)) continue;
+    if (!t || !eltern || eltern.closest('[data-be-text], [data-be-feld]') || eltern.closest(UNSICHTBAR)) continue;
     const kandidaten = genau.get(t);
     if (!kandidaten || glatt(eltern.textContent) === t) continue;
     const huelle = doc.createElement('span');
@@ -164,6 +191,39 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
       zuEl.set(el, tr);
     }),
   );
+
+  // Eingefügte Felder (data-be-feld) und Kopien: Bindung über den Ort auf der Seite statt über den Text
+  const TEXTE = Object.keys(z.original).find((d) => artVon(d) === 'texte') ?? 'src/settings/texte.json';
+  const ortVonPfad = (p: Pfad) => {
+    const [seite, , ab, , k] = p as string[];
+    return `${String(z.wert(TEXTE, [seite, 'titel']) ?? seite)} › ${abschnittName(ab)} › ${schluesselName(k)}`;
+  };
+  const zuordnen = (el: HTMLElement, stelle: Textstelle, werte?: Record<string, string>) => {
+    const k = schluessel(stelle.datei, stelle.pfad);
+    let tr = nachSchluessel.get(k);
+    if (!tr) {
+      tr = { stelle, els: [], werte };
+      nachSchluessel.set(k, tr);
+      treffer.push(tr);
+    }
+    const vorher = zuEl.get(el);
+    if (vorher && vorher !== tr) vorher.els = vorher.els.filter((x) => x !== el);
+    if (!tr.els.includes(el)) tr.els.push(el);
+    el.dataset.beText = String(treffer.indexOf(tr));
+    zuEl.set(el, tr);
+    if (!el.closest(BEDIENUNG) && !el.matches(BEDIENUNG) && !el.hasAttribute('tabindex')) el.tabIndex = 0;
+  };
+  const explizit = (wurzel: HTMLElement) => {
+    const els = [...(wurzel.matches('[data-be-feld]') ? [wurzel] : []), ...wurzel.querySelectorAll<HTMLElement>('[data-be-feld]')];
+    for (const el of els) {
+      const sec = el.closest<HTMLElement>('[data-block-liste="abschnitte"]');
+      if (zuEl.has(el) || !sec || el.closest(UNSICHTBAR)) continue;
+      const seite = sec.dataset.blockSeite!;
+      const pfad: Pfad = [seite, 'abschnitte', sec.dataset.block!, 'texte', el.dataset.beFeld!, o.sprache];
+      zuordnen(el, { datei: TEXTE, pfad, sprache: o.sprache, anzeige: '', ort: ortVonPfad(pfad), gruppe: pfad.slice(0, 3), bereich: seite });
+    }
+  };
+  explizit(doc.body);
 
   // -------------------------------------------------------------------------------------------------------------
   // Werte: Wiki-Einträge können verschoben oder gelöscht sein → über die Sprungmarke (id) finden
@@ -192,6 +252,7 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
   leiste.hidden = true;
   leiste.innerHTML = `<span class="be-leiste__wo"></span><span class="be-leiste__sprache"></span><span class="be-leiste__zahl"></span>
     <button type="button" data-be-a="vorher">Wie vorher</button><button type="button" data-be-a="leiste">In der Seitenleiste</button>
+    <button type="button" data-be-a="loeschen"></button>
     <span class="be-leiste__hinweis" role="status"></span>`;
   const chip = doc.createElement('div');
   chip.className = 'be-chip';
@@ -209,6 +270,8 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
   };
 
   let aktiv: { el: HTMLElement; tr: Treffer; vorher: string } | null = null;
+  /** steht der Text in einem eingefügten Feld (eigener Teil, lässt sich ganz löschen)? */
+  const imFeld = (el: HTMLElement) => !!el.closest('.feld[data-block-frei]');
 
   const leisteZeigen = () => {
     if (!aktiv) return;
@@ -223,6 +286,9 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
     q('.be-leiste__hinweis').textContent = h.join(' · ');
     const p = pfadJetzt(tr.stelle);
     q<HTMLButtonElement>('[data-be-a="vorher"]').hidden = !p || !z.geaendert(tr.stelle.datei, p);
+    const loesch = q<HTMLButtonElement>('[data-be-a="loeschen"]');
+    loesch.textContent = imFeld(el) ? 'Feld löschen' : 'Text löschen';
+    loesch.hidden = artVon(tr.stelle.datei) !== 'texte' || (!text && !imFeld(el));
     leiste.hidden = false;
     ueber(leiste, el);
   };
@@ -346,8 +412,11 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
     }
     if (e.key === 'Enter') {
       e.preventDefault();
+      if (imFeld(aktiv.el) && !e.shiftKey && o.feldTaste?.(aktiv.el, 'enter')) return;
       aktiv.el.blur();
       beenden();
+    } else if (e.key === 'Backspace' && !glatt(aktiv.el.textContent) && imFeld(aktiv.el)) {
+      if (o.feldTaste?.(aktiv.el, 'weg')) e.preventDefault();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       const { el, tr, vorher } = aktiv;
@@ -404,6 +473,18 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
       el.textContent = vorlage(tr.stelle);
       leisteZeigen();
       el.focus();
+    } else if (a === 'loeschen') {
+      if (imFeld(el)) {
+        o.feldTaste?.(el, 'weg');
+        return;
+      }
+      // fester Text: in beiden Sprachen leer, dann lässt die Website ihn weg (Strg+Z holt ihn zurück)
+      const basis = tr.stelle.pfad.slice(0, -1);
+      beenden();
+      z.stapel(() => {
+        z.setze(tr.stelle.datei, [...basis, 'de'], '');
+        z.setze(tr.stelle.datei, [...basis, 'en'], '');
+      });
     } else {
       o.inLeiste(tr);
     }
@@ -457,11 +538,30 @@ export function rahmenEinrichten(doc: Document, z: Zustand, o: RahmenOptionen): 
 
   aktualisieren();
 
+  const binden = (wurzel: HTMLElement, umrechnen: (p: Pfad) => Pfad | null) => {
+    for (const el of wurzel.querySelectorAll<HTMLElement>('[data-be-text]')) {
+      const alt = treffer[Number(el.dataset.beText)];
+      if (!alt) continue;
+      const p = artVon(alt.stelle.datei) === 'texte' ? umrechnen(alt.stelle.pfad) : null;
+      const stelle = p && !gleich(p, alt.stelle.pfad) ? { ...alt.stelle, pfad: p, ort: ortVonPfad(p), gruppe: p.slice(0, 3) } : alt.stelle;
+      zuordnen(el, stelle, alt.werte);
+    }
+    explizit(wurzel);
+    aktualisieren();
+  };
+  const bearbeiten = (el: HTMLElement) => {
+    if (!zuEl.has(el)) return;
+    starten(el, true);
+    win.getSelection()?.selectAllChildren(el);
+  };
+
   return {
     treffer,
     aktualisieren,
     zeigen,
     markieren,
+    binden,
+    bearbeiten,
     aufraeumen: () => {
       ab.abort();
       z.removeEventListener('aenderung', beiAenderung);

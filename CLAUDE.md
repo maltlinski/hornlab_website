@@ -26,7 +26,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Website-Editor (ohne Anmeldung): Knopf `src/components/BearbeitenKnopf.astro` → `src/pages/bearbeiten/index.astro`,
   Verhalten `src/scripts/bearbeiten/`, Regeln `src/lib/bearbeiten.ts` (neue Seite → Seitenplan in index.astro; Textfeld in
   Lektionen/Wiki → `TEXTFELDER`; verschiebbarer Abschnitt/Karte → Id in `src/settings/aufbau.json`, Ausgabe mit
-  `bloecke()` aus `src/lib/aufbau.ts` und `<Block>`). Videos (austauschen, Standbild, Transkript/Untertitel mit Zeiten) im
+  `bloecke()` aus `src/lib/aufbau.ts` und `<Block>`, gerendert nach `vorlage`, Texte mit `texteVon()`, am Ende `<Felder>`).
+  Duplizieren/Löschen/Einfügen: `bloecke.ts` + `aufbau-daten.ts`, Kopien `<id>--<n>`, freie Abschnitte `neu-<n>`, Felder
+  `src/lib/felder.ts`; nicht kopierbar → `fest` an `<Block>`. Videos (austauschen, Standbild, Transkript/Untertitel mit Zeiten) im
   Video-Fenster `studio.ts`, auf der Seite `videos.ts` (`data-video-ort`), Uploads im Browser `dateien.ts`, VTT `src/lib/vtt.ts`;
   Lektionsfelder `video`/`poster` nennen eigene Dateien. Veröffentlicht per GitHub-Schlüssel im Browser
   (`src/settings/bearbeiten.ts`) oder als Dateien. Siehe `docs/bearbeiten.md`, Test `tests/bearbeiten.spec.ts`.
