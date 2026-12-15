@@ -322,6 +322,8 @@ export function studioEinrichten(k: VideoKontext): Studio {
   };
 
   function jetztMarkieren() {
+    // Das Video meldet sich auch nach dem Schließen noch (timeupdate, seeked): dann ist nichts zu markieren
+    if (!ort) return;
     const liste = t()?.zeilen ?? [];
     let aktiv = -1;
     liste.forEach((zl, n) => {
@@ -453,10 +455,12 @@ export function studioEinrichten(k: VideoKontext): Studio {
   // Knöpfe und Dateien
 
   async function videoNehmen(datei: File) {
+    if (!ort) return;
     melden('Video wird geprüft …');
-    const r = await videoHochladen(k, ort!.lektion, ort!.i, datei);
+    const r = await videoHochladen(k, ort.lektion, ort.i, datei);
     melden(r.text, r.gut);
-    bildZeichnen();
+    // in der Zwischenzeit geschlossen: das Fenster zeichnet sich beim nächsten Öffnen neu
+    if (ort) bildZeichnen();
   }
   dialog.addEventListener('click', async (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-be-st], [data-be-st-sprache]');
@@ -488,7 +492,8 @@ export function studioEinrichten(k: VideoKontext): Studio {
         }
         try {
           const stelle = video.currentTime;
-          await standbildSetzen(k, ort.lektion, ort.i, video, video.videoWidth, video.videoHeight);
+          const o = ort;
+          await standbildSetzen(k, o.lektion, o.i, video, video.videoWidth, video.videoHeight);
           melden(`Standbild bei ${zeitText(stelle)} übernommen.`);
         } catch {
           melden('Das Standbild ließ sich nicht erstellen.', false);
@@ -496,9 +501,10 @@ export function studioEinrichten(k: VideoKontext): Studio {
         break;
       case 'entfernen': {
         const { v } = i();
+        const o = ort;
         if (!confirm(`Video ${v.nummer ?? ''} entfernen? Auf der Website steht dann „Video folgt“. Das Transkript bleibt erhalten.`)) break;
         z.stapel(() => {
-          for (const f of ['datei', 'video', 'poster']) if (v[f as keyof Video] !== undefined) z.setze(ort!.lektion, ['videos', ort!.i, f], undefined);
+          for (const f of ['datei', 'video', 'poster']) if (v[f as keyof Video] !== undefined) z.setze(o.lektion, ['videos', o.i, f], undefined);
         });
         melden('Video entfernt. Mit Strg+Z holst du es zurück.');
         break;
@@ -516,10 +522,11 @@ export function studioEinrichten(k: VideoKontext): Studio {
   bildWahl.addEventListener('change', async () => {
     const f = bildWahl.files?.[0];
     bildWahl.value = '';
-    if (!f || !ort) return;
+    const o = ort;
+    if (!f || !o) return;
     try {
       const bild = await createImageBitmap(f);
-      await standbildSetzen(k, ort.lektion, ort.i, bild, bild.width, bild.height);
+      await standbildSetzen(k, o.lektion, o.i, bild, bild.width, bild.height);
       melden('Standbild übernommen.');
     } catch {
       melden('Dieses Bild lässt sich nicht lesen. Bitte JPG, PNG oder WebP wählen.', false);
@@ -530,6 +537,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
     vttWahl.value = '';
     if (!f || !ort) return;
     const neu = transkriptAus(await f.text());
+    if (!ort) return; // in der Zwischenzeit geschlossen
     if (!neu.zeilen.length) {
       melden('In dieser Datei stehen keine Untertitel (erwartet: .vtt oder .srt).', false);
       return;
