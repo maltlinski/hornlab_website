@@ -32,7 +32,7 @@ TanzNetz-Website die Vorlage (Supabase mit Row Level Security, `PUBLIC_SUPABASE_
 
 - **Inhalte gehören nicht in den Code.** Lektionen und Wiki in `src/content/`, feste Texte in `src/settings/texte.json`.
   Siehe [inhalte.md](inhalte.md).
-- **Statisch zuerst.** JavaScript nur, wo Interaktion nötig ist (Menü, PhaseNav, Übungsmodus), als Skript in der
+- **Statisch zuerst.** JavaScript nur, wo Interaktion nötig ist (Menü, Leiste der Lektion, Übungsmodus), als Skript in der
   jeweiligen Komponente. Ohne JavaScript bleibt alles lesbar (alle Phasen untereinander, Menü offen).
 - **Links zu Seiten immer über `url(lang, 'route')`**, zu Dateien über `href()`.
 - **Neue Seite:** Route in `routes` (`src/lib/i18n.ts`), View in `src/views/`, Seitendatei unter `src/pages/` und
@@ -77,7 +77,7 @@ nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen
 | Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
 | Lernpfad füllt sich Station für Station; Luft-Icon im Spür-Moment zeichnet sich | `data-zeichnen` → Klasse `is-in`, CSS in `PathProgress.astro` und `global.css` | duration-slow / duration-explain |
 | Mundraum: Zungenhub, Luftstrom, 45°-Achse; „Noch einmal ansehen“ | `src/scripts/mundraum.ts`, `Mundraum.astro` | duration-explain |
-| Phasen einer Lektion: neuer Inhalt steigt kurz auf; Link auf eine Phase gleitet zur PhaseNav | Skript in `LektionView.astro` | duration-base |
+| Lernansicht einer Lektion: Marke mit Kerbe gleitet in der Leiste zum aktiven Video, der Pfad füllt sich bis dorthin, das neue Panel steigt aus der Richtung auf, in die man geht; Weiter/Zurück gleitet zum Anfang des Panels; beim Aufrufen kommen die Videos der Leiste nacheinander herein | Skript in `LektionView.astro` | duration-slow |
 | Übungsmodus blendet über (View Transition) | Skript in `LektionView.astro` | duration-slow |
 | Hover der Einstiegskarten: Viertelscheibe wächst leicht | `global.css` | duration-slow |
 

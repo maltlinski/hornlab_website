@@ -279,6 +279,8 @@ export function studioEinrichten(k: VideoKontext): Studio {
 
   /** Untertitel in der Vorschau (aus dem jetzigen Stand) */
   function spurSetzen() {
+    // läuft auch verzögert (spurSpaeter): ist das Fenster inzwischen zu, gibt es nichts zu zeigen
+    if (!ort) return;
     video.querySelectorAll('track').forEach((x) => x.remove());
     if (spurUrl) URL.revokeObjectURL(spurUrl);
     spurUrl = '';
@@ -296,6 +298,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
   };
 
   function zeilenZeichnen() {
+    if (!ort) return;
     const tr = t();
     const liste = tr?.zeilen ?? [];
     leerText.hidden = liste.length > 0;
@@ -364,7 +367,9 @@ export function studioEinrichten(k: VideoKontext): Studio {
     ta?.scrollIntoView({ block: 'nearest' });
   };
 
+  // Ereignisse der Zeilen kommen auch beim Schließen noch (Feld verliert den Fokus → change): dann nichts tun
   zeilen.addEventListener('input', (e) => {
+    if (!ort) return;
     const el = e.target as HTMLElement;
     const n = zeileNr(el);
     if (el.matches('[data-be-st-satz]')) {
@@ -374,6 +379,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
     }
   });
   zeilen.addEventListener('change', (e) => {
+    if (!ort) return;
     const el = e.target as HTMLInputElement;
     if (!el.matches('[data-be-st-zeit]')) return;
     const s = zeitLesen(el.value);
@@ -390,6 +396,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
     spurSetzen();
   });
   zeilen.addEventListener('keydown', (e) => {
+    if (!ort) return;
     const el = e.target as HTMLElement;
     const n = zeileNr(el);
     if (el.matches('[data-be-st-zeit]') && e.key === 'Enter') {
@@ -424,6 +431,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
     }
   });
   zeilen.addEventListener('focusin', (e) => {
+    if (!ort) return;
     // Zeile gewählt: das Video springt mit (nur wenn es steht)
     const el = e.target as HTMLElement;
     const n = zeileNr(el);
@@ -431,6 +439,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
     if (zl && video.paused && video.readyState > 0 && el.matches('[data-be-st-satz]')) video.currentTime = zl.start + 0.05;
   });
   zeilen.addEventListener('click', (e) => {
+    if (!ort) return;
     const b = (e.target as Element).closest<HTMLElement>('[data-be-st-z]');
     if (!b) return;
     const n = zeileNr(b);
@@ -563,6 +572,7 @@ export function studioEinrichten(k: VideoKontext): Studio {
     if (f) videoNehmen(f);
   });
   dialog.addEventListener('close', () => {
+    clearTimeout(spurUhr);
     video.pause();
     ort = null;
   });

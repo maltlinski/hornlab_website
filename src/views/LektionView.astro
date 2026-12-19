@@ -1,17 +1,22 @@
 ---
 /**
- * Eine Lektion: Titel, Übungsmodus (dunkles Theme, nur im Kursbereich), PhaseNav über dem Video,
- * je Phase Titel, Video mit mitlaufendem Transkript (VideoPlayer, ohne Datei „Video folgt“), Erklärung und Spür-Moment, darunter alle Videos der Lektion und die nächste Lektion.
+ * Eine Lektion als Lernansicht: links die Leiste der Lektion (Fläche surface-inverse, im Übungsmodus surface-raised)
+ * mit Zeichen, Titel und den Videos der Lektion in Phasen-Reihenfolge, rechts je Video ein Panel: Titel, Video mit
+ * mitlaufendem Transkript (VideoPlayer, ohne Datei „Video folgt“), Erklärung als Karte und daneben der Spür-Moment,
+ * darunter Zurück/Weiter. Am Ende die nächste Lektion.
+ *
+ * Umschalten: Knöpfe data-phase-knopf → Panel data-phase-panel, Adresse #phase-… merkt sich die Phase. Ohne Skript sind
+ * alle Panels untereinander sichtbar. Bewegung (GSAP, Takt aus bewegung.ts): die Marke der aktiven Zeile gleitet mit
+ * ihrer Kerbe zur neuen Zeile, der Pfad füllt sich bis zur aktuellen Phase, das neue Panel steigt aus der Richtung auf,
+ * in die man geht. Auf schmalen Bildschirmen wird die Leiste ein Band über dem Inhalt, die Videos stehen nebeneinander.
  */
 import Page from '../layouts/Page.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import FeelCue from '../components/ui/FeelCue.astro';
 import LessonCard from '../components/ui/LessonCard.astro';
-import PhaseNav from '../components/ui/PhaseNav.astro';
 import PhaseTag from '../components/ui/PhaseTag.astro';
 import VideoPlayer from '../components/ui/VideoPlayer.astro';
-import { PHASEN, type Phase } from '../lib/phasen';
 import { getLang, loc, tr, url } from '../lib/i18n';
 import { fuellen, texte } from '../lib/texte';
 import { getLektionen, gesamtdauer, istFrei, type Lektion } from '../lib/lektionen';
@@ -22,78 +27,112 @@ const { lektion } = Astro.props;
 const lang = getLang(Astro);
 const t = texte(lang, 'lektion', 'seite');
 const st = texte(lang, 'allgemein', 'status');
-const sr = tr(lang, { de: { phasen: 'Phasen dieser Lektion', video: 'Video' }, en: { phasen: 'Phases of this lesson', video: 'Video' } });
+const sr = tr(lang, { de: { phasen: 'Phasen dieser Lektion', video: 'Video', lektion: 'Lektion' }, en: { phasen: 'Phases of this lesson', video: 'Video', lektion: 'Lesson' } });
 const alle = await getLektionen();
 const naechste = alle[alle.findIndex((l) => l.nummer === lektion.nummer) + 1];
 const fertig = lektion.status === 'done';
-const done: Phase[] = fertig ? [...PHASEN] : [];
-const current: Phase = 'understand';
-const videoStatus = (i: number) => (fertig ? 'done' : lektion.status === 'new' && i === 0 ? 'new' : 'open') as 'done' | 'new' | 'open';
-const train = lektion.videos.find((v) => v.phase === 'train');
+const videos = lektion.videos;
+const train = videos.find((v) => v.phase === 'train');
 /** gibt es eine Videodatei? sonst „Video folgt“ */
 const hatVideo = (v: Lektion['videos'][number]) => !!v.datei && videoDateien(v.datei, v).quellen.length > 0;
 ---
 <Page route="kurs" rest={`${lektion.nummer}/`} title={loc(lektion, 'titel', lang)} description={loc(lektion, 'beschreibung', lang)} uebungsmodus>
-  <section class="lektion">
-    <div class="wrap">
-      <div class="lektion__leiste">
-        <Button variant="quiet" size="s" href={url(lang, 'kurs')}><span aria-hidden="true">←</span> {t.zurueck}</Button>
+  <div class="lern">
+    <aside class="lern__leiste" aria-label={`${sr.lektion} ${lektion.nummer}`} data-lern-leiste>
+      <div class="lern__oben">
+        <a class="lern__zurueck" href={url(lang, 'kurs')}><span aria-hidden="true">←</span> {t.zurueck}</a>
+
+        <header class="lern__kopf" data-kopf-auftritt>
+          <span class="lern__zeichen" aria-hidden="true" data-kopf-vor><span class="numeral">{lektion.nummer}</span></span>
+          <span class="lern__eyebrow" data-kopf-vor>{fuellen(t.eyebrow, { n: lektion.nummer })} · <span class="data">{gesamtdauer(lektion)} min</span></span>
+          <h1 class="heading-3 lern__titel" data-kopf-titel>{loc(lektion, 'titel', lang)}</h1>
+          <p class="body-s lern__beschreibung" data-kopf-folgt>{loc(lektion, 'beschreibung', lang)}</p>
+        </header>
+      </div>
+
+      <nav class="lern__nav" aria-labelledby="lern-kapitel">
+        <span class="lern__eyebrow lern__kapitel" id="lern-kapitel">{t.kapitel}</span>
+        <div class="lern__liste-rahmen">
+          <span class="lern__marke" aria-hidden="true" data-lern-marke></span>
+          <span class="lern__pfad" aria-hidden="true" data-lern-pfad><span class="lern__pfad-fuellung" data-lern-fuellung></span></span>
+          <ol class="lern__liste" aria-label={sr.phasen} data-lern-liste>
+            {videos.map((v, i) => (
+              <li>
+                <button type="button" class="lern__punkt" aria-current={i === 0 ? 'step' : undefined} aria-controls={`phase-${v.phase}`} data-phase-knopf={v.phase}>
+                  <span class="lern__ring" data-lern-ring><span class={`hl-glyph hl-glyph--${v.phase}`} aria-hidden="true"></span></span>
+                  <span class="lern__punkt-text">
+                    <span class="lern__phase">{v.phase} <span class="data">· {v.dauer}</span></span>
+                    <span class="lern__punkt-titel">{loc(v, 'titel', lang)}</span>
+                  </span>
+                  {fertig && <span class="lern__haken"><Icon name="check" /><span class="visually-hidden">{st.done}</span></span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
+
+      <div class="lern__unten">
         <label class="modus">
           <input type="checkbox" class="modus__schalter" data-uebungsmodus />
-          <span class="modus__text"><span class="label">{t.uebungsmodus}</span><span class="caption muted">{t.uebungsmodus_text}</span></span>
+          <span class="modus__text"><span class="label">{t.uebungsmodus}</span><span class="caption modus__hilfe">{t.uebungsmodus_text}</span></span>
         </label>
       </div>
+    </aside>
 
-      <header class="lektion__kopf" data-kopf-auftritt>
-        <span class="eyebrow eyebrow--brass" data-kopf-vor>{fuellen(t.eyebrow, { n: lektion.nummer })} · <span class="data">{gesamtdauer(lektion)} min</span></span>
-        <h1 class="heading-1" data-kopf-titel>{loc(lektion, 'titel', lang)}</h1>
-        <p class="lead muted" data-kopf-folgt>{loc(lektion, 'beschreibung', lang)}</p>
-      </header>
-
-      <PhaseNav current={current} done={done} label={sr.phasen} />
-
-      {lektion.videos.map((v, i) => (
-        <section class="panel" id={`phase-${v.phase}`} data-phase-panel={v.phase} data-video-ort={`${lektion.nummer}|${i}`} aria-labelledby={`titel-${v.phase}`}>
-          <div class="panel__kopf">
-            <div class="panel__meta"><PhaseTag phase={v.phase} /><span class="data muted">{v.nummer} · {v.dauer} min</span></div>
-            <h2 class="heading-2" id={`titel-${v.phase}`}>{loc(v, 'titel', lang)}</h2>
-          </div>
-          {hatVideo(v)
-            ? <VideoPlayer datei={v.datei!} nummer={v.nummer} titel={loc(v, 'titel', lang)} dauer={v.dauer} video={v.video} poster={v.poster} />
-            : (
-              <div class="video" role="img" aria-label={`${sr.video} ${v.nummer}: ${t.video_folgt}`}>
-                <span class="video__play" aria-hidden="true"><Icon name="play" /></span>
-                <span class="video__num numeral" aria-hidden="true">{v.nummer}</span>
-                <span class="video__zeit timecode" aria-hidden="true">0:00 / {v.dauer}</span>
-                <span class="video__hinweis caption" aria-hidden="true">{t.video_folgt}</span>
+    <div class="lern__inhalt">
+      {videos.map((v, i) => {
+        const vor = videos[i - 1];
+        const nach = videos[i + 1];
+        return (
+          <section class="panel" id={`phase-${v.phase}`} data-phase-panel={v.phase} data-video-ort={`${lektion.nummer}|${i}`} aria-labelledby={`titel-${v.phase}`}>
+            <div class="panel__kopf">
+              <div class="panel__meta"><PhaseTag phase={v.phase} /><span class="data muted">{v.nummer} · {v.dauer} min</span></div>
+              <h2 class="heading-2" id={`titel-${v.phase}`}>{loc(v, 'titel', lang)}</h2>
+            </div>
+            {hatVideo(v)
+              ? <VideoPlayer datei={v.datei!} nummer={v.nummer} titel={loc(v, 'titel', lang)} dauer={v.dauer} video={v.video} poster={v.poster} />
+              : (
+                <div class="video" role="img" aria-label={`${sr.video} ${v.nummer}: ${t.video_folgt}`}>
+                  <span class="video__play" aria-hidden="true"><Icon name="play" /></span>
+                  <span class="video__num numeral" aria-hidden="true">{v.nummer}</span>
+                  <span class="video__zeit timecode" aria-hidden="true">0:00 / {v.dauer}</span>
+                  <span class="video__hinweis caption" aria-hidden="true">{t.video_folgt}</span>
+                </div>
+              )}
+            <div class:list={['panel__text', !v.spuer && 'panel__text--allein']}>
+              <div class="panel__karte">
+                <p class="body panel__absatz">{loc(v, 'text', lang)}</p>
+                {hatVideo(v) && <p class="caption muted">{t.untertitel}</p>}
+                {hatVideo(v) && <p class="caption muted">{t.beispiel}</p>}
+              </div>
+              {v.spuer && (
+                <FeelCue eyebrow={t.spuer} class="panel__spuer">
+                  {loc(v, 'spuer', lang)}
+                  {train && train.phase !== v.phase && <Button slot="action" variant="quiet" icon="arrow" href={`#phase-${train.phase}`} data-phase-link={train.phase} data-eigener-anker>{t.zum_uebungsvideo}</Button>}
+                </FeelCue>
+              )}
+            </div>
+            {(vor || nach) && (
+              <div class="panel__schritte">
+                {vor && (
+                  <button type="button" class="panel__schritt" data-phase-ziel={vor.phase}>
+                    <span class="panel__schritt-wort"><span aria-hidden="true">←</span> {t.voriges}</span>
+                    <span class="panel__schritt-titel">{loc(vor, 'titel', lang)}</span>
+                  </button>
+                )}
+                {nach && (
+                  <button type="button" class="panel__schritt panel__schritt--weiter" data-phase-ziel={nach.phase}>
+                    <span class="panel__schritt-wort">{t.naechstes} <span aria-hidden="true">→</span></span>
+                    <span class="panel__schritt-titel">{loc(nach, 'titel', lang)}</span>
+                  </button>
+                )}
               </div>
             )}
-          <div class="panel__text">
-            <div class="panel__erklaerung">
-              <p class="body panel__absatz">{loc(v, 'text', lang)}</p>
-              {hatVideo(v) && <p class="caption muted">{t.untertitel}</p>}
-              {hatVideo(v) && <p class="caption muted">{t.beispiel}</p>}
-            </div>
-            {v.spuer && (
-              <FeelCue eyebrow={t.spuer}>
-                {loc(v, 'spuer', lang)}
-                {train && train.phase !== v.phase && <Button slot="action" variant="quiet" icon="arrow" href={`#phase-${train.phase}`} data-phase-link={train.phase}>{t.zum_uebungsvideo}</Button>}
-              </FeelCue>
-            )}
-          </div>
-        </section>
-      ))}
-    </div>
-  </section>
+          </section>
+        );
+      })}
 
-  <section class="abschnitt abschnitt--sunken" aria-labelledby="videos">
-    <div class="wrap">
-      <h2 class="heading-3 videos__titel" id="videos">{t.videos}</h2>
-      <div class="raster-karten">
-        {lektion.videos.map((v, i) => (
-          <LessonCard number={v.nummer} title={loc(v, 'titel', lang)} phase={v.phase} duration={v.dauer} status={videoStatus(i)} href={`#phase-${v.phase}`} />
-        ))}
-      </div>
       {naechste && (
         <div class="weiter">
           <span class="eyebrow">{t.weiter}</span>
@@ -103,56 +142,216 @@ const hatVideo = (v: Lektion['videos'][number]) => !!v.datei && videoDateien(v.d
         </div>
       )}
     </div>
-  </section>
+  </div>
 </Page>
 
 <style>
-  .lektion { padding-block: var(--space-6) var(--space-9); }
-  .lektion__leiste { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); }
-  .lektion__kopf { display: grid; gap: var(--space-3); max-width: var(--measure); margin-block: var(--space-7); }
+  /* ---------- Rahmen: Leiste links, Inhalt rechts ---------- */
+  .lern { display: grid; grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); align-items: start; }
+
+  /* Die Leiste: braune Fläche des Designsystems (surface-inverse). Innen gelten die Farben der inversen Fläche,
+     damit Bausteine (Schalter, Fokus, Glyphen) ohne eigene Regeln lesbar bleiben. Im Übungsmodus ist die ganze
+     Seite dunkel, die Leiste bleibt dann eine Stufe heller (surface-raised) mit den normalen Farben. */
+  .lern__leiste {
+    --leiste: var(--surface-raised);
+    --leise: var(--ink-muted);
+    --hauch: color-mix(in srgb, var(--ink) 8%, var(--surface-raised));
+    position: sticky; top: var(--kopf-hoehe); z-index: 2;
+    height: calc(100dvh - var(--kopf-hoehe)); overflow-y: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: var(--space-6);
+    /* unten Platz für den Knopf „Seite bearbeiten“, der fest links unten steht */
+    padding-block: var(--space-6) calc(var(--space-8) + var(--space-3));
+    background: var(--leiste); color: var(--ink);
+  }
+  :global(html:not([data-theme='dark'])) .lern__leiste {
+    --leiste: var(--surface-inverse);
+    --leise: color-mix(in srgb, var(--ink-inverse) 72%, var(--surface-inverse));
+    --hauch: color-mix(in srgb, var(--ink-inverse) 9%, var(--surface-inverse));
+    --ink: var(--ink-inverse);
+    --ink-muted: var(--leise);
+    --surface-sunken: var(--hauch);
+    --line: color-mix(in srgb, var(--ink-inverse) 16%, var(--surface-inverse));
+    --line-control: var(--leise);
+    --focus: var(--ink-inverse);
+    --phase-apply: var(--ink-inverse);
+  }
+
+  .lern__oben { display: grid; gap: var(--space-5); padding-inline: var(--space-5); }
+  .lern__zurueck { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-s);
+    padding-inline: var(--space-3); margin-left: calc(-1 * var(--space-3)); border-radius: var(--radius-pill);
+    color: var(--leise); text-decoration: none; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em;
+    transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  .lern__zurueck:hover { background: var(--hauch); color: var(--ink); }
+
+  .lern__kopf { display: grid; justify-items: center; text-align: center; gap: var(--space-2); }
+  .lern__zeichen { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: var(--space-2); border-radius: 50%;
+    border: 2px solid var(--brass); color: var(--brass); }
+  .lern__zeichen .numeral { font-size: 30px; line-height: 1; color: inherit; }
+  .lern__eyebrow { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--leise); }
+  .lern__titel { color: var(--ink); text-wrap: balance; }
+  .lern__beschreibung { color: var(--leise); text-wrap: pretty; }
+
+  /* ---------- Videos der Lektion ---------- */
+  .lern__nav { display: grid; gap: var(--space-3); }
+  .lern__kapitel { padding-inline: var(--space-5); }
+  .lern__liste-rahmen { position: relative; }
+  .lern__liste { list-style: none; margin: 0; padding: 0; display: grid; position: relative; }
+  .lern__punkt { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
+    width: 100%; min-height: 68px; padding: var(--space-3) var(--space-6) var(--space-3) var(--space-5); border: 0; background: transparent;
+    color: var(--leise); text-align: left; font: inherit; cursor: pointer; position: relative;
+    transition: color var(--duration-base) var(--ease-standard); }
+  .lern__punkt:hover, .lern__punkt[aria-current='step'] { color: var(--ink); }
+  .lern__punkt:focus-visible { outline-offset: -4px; }
+  .lern__ring { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; position: relative; z-index: 1;
+    background: var(--leiste); border: 1.5px solid var(--line); transition: border-color var(--duration-base) var(--ease-standard); }
+  .lern__punkt[aria-current='step'] .lern__ring { border-color: var(--ink); }
+  .lern__punkt-text { display: grid; gap: 2px; min-width: 0; }
+  .lern__phase { font-family: var(--font-mono); font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--leise); }
+  .lern__punkt-titel { font-family: var(--font-display); font-size: 17px; line-height: 22px; font-weight: 500; }
+  .lern__punkt[aria-current='step'] .lern__punkt-titel { font-weight: 600; }
+  .lern__haken { color: var(--success); display: grid; }
+  .lern__haken :global(svg) { width: 16px; height: 16px; }
+
+  /* Marke der aktiven Zeile: hellere Fläche und eine Kerbe in der Farbe des Inhalts, die auf das Panel zeigt.
+     Ohne Skript trägt die Zeile selbst die Fläche (html:not(.js)). */
+  .lern__marke { position: absolute; left: 0; right: 0; top: 0; height: 0; background: var(--hauch); pointer-events: none; visibility: hidden; }
+  .lern__marke::after { content: ''; position: absolute; right: -1px; top: 50%; width: 18px; height: 36px; translate: 0 -50%;
+    background: var(--surface); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+  :global(html:not(.js)) .lern__punkt[aria-current='step'] { background: var(--hauch); }
+
+  /* Pfad durch die Ringe: füllt sich bis zur aktuellen Phase (brass, wie der Lernpfad) */
+  .lern__pfad { position: absolute; left: calc(var(--space-5) + 15px); width: 2px; top: 0; height: 0; background: var(--line); visibility: hidden; }
+  .lern__pfad-fuellung { position: absolute; inset: 0 0 auto 0; height: 0; background: var(--brass); }
+  :global(.js) .lern__marke, :global(.js) .lern__pfad { visibility: visible; }
+
+  .lern__unten { margin-top: auto; padding: var(--space-5) var(--space-5) 0; border-top: 1px solid var(--line); }
 
   /* Übungsmodus: Schalter (Checkbox als Schiebeschalter), Zustand gespeichert für den ganzen Kursbereich */
   .modus { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; min-height: var(--control-m); }
   .modus__text { display: grid; }
-  .modus__schalter { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; border-radius: var(--radius-pill); background: var(--surface-sunken); border: 1.5px solid var(--line-control); position: relative; cursor: pointer;
+  .modus__hilfe { color: var(--leise); }
+  .modus__schalter { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; border-radius: var(--radius-pill); background: var(--hauch); border: 1.5px solid var(--line-control); position: relative; cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-standard); }
   .modus__schalter::after { content: ''; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--ink); transition: transform var(--duration-base) var(--ease-standard); }
-  .modus__schalter:checked { background: var(--ink); border-color: var(--ink); }
-  .modus__schalter:checked::after { transform: translateX(18px); background: var(--surface); }
+  .modus__schalter:checked { background: var(--brass); border-color: var(--brass); }
+  .modus__schalter:checked::after { transform: translateX(18px); background: var(--on-brass); }
   .modus__schalter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   :global(html:not(.js)) .modus { display: none; }
 
-  .panel { display: grid; gap: var(--space-5); margin-top: var(--space-6); scroll-margin-top: var(--space-2); }
-  .panel__kopf { display: grid; gap: var(--space-3); }
+  /* ---------- Inhalt ---------- */
+  .lern__inhalt { min-width: 0; padding: var(--space-7) clamp(var(--space-5), 4vw, var(--space-8)) var(--space-9); max-width: 1180px; }
+  .panel { display: grid; gap: var(--space-5); scroll-margin-top: calc(var(--kopf-hoehe) + var(--space-4)); }
+  :global(html:not(.js)) .panel + .panel { margin-top: var(--space-9); }
   :global(.js) .panel[hidden] { display: none; }
+  .panel__kopf { display: grid; gap: var(--space-3); }
+  .panel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background: var(--surface-sunken); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
   .video__play { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-sm); }
   .video__play :global(svg) { width: 28px; height: 28px; }
   .video__num { position: absolute; left: var(--space-5); bottom: var(--space-5); }
   .video__zeit { position: absolute; right: var(--space-5); bottom: var(--space-5); padding: 4px 8px; border-radius: var(--radius-xs); background: var(--surface-raised); }
   .video__hinweis { position: absolute; left: var(--space-5); top: var(--space-4); color: var(--ink-muted); }
-  .panel__text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); align-items: start; margin-top: var(--space-2); }
-  .panel__erklaerung { display: grid; gap: var(--space-3); max-width: var(--measure); }
-  .panel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-  .panel__absatz { hyphens: auto; }
-  @media (max-width: 900px) { .panel__text { grid-template-columns: 1fr; gap: var(--space-5); } }
 
-  .videos__titel { margin-bottom: var(--space-6); }
-  .weiter { display: grid; gap: var(--space-4); margin-top: var(--space-8); max-width: 380px; }
+  /* Erklärung als Karte, daneben der Spür-Moment */
+  .panel__text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-5); align-items: stretch; margin-top: var(--space-2); }
+  .panel__text--allein { grid-template-columns: minmax(0, 1fr); }
+  .panel__karte { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+  .panel__text--allein .panel__karte { max-width: calc(var(--measure) + 2 * var(--space-6)); }
+  .panel__absatz { hyphens: auto; max-width: var(--measure); }
+  .panel__text :global(.panel__spuer) { max-width: none; align-content: start; }
+
+  /* Zurück / Weiter: groß und eindeutig, mit dem Titel des Ziels */
+  .panel__schritte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .panel__schritt { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-5); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+    background: var(--surface-raised); color: var(--ink); text-align: left; font: inherit; cursor: pointer;
+    transition: border-color var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard); }
+  .panel__schritt:hover { border-color: var(--ink); }
+  .panel__schritt--weiter { grid-column: 2; text-align: right; }
+  .panel__schritt-wort { font-family: var(--font-mono); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+  .panel__schritt-titel { font-family: var(--font-display); font-size: 17px; line-height: 24px; font-weight: 500; }
+  :global(html:not(.js)) .panel__schritte { display: none; }
+
+  .weiter { display: grid; gap: var(--space-4); margin-top: var(--space-9); max-width: 380px; }
+
+  /* ---------- Schmale Bildschirme: die Leiste wird ein Band, die Videos stehen nebeneinander ---------- */
+  @media (max-width: 960px) {
+    .lern { grid-template-columns: minmax(0, 1fr); }
+    .lern__leiste { position: static; height: auto; overflow: visible; gap: var(--space-5); padding-block: var(--space-5) 0; }
+    .lern__kopf { justify-items: start; text-align: left; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); }
+    .lern__zeichen { grid-row: span 3; width: 64px; height: 64px; margin: 0; }
+    .lern__zeichen .numeral { font-size: 24px; }
+    .lern__kapitel { display: none; }
+    .lern__liste-rahmen { overflow-x: auto; scrollbar-width: none; }
+    .lern__liste { grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); }
+    .lern__punkt { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); min-height: 76px; padding: var(--space-3) var(--space-4) var(--space-4); align-items: start; }
+    /* im Band steht die Glyphe ohne Ring vor der Phase */
+    .lern__ring { width: 10px; height: 16px; border: 0; background: none; }
+    .lern__punkt-titel { font-size: 16px; line-height: 21px; }
+    .lern__pfad { display: none; }
+    /* Kerbe zeigt nach unten auf den Inhalt */
+    .lern__marke { bottom: 0; top: auto; left: 0; right: auto; width: 0; height: auto; }
+    .lern__marke::after { right: auto; top: auto; left: 50%; bottom: -1px; width: 28px; height: 14px; translate: -50% 0; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+    /* Übungsmodus zwischen Titel und Band */
+    .lern__nav { order: 2; }
+    .lern__unten { order: 1; margin-top: 0; padding: 0 var(--space-5); border-top: 0; }
+    .modus__hilfe { display: none; }
+    .lern__inhalt { padding-top: var(--space-6); }
+    .panel__text { grid-template-columns: minmax(0, 1fr); }
+    .panel__karte { padding: var(--space-5); }
+  }
+  @media (max-width: 560px) {
+    .panel__schritte { grid-template-columns: minmax(0, 1fr); }
+    .panel__schritt--weiter { grid-column: auto; grid-row: 1; }
+  }
 </style>
 
 <script>
-  import { gsap, EASE, dauer, motionOk } from '../scripts/gsap-kern';
+  import { gsap, EASE, STANDARD, dauer, motionOk } from '../scripts/gsap-kern';
   import { gleitenZu } from '../scripts/smooth-scroll';
 
-  // Phasen umschalten (PhaseNav): ein Panel sichtbar, aria-current="step" am Knopf, Adresse #phase-… merkt sich die Phase.
-  // Bewegung: der Inhalt der neuen Phase steigt kurz auf (Tabs: duration-base, Designsystem „Bewegung“).
+  const leiste = document.querySelector<HTMLElement>('[data-lern-leiste]');
+  const liste = document.querySelector<HTMLElement>('[data-lern-liste]');
+  const marke = document.querySelector<HTMLElement>('[data-lern-marke]');
+  const pfad = document.querySelector<HTMLElement>('[data-lern-pfad]');
+  const fuellung = document.querySelector<HTMLElement>('[data-lern-fuellung]');
   const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('[data-phase-knopf]')];
   const panels = [...document.querySelectorAll<HTMLElement>('[data-phase-panel]')];
+  const schmal = matchMedia('(max-width: 960px)');
   let aktuell = '';
-  const zeigen = (phase: string, fokus = false) => {
+
+  /** Mitte des Rings einer Zeile, gemessen im Rahmen der Liste */
+  const ringMitte = (k: HTMLElement) => {
+    const ring = k.querySelector<HTMLElement>('[data-lern-ring]')!;
+    return k.parentElement!.offsetTop + ring.offsetTop + ring.offsetHeight / 2;
+  };
+
+  /** Marke und Pfad an die aktive Zeile legen; animiert nur, wenn sich etwas ändert und Bewegung erlaubt ist */
+  const markeSetzen = (animiert: boolean) => {
+    const k = knoepfe.find((b) => b.getAttribute('aria-current') === 'step');
+    if (!k || !marke) return;
+    const li = k.parentElement!;
+    const d = animiert && motionOk() ? dauer('slow') : 0;
+    if (schmal.matches) {
+      gsap.to(marke, { x: li.offsetLeft, y: 0, width: li.offsetWidth, height: '100%', duration: d, ease: STANDARD, overwrite: true });
+      // aktive Zeile ins Band holen, ohne die Seite zu bewegen
+      const rahmen = li.closest<HTMLElement>('.lern__liste-rahmen');
+      if (rahmen) rahmen.scrollTo({ left: li.offsetLeft - (rahmen.clientWidth - li.offsetWidth) / 2, behavior: d ? 'smooth' : 'auto' });
+    } else {
+      gsap.to(marke, { x: 0, y: li.offsetTop, width: '100%', height: li.offsetHeight, duration: d, ease: STANDARD, overwrite: true });
+    }
+    if (pfad && fuellung && !schmal.matches && knoepfe.length > 1) {
+      const oben = ringMitte(knoepfe[0]);
+      const unten = ringMitte(knoepfe[knoepfe.length - 1]);
+      gsap.set(pfad, { top: oben, height: unten - oben });
+      gsap.to(fuellung, { height: ringMitte(k) - oben, duration: d * 1.6, ease: STANDARD, overwrite: true });
+    }
+  };
+
+  const zeigen = (phase: string, quelle: 'start' | 'leiste' | 'schritt' | 'adresse') => {
     const panel = panels.find((p) => p.dataset.phasePanel === phase);
     if (!panel) return;
+    const vorher = panels.findIndex((p) => p.dataset.phasePanel === aktuell);
+    const jetzt = panels.indexOf(panel);
     for (const k of knoepfe) {
       if (k.dataset.phaseKnopf === phase) k.setAttribute('aria-current', 'step');
       else k.removeAttribute('aria-current');
@@ -162,18 +361,72 @@ const hatVideo = (v: Lektion['videos'][number]) => !!v.datei && videoDateien(v.d
       // ein verstecktes Video läuft nicht weiter
       if (p.hidden) p.querySelectorAll('video').forEach((v) => v.pause());
     }
-    if (aktuell && aktuell !== phase && motionOk()) {
-      gsap.fromTo(panel.children, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: dauer('base') * 2, ease: EASE, stagger: 0.06, overwrite: true, clearProps: 'transform,opacity,visibility' });
-    }
+    const wechsel = !!aktuell && aktuell !== phase;
     aktuell = phase;
-    // nach einem Link auf eine Phase: zur Leiste der Phasen gleiten, damit man sieht, wo man ist
-    const leiste = document.querySelector<HTMLElement>('.hl-phasenav');
-    if (fokus && leiste) gleitenZu(leiste);
+    markeSetzen(wechsel);
+    if (!wechsel) return;
+
+    // nach einem Klick weiter unten (Weiter, Link im Spür-Moment) zum Anfang des neuen Panels gleiten
+    const oben = panel.getBoundingClientRect().top;
+    if (quelle !== 'leiste' && (oben < 0 || oben > innerHeight * 0.6)) gleitenZu(panel);
+    else if (quelle === 'leiste' && schmal.matches && oben < 0) gleitenZu(panel);
+
+    if (motionOk()) {
+      // das neue Panel steigt aus der Richtung auf, in die man geht; der Ring der Zeile setzt einmal kurz an
+      const richtung = jetzt >= vorher ? 1 : -1;
+      gsap.fromTo(panel.children, { y: 18 * richtung, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: dauer('slow') * 1.4, ease: EASE, stagger: 0.06, overwrite: true, clearProps: 'transform,opacity,visibility' });
+      const ring = knoepfe[jetzt]?.querySelector('[data-lern-ring]');
+      if (ring) gsap.fromTo(ring, { scale: 0.7 }, { scale: 1, duration: dauer('slow') * 1.6, ease: 'back.out(2.2)', clearProps: 'transform' });
+    }
   };
-  for (const k of knoepfe) k.addEventListener('click', () => { zeigen(k.dataset.phaseKnopf!); history.replaceState(null, '', `#phase-${k.dataset.phaseKnopf}`); });
-  const ausAdresse = (fokus: boolean) => zeigen(location.hash.replace('#phase-', '') || knoepfe.find((k) => k.getAttribute('aria-current'))?.dataset.phaseKnopf || 'understand', fokus);
-  window.addEventListener('hashchange', () => ausAdresse(true));
-  ausAdresse(false);
+
+  for (const k of knoepfe) {
+    k.addEventListener('click', () => {
+      zeigen(k.dataset.phaseKnopf!, 'leiste');
+      history.replaceState(null, '', `#phase-${k.dataset.phaseKnopf}`);
+    });
+    // Pfeiltasten wandern durch die Videos (oben/unten in der Leiste, links/rechts im Band), Pos1/Ende an die Enden
+    k.addEventListener('keydown', (e) => {
+      const i = knoepfe.indexOf(k);
+      const vor = ['ArrowDown', 'ArrowRight'].includes(e.key);
+      const zurueck = ['ArrowUp', 'ArrowLeft'].includes(e.key);
+      const ziel = vor ? knoepfe[Math.min(i + 1, knoepfe.length - 1)] : zurueck ? knoepfe[Math.max(i - 1, 0)]
+        : e.key === 'Home' ? knoepfe[0] : e.key === 'End' ? knoepfe[knoepfe.length - 1] : null;
+      if (!ziel) return;
+      e.preventDefault();
+      ziel.focus();
+    });
+  }
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-phase-ziel]')) {
+    b.addEventListener('click', () => {
+      const ziel = b.dataset.phaseZiel!;
+      zeigen(ziel, 'schritt');
+      history.replaceState(null, '', `#phase-${ziel}`);
+      knoepfe.find((k) => k.dataset.phaseKnopf === ziel)?.focus({ preventScroll: true });
+    });
+  }
+  // Links auf eine Phase (Spür-Moment „Zum Übungsvideo“)
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-phase-link]')) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      zeigen(a.dataset.phaseLink!, 'schritt');
+      history.replaceState(null, '', `#phase-${a.dataset.phaseLink}`);
+    });
+  }
+  const ausAdresse = (quelle: 'start' | 'adresse') => zeigen(location.hash.replace('#phase-', '') || knoepfe[0]?.dataset.phaseKnopf || '', quelle);
+  window.addEventListener('hashchange', () => ausAdresse('adresse'));
+  ausAdresse('start');
+
+  // Maße ändern sich (Schrift geladen, Fenster, Band ↔ Leiste): Marke ohne Bewegung neu anlegen
+  if (liste) new ResizeObserver(() => markeSetzen(false)).observe(liste);
+  schmal.addEventListener('change', () => markeSetzen(false));
+
+  // Auftritt der Leiste: die Videos der Lektion kommen nacheinander herein, der Pfad füllt sich danach
+  if (leiste && motionOk()) {
+    gsap.from(knoepfe.map((k) => k.parentElement), { x: -14, autoAlpha: 0, duration: dauer('slow') * 1.5, ease: EASE, stagger: 0.07, delay: 0.15, clearProps: 'transform,opacity,visibility' });
+    if (fuellung) gsap.from(fuellung, { height: 0, duration: dauer('slow') * 2.5, ease: STANDARD, delay: 0.35 });
+  }
 
   // Übungsmodus: dunkles Theme für den Kursbereich, gespeichert (Base.astro setzt es vor dem ersten Bild).
   // Der Wechsel blendet über (View Transition, duration-slow aus global.css), wo der Browser es kann.

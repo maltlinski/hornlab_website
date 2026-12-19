@@ -17,6 +17,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Bewegung: Lenis + GSAP (`src/scripts/`, Einstieg `seite.ts` aus `Base.astro`). Bewegung erklärt, nichts läuft in
   Schleife, `prefers-reduced-motion` schaltet alles ab; Dauern/Kurven aus `bewegung.ts`. Attribute `data-kopf-auftritt`,
   `data-einblenden`, `data-zeichnen`, `data-vorab-aus`. Siehe `docs/entwicklung.md#bewegung`, Test `tests/bewegung.spec.ts`.
+- Lektionsseite (`src/views/LektionView.astro`): Lernansicht mit brauner Leiste links (surface-inverse, im Übungsmodus
+  surface-raised; Videos der Lektion, Marke mit Kerbe, Pfad, Pfeiltasten), rechts je Video ein Panel mit Weiter/Zurück;
+  schmal (≤ 960px) wird die Leiste ein Band. Knöpfe `data-phase-knopf`, Panels `data-phase-panel`, Ziele `data-phase-ziel`.
 - Videos: `VideoPlayer.astro` mit mitlaufendem Transkript (wie edX), Verhalten `src/scripts/videoplayer.ts`, Dateien in
   `public/videos/` (Feld `datei` der Lektion), Transkript aus den `.vtt` (`src/lib/video.ts`). Beispielvideos:
   `npm run videos:beispiel` (`scripts/beispielvideos/`). Siehe `docs/entwicklung.md#videoplayer`, Test `tests/video.spec.ts`.

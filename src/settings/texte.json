@@ -637,6 +637,18 @@
           "beispiel": {
             "de": "Luftgeschwindigkeit entspricht Tonhöhe (km/h = hz) EXPONENTIELLE ABBILDUNG",
             "en": "Sample video: picture and sound are placeholders, the transcript is the planned narration."
+          },
+          "kapitel": {
+            "de": "In dieser Lektion",
+            "en": "In this lesson"
+          },
+          "naechstes": {
+            "de": "Weiter",
+            "en": "Next"
+          },
+          "voriges": {
+            "de": "Zurück",
+            "en": "Back"
           }
         }
       },

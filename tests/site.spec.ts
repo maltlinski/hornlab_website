@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { lektion } from './inhalt';
 
 // Jede Seite einmal: lädt ohne Fehler, ohne externe Anfragen, ohne seitliches Scrollen, und ist barrierearm.
 // Englisch nutzt dieselben Bausteine wie Deutsch, darum nur Startseite und eine Lektion auf Englisch.
@@ -78,6 +79,39 @@ test('Lektion: PhaseNav zeigt je eine Phase, „Zum Übungsvideo“ springt zu t
   await nav.getByRole('button', { name: /understand/ }).click();
   await page.getByRole('link', { name: 'Zum Übungsvideo' }).click();
   await expect(page.locator('#phase-train')).toBeVisible();
+});
+
+test('Lektion: Leiste links mit den Videos, Weiter/Zurück und Pfeiltasten wechseln das Video', async ({ page, isMobile }) => {
+  const phasen = (lektion('01') as unknown as { videos: { phase: string }[] }).videos.map((v) => v.phase);
+  test.skip(phasen.length < 2, 'Lektion hat nur ein Video');
+  await page.goto('/kurs/01/');
+  const leiste = page.getByRole('complementary', { name: 'Lektion 01' });
+  await expect(leiste).toBeVisible();
+  // breit: die Leiste steht links neben dem Inhalt; schmal: als Band darüber
+  const kasten = (await leiste.boundingBox())!;
+  const panel = (await page.locator('[data-phase-panel]:visible').boundingBox())!;
+  if (isMobile) expect(kasten.y + kasten.height).toBeLessThanOrEqual(panel.y);
+  else expect(kasten.x + kasten.width).toBeLessThanOrEqual(panel.x);
+
+  const knopf = (p: string) => leiste.locator(`[data-phase-knopf="${p}"]`);
+  await expect(knopf(phasen[0])).toHaveAttribute('aria-current', 'step');
+  await page.locator(`#phase-${phasen[0]} [data-phase-ziel="${phasen[1]}"]`).click();
+  await expect(page.locator(`#phase-${phasen[1]}`)).toBeVisible();
+  await expect(page.locator(`#phase-${phasen[0]}`)).toBeHidden();
+  await expect(knopf(phasen[1])).toHaveAttribute('aria-current', 'step');
+  await expect(page).toHaveURL(new RegExp(`#phase-${phasen[1]}$`));
+  await page.locator(`#phase-${phasen[1]} [data-phase-ziel="${phasen[0]}"]`).click();
+  await expect(page.locator(`#phase-${phasen[0]}`)).toBeVisible();
+
+  // Pfeiltaste wandert zum nächsten Knopf, Enter zeigt das Video
+  await knopf(phasen[0]).focus();
+  await page.keyboard.press(isMobile ? 'ArrowRight' : 'ArrowDown');
+  await expect(knopf(phasen[1])).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(`#phase-${phasen[1]}`)).toBeVisible();
+  // Adresse merkt sich das Video
+  await page.reload();
+  await expect(knopf(phasen[1])).toHaveAttribute('aria-current', 'step');
 });
 
 test('Kurs: gesperrte Lektionen sind kein Link und sagen, wann sie frei werden', async ({ page }) => {
