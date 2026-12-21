@@ -1,7 +1,7 @@
 ---
 /**
  * Illustration „Querschnitt Mundraum“ (Bildsprache des Designsystems): reduzierte Linien in ink (2px),
- * Flächen in brass (Instrument), clay (Muskulatur, Bewegung) und air (Luftstrom). Die 45°-Achse von Zunge
+ * Striche mit runden Enden wie im Logo: Instrument in brass (Orange), Zunge als Kontur in ink, Luftstrom in air (Blau). Die 45°-Achse von Zunge
  * (nach hinten oben) und Kiefer (nach vorne unten) ist das einzige grafische Prinzip neben der Viertelscheibe.
  * Bewegt sich nur einmal, wenn sie ins Bild kommt, und auf Knopfdruck (src/scripts/mundraum.ts: Zungenhub,
  * Luftstrom, 45°-Achse); sonst steht sie still. Ohne Skript oder bei „Bewegung reduzieren“: Endzustand mit Pfeil.
@@ -28,7 +28,7 @@ const { labels, titel } = Astro.props;
   <rect class="m-tooth" x="196" y="78" width="20" height="18" rx="4" />
   <rect class="m-tooth" x="222" y="76" width="20" height="18" rx="4" />
   <!-- Zunge: hebt sich nach hinten oben bis an die Backenzähne -->
-  <path class="m-clay" data-m-zunge d="M96 196 Q120 168 168 150 Q200 120 232 100 Q300 84 360 120 Q400 150 404 210 Q300 232 180 224 Q120 220 96 196 Z" />
+  <path class="m-zunge" data-m-zunge d="M96 196 Q120 168 168 150 Q200 120 232 100 Q300 84 360 120 Q400 150 404 210 Q300 232 180 224 Q120 220 96 196 Z" />
   <!-- Unterkiefer -->
   <path class="m-line" d="M70 176 Q90 250 200 262 Q320 270 404 222" />
   <!-- Luftstrom: vom hinteren Mundraum durch den Kanal zu den Lippen -->
@@ -51,11 +51,11 @@ const { labels, titel } = Astro.props;
 <style>
   .mundraum { display: block; width: 100%; height: auto; }
   .m-brass { fill: var(--brass); }
-  .m-clay { fill: var(--clay-soft); stroke: var(--clay); stroke-width: 2; }
+  .m-zunge { fill: var(--surface-sunken); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
   .m-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .m-line--fein { stroke-width: 1.5; }
   .m-tooth { fill: var(--surface-raised); stroke: var(--ink); stroke-width: 2; }
-  .m-air { fill: none; stroke: var(--air-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 8; }
+  .m-air { fill: none; stroke: var(--air); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 8; }
   .m-air--pfeil { stroke-dasharray: none; }
   .m-achse { stroke: var(--ink-muted); stroke-width: 1.5; stroke-dasharray: 4 5; }
   .m-label { font-family: var(--font-mono); font-size: 13px; fill: var(--ink); }

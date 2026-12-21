@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Bühne der Beispielvideos: ein SVG (960 × 540), das erzeugen.mjs Bild für Bild zeichnet (laden(video), bild(t)).
-  Bildsprache des Designsystems: Linien in ink (2px), Instrument in brass, Muskulatur in clay, Luft in air.
+  Bildsprache des Designsystems: Linien in ink (2px), Instrument in brass, Muskulatur in action (Blau), Luft in air (Logo-Blau).
   Kein Text im Bild außer Nummer, Phase und Messwerten – Sprache steht in Untertiteln und Transkript.
 -->
 <html lang="de">
@@ -18,7 +18,7 @@
   .linie { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .fein { stroke-width: 1.5; }
   .brass { fill: var(--brass); }
-  .clay { fill: var(--clay-soft); stroke: var(--clay); stroke-width: 2; stroke-linejoin: round; }
+  .zunge { fill: var(--action-soft); stroke: var(--action); stroke-width: 2; stroke-linejoin: round; }
   .luft { fill: none; stroke: var(--air-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 8; }
   .zahn { fill: var(--surface-raised); stroke: var(--ink); stroke-width: 2; }
   .zahn--seitlich { fill: var(--surface-sunken); stroke: var(--ink-subtle); stroke-width: 1.5; stroke-dasharray: 3 3; }
@@ -54,10 +54,10 @@
     return el('path', { d: `M${x} ${y - s / 2} L${x + s / 2} ${y + s / 2} L${x - s / 2} ${y + s / 2} Z` }, eltern, { fill: farbe });
   }
 
-  /** Zungendichtung als Zeichen (Icon tongue-seal aus dem Designsystem, 24er-Raster), an = clay, aus = blass */
+  /** Zungendichtung als Zeichen (Icon tongue-seal aus dem Designsystem, 24er-Raster), an = action, aus = blass */
   function dichtungsZeichen(x, y, eltern) {
     const g = el('g', { transform: `translate(${x} ${y}) scale(2)` }, eltern);
-    const kreis = el('circle', { cx: 12, cy: 12, r: 15 }, g, { fill: 'var(--clay-soft)' });
+    const kreis = el('circle', { cx: 12, cy: 12, r: 15 }, g, { fill: 'var(--action-soft)' });
     const i = el('g', {}, g, { fill: 'none', stroke: 'var(--ink)', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round' });
     el('path', { d: 'M4 18c2.5-5.5 8-9 15.5-9.5' }, i); el('path', { d: 'M16 4.5v3.5' }, i); el('path', { d: 'M19.5 4.5v3.5' }, i);
     el('circle', { cx: 19.5, cy: 11.5, r: 0.6 }, i, { fill: 'var(--ink)' });
@@ -108,11 +108,11 @@
     const ZUNGE_TIEF = 'M474 300 Q500 280 560 270 Q620 250 660 238 Q730 224 786 250 Q816 276 810 334 Q700 350 585 344 Q510 338 474 300 Z';
     const ZUNGE_HOCH = 'M474 300 Q500 274 560 254 Q606 220 640 192 Q720 176 792 222 Q822 262 812 334 Q700 350 585 344 Q510 338 474 300 Z';
     const varianten = [-22, 22].map((dx) => el('path', { d: ZUNGE_HOCH, transform: `translate(${dx} 4)` }, g, { fill: 'none', stroke: 'var(--ink-subtle)', strokeWidth: 1.5, strokeDasharray: '5 5' }));
-    const zunge = el('path', { class: 'clay' }, g);
+    const zunge = el('path', { class: 'zunge' }, g);
     el('path', { d: 'M446 292 Q466 372 590 382 Q730 388 830 340', class: 'linie' }, g);
     // Lippen (Muskulatur): schwingen als passive Membran
-    const oberlippe = el('path', { d: 'M450 232 Q420 234 414 250 Q416 258 432 258 L452 256 Z', class: 'clay' }, g);
-    const unterlippe = el('path', { d: 'M452 264 L432 262 Q416 262 414 270 Q422 288 450 290 Z', class: 'clay' }, g);
+    const oberlippe = el('path', { d: 'M450 232 Q420 234 414 250 Q416 258 432 258 L452 256 Z', class: 'zunge' }, g);
+    const unterlippe = el('path', { d: 'M452 264 L432 262 Q416 262 414 270 Q422 288 450 290 Z', class: 'zunge' }, g);
     // Luftstrom: wird gezeichnet (Maske), dann fließen die Striche
     const LUFT_TIEF = 'M790 228 Q720 206 650 214 Q560 228 500 250 Q472 260 452 260 L406 260';
     const LUFT_HOCH = 'M796 212 Q724 186 650 182 Q566 198 506 240 Q474 258 452 260 L406 260';
@@ -124,8 +124,8 @@
     const leck = [[-1, 'M632 194 Q616 170 596 140'], [1, 'M646 192 Q664 166 690 138']].map(([, d]) => el('path', { d, class: 'luft' }, g, { strokeWidth: 2.5 }));
     // Dichtung an den Backenzähnen
     const dicht = el('g', {}, g);
-    el('circle', { cx: 640, cy: 190, r: 12 }, dicht, { fill: 'none', stroke: 'var(--clay-ink)', strokeWidth: 2.5 });
-    el('circle', { cx: 640, cy: 190, r: 3.5 }, dicht, { fill: 'var(--clay-ink)' });
+    el('circle', { cx: 640, cy: 190, r: 12 }, dicht, { fill: 'none', stroke: 'var(--action-ink)', strokeWidth: 2.5 });
+    el('circle', { cx: 640, cy: 190, r: 3.5 }, dicht, { fill: 'var(--action-ink)' });
     // Messwerte: Tonhöhe und Luftgeschwindigkeit
     const anzeige = el('g', {}, g);
     const hzText = text('', { x: 912, y: 118, 'text-anchor': 'end', class: 'mono' }, anzeige, { fontSize: '26px', fill: 'var(--ink)' });
@@ -209,14 +209,14 @@
     const cx = 500, cy = 262, R = 150;
     // Lippen mit engem Spalt (links), Luft strömt beim Ausatmen nach links hinaus
     const lippen = el('g', {}, g);
-    const spaltOben = el('path', { d: 'M300 228 Q262 232 256 250 Q258 258 276 258 L302 256 Z', class: 'clay' }, lippen);
-    const spaltUnten = el('path', { d: 'M302 266 L276 264 Q258 264 256 272 Q264 292 300 296 Z', class: 'clay' }, lippen);
+    const spaltOben = el('path', { d: 'M300 228 Q262 232 256 250 Q258 258 276 258 L302 256 Z', class: 'zunge' }, lippen);
+    const spaltUnten = el('path', { d: 'M302 266 L276 264 Q258 264 256 272 Q264 292 300 296 Z', class: 'zunge' }, lippen);
     el('path', { d: 'M300 222 Q330 236 330 261 Q330 288 300 302', class: 'linie fein' }, lippen, { stroke: 'var(--ink-subtle)' });
     const luft = el('path', { d: 'M250 261 H90', class: 'luft' }, g);
     // Atemring
     el('circle', { cx, cy, r: R }, g, { fill: 'none', stroke: 'var(--line-strong)', strokeWidth: 6 });
     const scheibe = el('circle', { cx, cy }, g, { fill: 'var(--air-soft)' });
-    const bogen = el('circle', { cx, cy, r: R, pathLength: 1, transform: `rotate(-90 ${cx} ${cy})` }, g, { fill: 'none', stroke: 'var(--clay)', strokeWidth: 10, strokeLinecap: 'round', strokeDasharray: '0 1' });
+    const bogen = el('circle', { cx, cy, r: R, pathLength: 1, transform: `rotate(-90 ${cx} ${cy})` }, g, { fill: 'none', stroke: 'var(--action)', strokeWidth: 10, strokeLinecap: 'round', strokeDasharray: '0 1' });
     const zahl = text('', { x: cx, y: cy + 22, 'text-anchor': 'middle', class: 'mono' }, g, { fontSize: '64px', fill: 'var(--ink)' });
     // Runden als Punkte rechts
     const punkte = runden.map((_, i) => el('circle', { cx: 712, cy: 212 + i * 50, r: 10 }, g));
@@ -246,7 +246,7 @@
       zahl.textContent = rest == null ? '' : String(rest);
       punkte.forEach((p, i) => {
         const fertig = i < aktiv || (i === aktiv && t >= runden[i].aus[1]);
-        p.style.fill = fertig ? 'var(--ink)' : i === aktiv ? 'var(--clay)' : 'none';
+        p.style.fill = fertig ? 'var(--ink)' : i === aktiv ? 'var(--action)' : 'none';
         p.style.stroke = fertig || i === aktiv ? 'none' : 'var(--line-strong)';
         p.style.strokeWidth = 2;
       });
@@ -269,7 +269,7 @@
     const X0 = 412, X1 = 900, Y0 = 120, Y1 = 400, MITTE = 260;
     el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, rx: 16 }, g, { fill: 'var(--surface-raised)', stroke: 'var(--line)', strokeWidth: 1.5 });
     el('path', { d: `M${X0 + 16} ${MITTE} H${X1 - 16}` }, g, { stroke: 'var(--line-strong)', strokeWidth: 1.5, strokeDasharray: '6 6' });
-    const linie = el('path', {}, g, { fill: 'none', stroke: 'var(--clay)', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' });
+    const linie = el('path', {}, g, { fill: 'none', stroke: 'var(--action)', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' });
     const hzText = text('', { x: X1 - 20, y: Y0 + 40, 'text-anchor': 'end', class: 'mono' }, g, { fontSize: '26px', fill: 'var(--ink)' });
     const dicht = S.dicht != null ? dichtungsZeichen(X0 + 28, Y0 + 20, g) : null;
     const verlauf = [];
@@ -310,7 +310,7 @@
     text(V.nummer, { x: 480, y: 290, 'text-anchor': 'middle', class: 'mono' }, titel, { fontSize: '132px', fill: 'var(--ink)', letterSpacing: '-0.02em' });
     const tagBreite = 24 + 14 + 8 + V.phase.length * 10.5 + 16;
     const tag = el('g', { transform: `translate(${480 - tagBreite / 2} 330)` }, titel);
-    el('rect', { width: tagBreite, height: 36, rx: 18 }, tag, { fill: `var(--${{ understand: 'air-soft', explore: 'brass-soft', train: 'clay-soft', apply: 'surface' }[V.phase]})` });
+    el('rect', { width: tagBreite, height: 36, rx: 18 }, tag, { fill: `var(--${{ understand: 'air-soft', explore: 'brass-soft', train: 'action-soft', apply: 'surface' }[V.phase]})` });
     glyphe(V.phase, 24, 18, 12, tag);
     text(V.phase, { x: 40, y: 24 }, tag, { fontFamily: 'var(--font-display)', fontWeight: 500, fontSize: '17px', fill: 'var(--ink)' });
     letztes = 0;

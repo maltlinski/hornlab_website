@@ -138,7 +138,7 @@ const TEMPI = [0.75, 1, 1.25, 1.5];
   .vp__spur::before, .vp__geladen, .vp__gespielt { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: var(--radius-pill); transform-origin: left; }
   .vp__spur::before { background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--line); }
   .vp__geladen { background: var(--line-strong); transform: scaleX(0); }
-  .vp__gespielt { background: var(--clay); transform: scaleX(0); }
+  .vp__gespielt { background: var(--action); transform: scaleX(0); }
   .vp__regler { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .vp__spur:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
   .vp__wahl { flex: none; height: 32px; padding: 0 var(--space-2); border: 1px solid var(--line-control); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
@@ -147,7 +147,7 @@ const TEMPI = [0.75, 1, 1.25, 1.5];
   /* Transkript: so hoch wie Bild und Leiste (height 0 + min-height 100 % im Raster), scrollt für sich */
   .vp__transkript { display: flex; flex-direction: column; align-self: stretch; height: 0; min-height: 100%; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
   .vp__kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
-  .vp__laden { color: var(--clay-ink); }
+  .vp__laden { color: var(--action-ink); }
   .vp__zeilen { position: relative; flex: 1; min-height: 0; margin: 0; padding: var(--space-2); list-style: none; overflow-y: auto; overscroll-behavior: contain; }
   .vp__zeilen[hidden] { display: none; }
   .vp__zeile { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: var(--space-3); width: 100%; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm);

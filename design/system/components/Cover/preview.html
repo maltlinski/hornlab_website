@@ -9,14 +9,13 @@
   body { background:var(--surface); color:var(--ink); font-family:var(--font-display); overflow:hidden; }
   .cover { position:relative; width:960px; height:288px; overflow:hidden; }
   .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
-  .art svg { display:block; width:480px; height:288px; }
-  .brass { fill:var(--brass); }
-  .clay { fill:var(--clay); }
-  .air { fill:var(--air); }
-  .inv { fill:var(--surface-inverse); }
-  .ground { fill:var(--surface); }
-  .lg { rx:var(--radius-lg); }
-  .md { rx:var(--radius-md); }
+  .art svg { display:block; width:480px; height:300px; }
+  .c-raster { fill:var(--line-strong); }
+  .c-achse { fill:none; stroke:var(--ink); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .c-strich { fill:none; stroke-width:20; stroke-linecap:round; stroke-linejoin:round; }
+  .c-orange { stroke:var(--brass); }
+  .c-blau { stroke:var(--air); }
+  .c-punkt { fill:var(--surface); stroke:var(--air); stroke-width:6; }
   .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
   .name { margin:0; font-size:104px; line-height:.92; font-weight:500; letter-spacing:-0.03em; color:var(--ink); }
   .tag { margin:var(--space-3) 0 0 4px; font-family:var(--font-text); font-size:14px; line-height:20px; color:var(--ink-muted); }
@@ -25,26 +24,22 @@
 <body>
 <div class="cover">
 <div class="art" aria-hidden="true">
-<svg viewBox="0 0 480 288" width="480" height="288">
 <!--
-  blocks      brass 144×272 bled off the top (the horn, largest) · clay 144×144 (action) · air 64×48 once (rare: air and physics) · surface-inverse 192×192 bleeding off the right edge — ≈ 30% of 960×288
-  arrangement one tall brass slab with satellites, bottoms on one line space-7 above the edge, space-4 gutters, air staggered above clay
-  pattern     quarter discs, from the bell flare ("die Viertelscheibe ist der Schallbecher von der Seite"): three concentric quarter rings brass/inverse/brass rising from the inverse block's corner like a sound front, one quarter disc cut out of the clay block in surface
-  scales      sides in space-4 multiples (144, 192, 272, 64, 48); gutters space-4; ring radii 144/104/64; corners radius-lg, the air block radius-md
+  strich      wie im Logo: Linien mit runden Enden und Ecken, Stärke 20 auf 512 Breite
+  raster      Punktraster in line-strong wie Messpapier, alle 32
+  bögen       drei Viertelbögen in brass (Orange) um den Schallbecher unten links: die Klangfront
+  treppe      die Naturtöne in air (Logo-Blau), Stufen mit der Luftgeschwindigkeit, am Ende ein Messpunkt
 -->
-<defs>
-  <clipPath id="invclip"><rect class="lg" x="320" y="48" width="192" height="192" rx="24"/></clipPath>
-</defs>
-<rect class="brass lg" x="0" y="-32" width="144" height="272" rx="24"/>
-<rect class="air md" x="160" y="32" width="64" height="48" rx="14"/>
-<rect class="clay lg" x="160" y="96" width="144" height="144" rx="24"/>
-<path class="ground" d="M304 96 V160 A64 64 0 0 1 240 96 Z"/>
-<rect class="inv lg" x="320" y="48" width="192" height="192" rx="24"/>
-<g clip-path="url(#invclip)">
-  <path class="brass" d="M320 240 H464 A144 144 0 0 0 320 96 Z"/>
-  <path class="inv" d="M320 240 H424 A104 104 0 0 0 320 136 Z"/>
-  <path class="brass" d="M320 240 H384 A64 64 0 0 0 320 176 Z"/>
-</g>
+<svg width="480" height="300" viewBox="0 0 512 320" aria-hidden="true" focusable="false">
+  <g class="c-raster"><circle cx="16" cy="16" r="2" /><circle cx="16" cy="48" r="2" /><circle cx="16" cy="80" r="2" /><circle cx="16" cy="112" r="2" /><circle cx="16" cy="144" r="2" /><circle cx="16" cy="176" r="2" /><circle cx="16" cy="208" r="2" /><circle cx="16" cy="240" r="2" /><circle cx="16" cy="272" r="2" /><circle cx="16" cy="304" r="2" /><circle cx="48" cy="16" r="2" /><circle cx="48" cy="48" r="2" /><circle cx="48" cy="80" r="2" /><circle cx="48" cy="112" r="2" /><circle cx="48" cy="144" r="2" /><circle cx="48" cy="176" r="2" /><circle cx="48" cy="208" r="2" /><circle cx="48" cy="240" r="2" /><circle cx="48" cy="272" r="2" /><circle cx="48" cy="304" r="2" /><circle cx="80" cy="16" r="2" /><circle cx="80" cy="48" r="2" /><circle cx="80" cy="80" r="2" /><circle cx="80" cy="112" r="2" /><circle cx="80" cy="144" r="2" /><circle cx="80" cy="176" r="2" /><circle cx="80" cy="208" r="2" /><circle cx="80" cy="240" r="2" /><circle cx="80" cy="272" r="2" /><circle cx="80" cy="304" r="2" /><circle cx="112" cy="16" r="2" /><circle cx="112" cy="48" r="2" /><circle cx="112" cy="80" r="2" /><circle cx="112" cy="112" r="2" /><circle cx="112" cy="144" r="2" /><circle cx="112" cy="176" r="2" /><circle cx="112" cy="208" r="2" /><circle cx="112" cy="240" r="2" /><circle cx="112" cy="272" r="2" /><circle cx="112" cy="304" r="2" /><circle cx="144" cy="16" r="2" /><circle cx="144" cy="48" r="2" /><circle cx="144" cy="80" r="2" /><circle cx="144" cy="112" r="2" /><circle cx="144" cy="144" r="2" /><circle cx="144" cy="176" r="2" /><circle cx="144" cy="208" r="2" /><circle cx="144" cy="240" r="2" /><circle cx="144" cy="272" r="2" /><circle cx="144" cy="304" r="2" /><circle cx="176" cy="16" r="2" /><circle cx="176" cy="48" r="2" /><circle cx="176" cy="80" r="2" /><circle cx="176" cy="112" r="2" /><circle cx="176" cy="144" r="2" /><circle cx="176" cy="176" r="2" /><circle cx="176" cy="208" r="2" /><circle cx="176" cy="240" r="2" /><circle cx="176" cy="272" r="2" /><circle cx="176" cy="304" r="2" /><circle cx="208" cy="16" r="2" /><circle cx="208" cy="48" r="2" /><circle cx="208" cy="80" r="2" /><circle cx="208" cy="112" r="2" /><circle cx="208" cy="144" r="2" /><circle cx="208" cy="176" r="2" /><circle cx="208" cy="208" r="2" /><circle cx="208" cy="240" r="2" /><circle cx="208" cy="272" r="2" /><circle cx="208" cy="304" r="2" /><circle cx="240" cy="16" r="2" /><circle cx="240" cy="48" r="2" /><circle cx="240" cy="80" r="2" /><circle cx="240" cy="112" r="2" /><circle cx="240" cy="144" r="2" /><circle cx="240" cy="176" r="2" /><circle cx="240" cy="208" r="2" /><circle cx="240" cy="240" r="2" /><circle cx="240" cy="272" r="2" /><circle cx="240" cy="304" r="2" /><circle cx="272" cy="16" r="2" /><circle cx="272" cy="48" r="2" /><circle cx="272" cy="80" r="2" /><circle cx="272" cy="112" r="2" /><circle cx="272" cy="144" r="2" /><circle cx="272" cy="176" r="2" /><circle cx="272" cy="208" r="2" /><circle cx="272" cy="240" r="2" /><circle cx="272" cy="272" r="2" /><circle cx="272" cy="304" r="2" /><circle cx="304" cy="16" r="2" /><circle cx="304" cy="48" r="2" /><circle cx="304" cy="80" r="2" /><circle cx="304" cy="112" r="2" /><circle cx="304" cy="144" r="2" /><circle cx="304" cy="176" r="2" /><circle cx="304" cy="208" r="2" /><circle cx="304" cy="240" r="2" /><circle cx="304" cy="272" r="2" /><circle cx="304" cy="304" r="2" /><circle cx="336" cy="16" r="2" /><circle cx="336" cy="48" r="2" /><circle cx="336" cy="80" r="2" /><circle cx="336" cy="112" r="2" /><circle cx="336" cy="144" r="2" /><circle cx="336" cy="176" r="2" /><circle cx="336" cy="208" r="2" /><circle cx="336" cy="240" r="2" /><circle cx="336" cy="272" r="2" /><circle cx="336" cy="304" r="2" /><circle cx="368" cy="16" r="2" /><circle cx="368" cy="48" r="2" /><circle cx="368" cy="80" r="2" /><circle cx="368" cy="112" r="2" /><circle cx="368" cy="144" r="2" /><circle cx="368" cy="176" r="2" /><circle cx="368" cy="208" r="2" /><circle cx="368" cy="240" r="2" /><circle cx="368" cy="272" r="2" /><circle cx="368" cy="304" r="2" /><circle cx="400" cy="16" r="2" /><circle cx="400" cy="48" r="2" /><circle cx="400" cy="80" r="2" /><circle cx="400" cy="112" r="2" /><circle cx="400" cy="144" r="2" /><circle cx="400" cy="176" r="2" /><circle cx="400" cy="208" r="2" /><circle cx="400" cy="240" r="2" /><circle cx="400" cy="272" r="2" /><circle cx="400" cy="304" r="2" /><circle cx="432" cy="16" r="2" /><circle cx="432" cy="48" r="2" /><circle cx="432" cy="80" r="2" /><circle cx="432" cy="112" r="2" /><circle cx="432" cy="144" r="2" /><circle cx="432" cy="176" r="2" /><circle cx="432" cy="208" r="2" /><circle cx="432" cy="240" r="2" /><circle cx="432" cy="272" r="2" /><circle cx="432" cy="304" r="2" /><circle cx="464" cy="16" r="2" /><circle cx="464" cy="48" r="2" /><circle cx="464" cy="80" r="2" /><circle cx="464" cy="112" r="2" /><circle cx="464" cy="144" r="2" /><circle cx="464" cy="176" r="2" /><circle cx="464" cy="208" r="2" /><circle cx="464" cy="240" r="2" /><circle cx="464" cy="272" r="2" /><circle cx="464" cy="304" r="2" /><circle cx="496" cy="16" r="2" /><circle cx="496" cy="48" r="2" /><circle cx="496" cy="80" r="2" /><circle cx="496" cy="112" r="2" /><circle cx="496" cy="144" r="2" /><circle cx="496" cy="176" r="2" /><circle cx="496" cy="208" r="2" /><circle cx="496" cy="240" r="2" /><circle cx="496" cy="272" r="2" /><circle cx="496" cy="304" r="2" /></g>
+  <path class="c-achse" d="M280 40 V280 H496" />
+  <!-- Klangfront: Viertelbögen um den Schallbecher (unten links), der kleinste zuerst -->
+  <path class="c-strich c-orange" d="M40 208 A72 72 0 0 1 112 280" />
+  <path class="c-strich c-orange" d="M40 144 A136 136 0 0 1 176 280" />
+  <path class="c-strich c-orange" d="M40 80 A200 200 0 0 1 240 280" />
+  <!-- Naturtöne: je mehr Luftgeschwindigkeit, desto höher der Ton – in Stufen -->
+  <path class="c-strich c-blau" d="M312 248 H344 V208 H376 V168 H408 V128 H440 V88 H464" />
+  <circle class="c-punkt" cx="464" cy="88" r="14" />
 </svg>
 </div>
 <div class="words">

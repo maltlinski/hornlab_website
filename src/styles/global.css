@@ -17,15 +17,15 @@
   --gutter: var(--space-5);
   /* Abschnitte atmen: space-9 zwischen Abschnitten (mobil space-8) */
   --abschnitt-y: var(--space-9);
-  /* Logo in der Kopfleiste und Höhe der Kopfleiste: rundum die Schutzzone (halbe Zeichenhöhe, Logo-README),
-     darum ist die Leiste doppelt so hoch wie das Zeichen – nie niedriger als nav-height */
-  --logo-kopf: 44px;
-  --kopf-hoehe: max(var(--nav-height), calc(var(--logo-kopf) * 2));
+  /* Logo in der Kopfleiste (Höhe des ganzen Logos) und Höhe der Kopfleiste: oben und unten die Schutzzone
+     (halbe Zeichenhöhe, Logo-README), darum 1,8-mal so hoch wie das Logo – nie niedriger als nav-height */
+  --logo-kopf: 46px;
+  --kopf-hoehe: max(var(--nav-height), calc(var(--logo-kopf) * 1.8));
   color-scheme: light;
 }
 [data-theme='dark'] { color-scheme: dark; }
 @media (max-width: 720px) {
-  :root { --gutter: var(--space-4); --abschnitt-y: var(--space-8); --logo-kopf: 36px; }
+  :root { --gutter: var(--space-4); --abschnitt-y: var(--space-8); --logo-kopf: 38px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,7 +49,7 @@ body {
   transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 }
 img, svg { max-width: 100%; }
-a { color: var(--clay-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a { color: var(--action-ink); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 

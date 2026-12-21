@@ -29,23 +29,24 @@ Beispiele:
 
 ## Farbe
 
-Drei Markenfarben, jede mit einer Rolle. Die Rolle entscheidet, nicht der Geschmack.
+Die Farben kommen aus dem Logo: **Blau** (#438AC3), **Orange** (#DE9A38) und das **Schwarz** der Wortmarke (#1C1C1C) auf fast weißem Grund. Klar und flach wie eine Vektorgrafik: Flächen in einer Farbe, Linien mit runden Enden, keine Verläufe. Jede Farbe hat eine Rolle; die Rolle entscheidet, nicht der Geschmack.
 
 | Farbe | Steht für | Fläche | Schrift | Getönt | Anteil einer Ansicht |
 |---|---|---|---|---|---|
-| Messing | das Horn | `brass` | `brass-ink` | `brass-soft` | etwa 10 % |
-| Terrakotta | Handeln | `clay` | `clay-ink` | `clay-soft` | etwa 5 % |
-| Hellblau | Luft, Physik | `air` | `air-ink` | `air-soft` | höchstens 3 % |
+| Blau | das Labor: Handeln, Luft, Physik | `action`, `air` | `action-ink`, `air-ink` | `action-soft`, `air-soft` | etwa 10 % |
+| Orange | das Horn | `brass` | `brass-ink` | `brass-soft` | etwa 8 % |
+| Schwarz | Schrift, dunkle Flächen | `surface-inverse` | `ink` | – | Text und wenige Flächen |
 
 Der Rest ist Grund und Schrift: `surface` (etwa 60 %), `surface-raised`, `surface-sunken`, `ink`, `ink-muted`.
 
 - Seiten stehen auf `surface`. Karten, Video-Rahmen und Navigation auf `surface-raised` mit einer Haarlinie in `line`. Abschnitte zum Absetzen auf `surface-sunken`.
 - Text in `ink`; Beschreibungen in `ink-muted`; Metadaten in `ink-subtle`. Alle drei halten mindestens 4,5:1 auf `surface` und `surface-raised`.
-- **Messing ist nie Schrift auf hellem Grund** (2,1:1). Für Messing als Text gibt es `brass-ink`. Auf einer `brass`-Fläche steht `on-brass`.
-- **Terrakotta ist die Farbe der einen Hauptaktion**: Primary-Button, aktuelle Station im Lernpfad, Phase train. Text darauf in `on-clay`. Links in `clay-ink`.
-- **Hellblau bleibt selten.** Nur für Luftströme in Illustrationen, Spür-Momente (`air-soft`), Phase understand und die Flüssigkeit im Logo.
-- **Status** ist von der Marke getrennt: `success` ist blaugrün (nicht grün), `danger` ist kühles Karmin (nicht Terrakotta). So unterscheiden sie sich auch bei Rot-Grün-Schwäche, und ein Fehler sieht nie wie die Hauptaktion aus. Status trägt immer ein Wort und ein Icon, nie nur Farbe.
-- Die Stufen (`paper-*`, `espresso-*`, `brass-*`, `clay-*`, `air-*`, `teal-*`, `crimson-*`) sind Rohwerte. Komponenten und Seiten verwenden nur die semantischen Namen.
+- **Blau ist die Farbe der einen Hauptaktion**: Primary-Button in `action` (eine Stufe dunkler als das Logo-Blau, damit weiße Schrift 4,5:1 hält), aktuelle Station im Lernpfad, Phase train. Text darauf in `on-action`. Links in `action-ink`.
+- **Das Logo-Blau selbst** (`air`) ist Linie und Fläche: Luftströme, Diagramme, Spür-Momente (`air-soft`), Illustrationen.
+- **Orange ist nie Schrift auf hellem Grund** (2,4:1). Für Orange als Text gibt es `brass-ink`. Auf einer `brass`-Fläche steht `on-brass`. Der Token heißt weiter `brass`, weil Orange für das Horn steht.
+- **Dunkle Flächen** (`surface-inverse`) im Schwarz des Logos: Fuß, Leiste der Lektion, Video-Bühne.
+- **Status** ist von der Marke getrennt: `success` ist blaugrün, `danger` ist kühles Karmin. So unterscheiden sie sich auch bei Rot-Grün-Schwäche, und ein Fehler sieht nie wie die Hauptaktion aus. Status trägt immer ein Wort und ein Icon, nie nur Farbe.
+- Die Stufen (`paper-*`, `stone-*`, `fog-*`, `graphite-*`, `blue-*`, `orange-*`, `teal-*`, `crimson-*`) sind Rohwerte. Komponenten und Seiten verwenden nur die semantischen Namen.
 
 ### Phasen
 
@@ -53,9 +54,9 @@ Jede Phase hat eine Farbe und eine Form, damit sie ohne Farbe erkennbar bleibt.
 
 | Phase | Form | Glyphe | Fläche |
 |---|---|---|---|
-| understand | Kreis | `phase-understand` | `air-soft` |
-| explore | Raute (45°) | `phase-explore` | `brass-soft` |
-| train | Quadrat | `phase-train` | `clay-soft` |
+| understand | Kreis | `phase-understand` (helles Blau) | `air-soft` |
+| explore | Raute (45°) | `phase-explore` (Orange) | `brass-soft` |
+| train | Quadrat | `phase-train` (Blau) | `action-soft` |
 | apply | Dreieck | `phase-apply` | `surface-sunken` |
 
 ### Übungsmodus (dunkles Theme)
@@ -66,7 +67,7 @@ Die Marke ist hell. Das dunkle Theme `dark` ist ein Arbeitsmodus für den Kursbe
 
 Drei Familien, drei Aufgaben:
 
-- **Outfit** (`display`) für Wortmarke, Überschriften, Buttons und Navigation. Rund, geometrisch, Medium (500) als Normalfall.
+- **Outfit** (`display`) für Überschriften, Buttons und Navigation. Rund, geometrisch, Medium (500) als Normalfall.
 - **Figtree** (`text`) für alles, was man länger liest: Erklärungen, Wiki, FAQ. Offener als Outfit und bei 17px angenehm zu lesen, auch mit langen deutschen Komposita.
 - **IBM Plex Mono** (`mono`) für die Labor-Stimme: Rubriken (`eyebrow`), Messwerte (`data`), Lektionsnummern (`numeral`), Video-Zeiten (`timecode`).
 
@@ -89,14 +90,15 @@ Regeln:
 
 ## Form, Linie, Tiefe
 
-- Rund, aber nicht weich: Karten `radius-lg`, Thumbnails `radius-md`, Felder und Tags `radius-sm`, Buttons und Phasen-Tags `radius-pill`.
-- **Linien vor Schatten.** Ruhende Flächen trennt eine Haarlinie in `line`. `shadow-sm` nur auf `surface-sunken`, `shadow-md` bei Hover, `shadow-lg` nur für Dialoge.
+- Klar wie eine Vektorgrafik: kleine Radien, Karten `radius-lg`, Thumbnails `radius-md`, Felder und Tags `radius-sm`, Buttons und Phasen-Tags `radius-pill`.
+- **Linien vor Schatten.** Ruhende Flächen trennt eine Haarlinie in `line`. Schatten sind knapp und kühl: `shadow-sm` nur auf `surface-sunken`, `shadow-md` bei Hover (dazu wird der Rand `line-control`), `shadow-lg` nur für Dialoge.
+- **Der Strich des Logos**: kräftige Linien mit runden Enden und Ecken (`stroke-linecap: round`, `stroke-linejoin: round`) in `air` und `brass`. So zeichnen Illustrationen, Cover und Diagramme.
 - Keine Verläufe, keine Glas-Effekte, keine farbigen Ränder an einer Kartenseite.
-- **Die Viertelscheibe** (Schallbecher von der Seite) ist das zweite grafische Element: oben rechts auf Zielgruppen-Karten, als Klangfront im Cover. Höchstens eine pro Fläche.
+- **Die Viertelscheibe** (Schallbecher von der Seite) ist das zweite grafische Element: oben rechts auf Zielgruppen-Karten, als Klangfront (Viertelbögen als Strich) im Cover. Höchstens eine pro Fläche.
 
 ## Bildsprache
 
-- **Illustration** ist die Hauptsprache: reduzierte Querschnitte von Mundraum, Zunge, Kiefer und Horn. Linien in `ink` mit 2px (bei 24px-Raster 1,75px), Flächen in `brass` (Instrument), `clay` (Muskulatur, Bewegung) und `air` (Luftstrom). Keine anatomischen Fotos, kein Realismus.
+- **Illustration** ist die Hauptsprache: reduzierte Querschnitte von Mundraum, Zunge, Kiefer und Horn. Linien in `ink` mit 2px (bei 24px-Raster 1,75px), Flächen und Striche in `brass` (Instrument), `action` (Muskulatur, Bewegung) und `air` (Luftstrom), Striche mit runden Enden wie im Logo. Keine anatomischen Fotos, kein Realismus.
 - **Video**: heller, neutraler Hintergrund (nah an `surface`), natürliches Licht, nah am Gesicht und Mundstück, ruhige Kamera. Keine Bühnen- oder Konzertoptik. Untertitel in `body-s` auf `surface-inverse` mit 85 % Deckkraft.
 - **Thumbnails**: Standbild aus dem Video oder die Lektionsnummer groß auf `surface-sunken`; kein Text im Bild außer der Nummer.
 - Fotos von Menschen nur auf „Über uns“ und „Menschen hinter der Technik“.
@@ -109,27 +111,27 @@ Regeln:
 
 ## Zustände
 
-- **Hover**: Karten heben sich um 2px mit `shadow-md`; Primary wird `clay-hover`; Secondary bekommt einen `ink`-Rand.
-- **Fokus**: 2px Abstand, dann 2px Ring in `focus` (Espresso hell, Sand dunkel). Hält auf jeder Fläche mindestens 3:1. Nie entfernen.
+- **Hover**: Karten heben sich um 2px mit `shadow-md`; Primary wird `action-hover`; Secondary bekommt einen `ink`-Rand.
+- **Fokus**: 2px Abstand, dann 2px Ring in `focus` (Schwarz hell, Hellgrau dunkel). Hält auf jeder Fläche mindestens 3:1. Nie entfernen.
 - **Gesperrt**: 45°-Schraffur in `line-strong`, Schloss-Icon, ein Satz, wann es frei wird. Kein ausgegrautes Element ohne Erklärung.
 - **Erledigt**: Häkchen in `success` und das Wort „Erledigt“.
 - **Deaktiviert**: `surface-sunken` mit `ink-subtle`, nur mit Begründung daneben.
 
 ## Ikonografie
 
-- Ein eigenes Set unter `assets/Icons`: 24px-Raster, Strich 1,75px, runde Enden und Ecken, eine Farbe (`ink`, in SVG-Dateien als #2B2420). Methoden-Icons: Luft, Zungendichtung, 45°-Winkel, Klang. Interface-Icons: Play, Pfeil, Schloss, Häkchen.
+- Ein eigenes Set unter `assets/Icons`: 24px-Raster, Strich 1,75px, runde Enden und Ecken, eine Farbe (`ink`, in SVG-Dateien als #1C1C1C). Methoden-Icons: Luft, Zungendichtung, 45°-Winkel, Klang. Interface-Icons: Play, Pfeil, Schloss, Häkchen.
 - Für weitere Interface-Icons Lucide verwenden (Strich auf 1,75 setzen). Methoden-Icons immer selbst zeichnen, im selben Stil.
 - Icons stehen neben einem Wort, außer Play auf Thumbnails. Kein Emoji, auch nicht in Social Media.
 
 ## Logo
 
-Das Zeichen verbindet die beiden Hälften des Namens: links ein halber Erlenmeyerkolben aus Glas (`logo-glass`) mit Flüssigkeit (`logo-liquid`), rechts ein halber Schallbecher aus Messing (`brass`). Beide teilen eine Mittelachse. Daneben steht „hornlab“ in Outfit Medium, −0,02em.
+Das Zeichen ist ein Erlenmeyerkolben aus zwei Strichen mit runden Enden: links Orange (`logo-orange`, das Horn), rechts Blau (`logo-blue`, das Labor). Zwischen beiden bleibt eine schmale Fuge. Daneben steht die Wortmarke „hornlab“ als Pfad: „horn“ in `ink`, „lab“ in Blau.
 
-- Farbig auf hellem Grund, `inverse` auf `surface-inverse`, `mono` (Kolben als Kontur) für einfarbige Anwendungen.
+- Farbig auf hellem Grund, `inverse` auf `surface-inverse` („horn“ wird hell, die Striche bleiben farbig), `mono` für einfarbige Anwendungen.
 - Schutzzone: halbe Zeichenhöhe rundum. Mindestgröße 20px (Zeichen), 24px (mit Wortmarke).
-- App-Icon und Favicon: Zeichen auf `surface-inverse` oder `surface` in einem abgerundeten Quadrat.
-- Nicht verzerren, drehen, umfärben, trennen, mit Effekten versehen oder in Versalien setzen.
-- Dateien: `assets/Logos`. Die Wortmarke wird live aus Outfit gesetzt (Komponente `Logo`); für Druck und Video muss sie in Pfade umgewandelt werden.
+- App-Icon und Favicon: Zeichen auf `surface-inverse` oder Weiß in einem abgerundeten Quadrat.
+- Nicht verzerren, drehen, umfärben, trennen, mit Effekten versehen oder in Versalien setzen. Die Wortmarke nicht aus einer Schrift nachsetzen.
+- Dateien: `assets/Logos` (`hornlab-logo*.svg` mit Wortmarke, `hornlab-mark*.svg` nur das Zeichen, App-Icons).
 
 ## Barrierefreiheit
 
@@ -142,7 +144,7 @@ Das Zeichen verbindet die beiden Hälften des Namens: links ein halber Erlenmeye
 
 Die Komponenten liegen in `components/bundle.js` als `window.HornLab` (React 18), die Stile in `components/bundle.css`, die Werte in `tokens.css`. Jede Komponente hat eine Richtlinie unter `components/<Name>/README.md`.
 
-- `Logo`: Zeichen und Wortmarke.
+- `Logo`: Zeichen und Wortmarke (Pfade).
 - `Button`: primary (eine pro Ansicht), secondary, quiet.
 - `PhaseTag` und `PhaseNav`: die vier Phasen einer Lektion.
 - `LessonCard` und `PathProgress`: Technik-Bibliothek und Lernpfad.

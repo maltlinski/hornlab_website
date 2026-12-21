@@ -20,7 +20,7 @@ interface Props { name: IconName; class?: string; filled?: boolean }
 const { name, class: className = 'hl-icon', filled = name === 'play' } = Astro.props;
 
 const svg = icons[name]
-  .replace(/#2B2420/gi, 'currentColor')
+  .replace(/#(2B2420|1C1C1C)/gi, 'currentColor')
   .replace('<svg ', `<svg aria-hidden="true" focusable="false" class="${className}" `)
   // Play ist in Bausteinen gefüllt (wie im Designsystem)
   .replace(filled ? /<path d="M8 5\.5v13l10-6\.5z"/ : /$^/, '<path fill="currentColor" d="M8 5.5v13l10-6.5z"')

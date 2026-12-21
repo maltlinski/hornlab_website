@@ -74,7 +74,7 @@ const STIL = `
     padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-inverse); color: var(--ink-inverse); font: 500 12px/18px var(--font-mono); }
   [data-block].be-zieht { opacity: 0.3; }
   html.be-ziehen, html.be-ziehen * { cursor: grabbing !important; user-select: none !important; }
-  .be-linie { position: absolute; z-index: 2147483002; background: var(--clay); border-radius: var(--radius-pill); pointer-events: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 25%, transparent); }
+  .be-linie { position: absolute; z-index: 2147483002; background: var(--action); border-radius: var(--radius-pill); pointer-events: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 25%, transparent); }
   .be-linie[hidden] { display: none; }
   .be-blockleiste { position: absolute; z-index: 2147482999; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px; max-width: calc(100vw - 16px);
     border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); box-shadow: var(--shadow-md);

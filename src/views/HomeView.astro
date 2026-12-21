@@ -56,7 +56,7 @@ const ICONS = { luft: 'air', zunge: 'tongue-seal', winkel: 'angle-45' } as const
     if (vorlage === 'einstiege') {
       const ein = texteVon(lang, 'startseite', 'einstiege', id);
       const ziel = { profi: url(lang, 'ueber'), ambi: url(lang, 'kurs'), selbst: url(lang, 'kurs', `${erste.nummer}/`) };
-      const ton = { profi: 'clay', ambi: 'brass', selbst: 'air' } as const;
+      const ton = { profi: 'ink', ambi: 'brass', selbst: 'air' } as const;
       return (
         <Block seite="startseite" liste="abschnitte" id={id} aus={aus} tag="section" class="abschnitt" aria-labelledby={id}>
           <div class="wrap">

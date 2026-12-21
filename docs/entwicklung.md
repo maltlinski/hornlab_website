@@ -45,11 +45,11 @@ TanzNetz-Website die Vorlage (Supabase mit Row Level Security, `PUBLIC_SUPABASE_
 Vollständig in [design/system/README.md](../design/system/README.md); Ablauf bei Änderungen in
 [design/README.md](../design/README.md).
 
-- **Nur semantische Tokens** (`--surface`, `--ink-muted`, `--clay`, `--brass-ink` …), nie Rohwerte (`--paper-50`) –
+- **Nur semantische Tokens** (`--surface`, `--ink-muted`, `--action`, `--brass-ink` …), nie Rohwerte (`--paper-50`) –
   `design:check` bricht sonst ab. Abweichungen nur in `src/styles/overrides.css`.
-- **Ruhe vor Reiz:** viel `surface`, wenige Farbflächen. Messing ~10 %, Terrakotta ~5 %, Hellblau höchstens 3 %.
+- **Ruhe vor Reiz:** viel `surface`, wenige Farbflächen. Farben aus dem Logo: Blau (Hauptaktion, Luft) ~10 %, Orange (Horn) ~8 %, dazu das Schwarz der Wortmarke.
 - **Eine Hauptaktion pro Ansicht:** höchstens ein `primary`-Button je Seite (geprüft von `tests/marke.spec.ts`).
-- **Messing ist nie Schrift auf hellem Grund** – dafür `--brass-ink`. Links in `--clay-ink`.
+- **Messing ist nie Schrift auf hellem Grund** – dafür `--brass-ink`. Links in `--action-ink`.
 - **Linien vor Schatten:** Karten auf `surface-raised` mit Haarlinie in `--line`; `shadow-md` nur bei Hover.
 - **Phasen** immer mit Farbe UND Form (PhaseTag, PhaseNav), Namen englisch in beiden Sprachen.
 - **Typografie:** Outfit für Überschriften und Bedienung, Figtree für Lesetext, IBM Plex Mono für Rubriken, Zahlen,
@@ -73,7 +73,7 @@ nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen
 | Weiches Scrollen, Sprungmarken gleiten (`gleitenZu()`), Fokus springt mit | `src/scripts/smooth-scroll.ts` | `LERP` 0,1, `ANKER_DAUER` 1,2 s |
 | Alles zusammen, einmal je Seite aus `Base.astro` | `src/scripts/seite.ts` | – |
 | Auftritt der Köpfe (Startseite, `PageIntro`, Lektion): Rubrik, Titel Wort für Wort, dann der Rest | `src/scripts/auftritt.ts`, `data-kopf-auftritt` / `-vor` / `-titel` / `-folgt` | `AUFTRITT` |
-| Bildfläche der Startseite: Flächen legen sich hin, Ringe breiten sich vom Schallbecher aus | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
+| Bildfläche der Startseite: Raster erscheint, Viertelbögen zeichnen sich vom Schallbecher aus, die Treppe der Naturtöne steigt (Strich über stroke-dashoffset) | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
 | Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
 | Lernpfad füllt sich Station für Station; Luft-Icon im Spür-Moment zeichnet sich | `data-zeichnen` → Klasse `is-in`, CSS in `PathProgress.astro` und `global.css` | duration-slow / duration-explain |
 | Mundraum: Zungenhub, Luftstrom, 45°-Achse; „Noch einmal ansehen“ | `src/scripts/mundraum.ts`, `Mundraum.astro` | duration-explain |

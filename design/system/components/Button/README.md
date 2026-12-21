@@ -4,7 +4,7 @@ Startet eine Handlung; Verb zuerst, Satzanfang groß, kein Ausrufezeichen: „Mi
 
 **Der Verbraucher gibt:** `children` (Beschriftung), `variant`, `size`, optional `icon` und `href` (macht einen Link daraus).
 
-- `primary` (`clay` mit `on-clay`) höchstens einmal pro Ansicht: für das, wofür die Seite da ist.
+- `primary` (`action` mit `on-action`) höchstens einmal pro Ansicht: für das, wofür die Seite da ist.
 - `secondary` (Rand `line-control`) für die zweite Option daneben.
 - `quiet` für Weiterführendes im Text, etwa der Verweis aufs Übungsvideo nach einem Spür-Moment.
 - `size="l"` nur im Hero. Standard ist `m` (`control-m`, 44px Touch-Fläche).

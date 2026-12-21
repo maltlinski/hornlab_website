@@ -1,6 +1,6 @@
 # Icons
 
-24px-Raster, Strich 1,75px, runde Enden und Ecken, eine Farbe: Espresso #2B2420 (`ink`). Auf dunklem Grund die SVG inline einbinden und `stroke` auf `currentColor` setzen.
+24px-Raster, Strich 1,75px, runde Enden und Ecken, eine Farbe: Espresso #1C1C1C (`ink`). Auf dunklem Grund die SVG inline einbinden und `stroke` auf `currentColor` setzen.
 
 Methode:
 - `air.svg`: Luftstrom. Spür-Momente, Physik-Teil, Phase understand.

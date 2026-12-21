@@ -270,7 +270,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   .be-bb:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .be-band__gruppe--block[data-aktiv] .be-band__auswahl { color: var(--ink); }
   .be-merken { display: flex !important; grid-template-columns: none; align-items: center; gap: var(--space-2); color: var(--ink-muted); cursor: pointer; }
-  .be-merken input, .be-f--ja input, .be-siehe input { accent-color: var(--clay); width: 18px; height: 18px; }
+  .be-merken input, .be-f--ja input, .be-siehe input { accent-color: var(--action); width: 18px; height: 18px; }
 
   .be-status { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); justify-content: space-between; padding: var(--space-1) var(--space-4);
     background: var(--surface-raised); border-top: 1px solid var(--line); color: var(--ink-muted); }
@@ -303,7 +303,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   .be-leiste { display: flex; flex-direction: column; min-height: 0; background: var(--surface-raised); border-left: 1px solid var(--line); }
   .be-reiter { display: flex; gap: var(--space-1); padding: var(--space-2) var(--space-3) 0; border-bottom: 1px solid var(--line); }
   .be-reiter button { display: inline-flex; align-items: center; padding: var(--space-2) var(--space-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-muted); cursor: pointer; }
-  .be-reiter button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--clay); }
+  .be-reiter button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--action); }
   .be-reiter button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .be-teil { flex: 1; min-height: 0; overflow: auto; padding: var(--space-4); overscroll-behavior: contain; }
   .be-teil[hidden] { display: none; }
@@ -317,7 +317,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   /* Gruppen und Felder */
   .be-gruppe { border-top: 1px solid var(--line); }
   .be-gruppe__titel, .be-eintrag > summary, .be-technik > summary { padding: var(--space-3) 0; cursor: pointer; list-style-position: outside; }
-  .be-gruppe[open] > .be-gruppe__titel { color: var(--clay-ink); }
+  .be-gruppe[open] > .be-gruppe__titel { color: var(--action-ink); }
   .be-gruppe > :not(summary) { margin-bottom: var(--space-3); }
   .be-gruppe__aktion { padding-top: var(--space-2); }
   .be-eintrag { padding-left: var(--space-3); border-left: 2px solid var(--line); margin-bottom: var(--space-2); }
@@ -328,7 +328,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   .be-video legend { padding: 0 var(--space-1); color: var(--ink-subtle); }
   .be-f { margin: 0 0 var(--space-4); padding-left: var(--space-3); border-left: 3px solid transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
   .be-f--geaendert { border-left-color: var(--brass); }
-  .be-f:focus-within { border-left-color: var(--clay); }
+  .be-f:focus-within { border-left-color: var(--action); }
   .be-f__kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin-bottom: var(--space-1); }
   .be-f__ort, .be-f__still { color: var(--ink-subtle); }
   .be-f__sprache { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: var(--space-2); margin-top: var(--space-1); }
@@ -347,7 +347,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
   .be-siehe { border: 0; padding: 0 0 0 var(--space-3); }
   .be-siehe legend { margin-bottom: var(--space-1); }
   .be-siehe__wahl { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0 var(--space-3) var(--space-1) 0; cursor: pointer; }
-  .be-mini { padding: 0; border: 0; background: none; color: var(--clay-ink); font: 400 13px/20px var(--font-text); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  .be-mini { padding: 0; border: 0; background: none; color: var(--action-ink); font: 400 13px/20px var(--font-text); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
   .be-mini:hover { text-decoration-thickness: 2px; }
   .be-mini--weg { margin: 0 0 var(--space-3); color: var(--danger); }
   .be-mini:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -382,7 +382,7 @@ const daten = jsonImHtml({ dateien, seiten, ziel: bearbeiten, vorhanden, kopfzei
     background: var(--surface-sunken); color: var(--ink-muted); border: 2px dashed var(--line-control); border-radius: inherit; }
   .be-st-buehne--leer .be-st-leer { display: grid; }
   .be-st-buehne--leer .be-st-video { visibility: hidden; }
-  .be-st-buehne--ziel { outline: 3px dashed var(--clay); outline-offset: 3px; }
+  .be-st-buehne--ziel { outline: 3px dashed var(--action); outline-offset: 3px; }
   .be-st-leer .be-st-icon svg { width: 40px; height: 40px; }
   .be-st-knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .be-st-icon { display: inline-grid; place-items: center; }

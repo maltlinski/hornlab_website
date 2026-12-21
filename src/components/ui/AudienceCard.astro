@@ -1,11 +1,11 @@
 ---
 /**
  * AudienceCard (design/system/components/AudienceCard/README.md): einer der drei Einstiege der Startseite.
- * Immer zu dritt, jede Farbe einmal: Profis clay, Ambitionierte brass, Selbstlernende air.
+ * Immer zu dritt, jede Farbe einmal: Profis ink (Schwarz), Ambitionierte brass (Orange), Selbstlernende air (Blau) – die drei Farben des Logos.
  * Die Viertelscheibe oben rechts ist der Schallbecher von der Seite – das einzige Dekor.
  */
 import Icon from './Icon.astro';
-interface Props { tone: 'clay' | 'brass' | 'air'; eyebrow: string; title: string; cta: string; href: string }
+interface Props { tone: 'ink' | 'brass' | 'air'; eyebrow: string; title: string; cta: string; href: string }
 const { tone, eyebrow, title, cta, href } = Astro.props;
 ---
 <a class={`hl-audience hl-audience--${tone}`} href={href} data-einblenden>

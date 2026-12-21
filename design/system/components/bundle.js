@@ -131,7 +131,7 @@
   }
 
   function AudienceCard(props) {
-    var tone = props.tone || 'clay';
+    var tone = props.tone || 'ink';
     var Tag = props.href ? 'a' : 'div';
     var p = { className: cx('hl-audience', 'hl-audience--' + tone, props.className) };
     if (props.href) p.href = props.href;

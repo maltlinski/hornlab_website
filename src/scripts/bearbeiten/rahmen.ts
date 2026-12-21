@@ -67,9 +67,9 @@ export interface Rahmen {
 const STIL = `
   [data-be-text] { cursor: text; border-radius: 2px; transition: outline-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
   ${BEDIENUNG.split(', ').map((s) => `${s} [data-be-text], ${s}[data-be-text]`).join(', ')} { cursor: pointer; }
-  html[data-be-markieren] [data-be-text] { outline: 1px dashed color-mix(in srgb, var(--clay) 55%, transparent); outline-offset: 3px; }
-  [data-be-text]:hover { outline: 1.5px dashed var(--clay) !important; outline-offset: 3px; }
-  [data-be-text][contenteditable] { cursor: text; outline: 2px solid var(--clay) !important; outline-offset: 4px; background: color-mix(in srgb, var(--clay-soft) 45%, transparent); }
+  html[data-be-markieren] [data-be-text] { outline: 1px dashed color-mix(in srgb, var(--action) 55%, transparent); outline-offset: 3px; }
+  [data-be-text]:hover { outline: 1.5px dashed var(--action) !important; outline-offset: 3px; }
+  [data-be-text][contenteditable] { cursor: text; outline: 2px solid var(--action) !important; outline-offset: 4px; background: color-mix(in srgb, var(--action-soft) 45%, transparent); }
   [data-be-text].be-geaendert:not([contenteditable]) { outline: 2px dotted var(--brass-ink) !important; outline-offset: 3px; }
   [data-be-text].be-gezeigt { outline: 3px solid var(--brass) !important; outline-offset: 5px; background: var(--brass-soft); }
   [data-be-text].be-weg { opacity: 0.4; text-decoration: line-through; }

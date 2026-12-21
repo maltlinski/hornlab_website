@@ -22,7 +22,7 @@ design/
 | Textstile (`.display-xl`, `.heading-2`, `.lead`, `.eyebrow` … in `tokens.css`) | überall, wo die Klassen stehen; die Mobilgrößen setzt `src/styles/global.css` mit `clamp()` |
 | Aussehen der Bausteine (`components/bundle.css`) | sofort: die Website bindet die Datei direkt ein (`src/layouts/Base.astro`); nur die Google-Fonts-Zeile darin fällt beim Bauen weg |
 | Icons (`assets/Icons/*.svg`) | sofort (`src/components/ui/Icon.astro` liest die Dateien) |
-| Logo-Zeichen | Pfade stehen in `src/components/ui/Logo.astro` (wie in `bundle.js`) – bei einer neuen Form dort nachziehen; Favicon: `public/favicon.svg` |
+| Logo | Pfade (Striche und Wortmarke) stehen in `src/components/ui/Logo.astro` (wie in `assets/Logos/hornlab-logo.svg`) – bei einer neuen Form dort nachziehen; Favicon: `public/favicon.svg` (wie `hornlab-app-icon-light.svg`) |
 | **Neue** Schriftfamilie | `npm run design:check` meldet es – Schrift einmal in `src/styles/fonts.css` einbinden (wir laden nichts von Google) |
 | Markup der Bausteine (`components/bundle.js`, React) | nicht automatisch: Die Website hat eigene Astro-Bausteine mit denselben Klassen in `src/components/ui/` |
 

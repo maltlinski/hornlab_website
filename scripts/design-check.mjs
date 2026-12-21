@@ -49,7 +49,7 @@ for (const f of siteFiles) defined(readFileSync(f, 'utf8')).forEach((v) => siteV
 const runtime = new Set(['--hl-logo-size']);
 
 // Rohwerte: Stufen wie --paper-50, --brass-500 (nur das Designsystem selbst darf sie benutzen)
-const roh = /^--(paper|stone|sand|espresso|brass|clay|air|teal|crimson)-\d+$/;
+const roh = /^--(paper|stone|fog|graphite|blue|orange|sand|espresso|brass|clay|air|teal|crimson)-\d+$/;
 
 const missing = new Map();
 const rohwerte = new Map();

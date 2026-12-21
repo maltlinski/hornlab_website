@@ -6,6 +6,8 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Lies zuerst `docs/entwicklung.md` (Konventionen, Hausregeln) und `design/system/README.md` (Designsystem).
 - Designsystem in `design/system/` nicht von Hand ändern, sondern `npm run design:import -- <pfad>`. Nur semantische
   Tokens, nie Rohwerte (`design:check` bricht sonst ab); Abweichungen nur in `src/styles/overrides.css`.
+- Farben aus dem Logo: Blau (`action` für die Hauptaktion und Links, `air` für Linien und Luft), Orange (`brass`), Schwarz
+  (`ink`, `surface-inverse`); klar wie eine Vektorgrafik, Striche mit runden Enden. Logo: `src/components/ui/Logo.astro` (Pfade).
 - Bausteine (`src/components/ui/`) nutzen die Klassen `hl-*` aus `design/system/components/bundle.css`; neue Bausteine
   zuerst im Designsystem anlegen.
 - Zweisprachig (de ohne Präfix, en unter /en/): Inhalt in `src/views/`, Seiten in `src/pages/` + `src/pages/en/`.
@@ -17,7 +19,7 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Bewegung: Lenis + GSAP (`src/scripts/`, Einstieg `seite.ts` aus `Base.astro`). Bewegung erklärt, nichts läuft in
   Schleife, `prefers-reduced-motion` schaltet alles ab; Dauern/Kurven aus `bewegung.ts`. Attribute `data-kopf-auftritt`,
   `data-einblenden`, `data-zeichnen`, `data-vorab-aus`. Siehe `docs/entwicklung.md#bewegung`, Test `tests/bewegung.spec.ts`.
-- Lektionsseite (`src/views/LektionView.astro`): Lernansicht mit brauner Leiste links (surface-inverse, im Übungsmodus
+- Lektionsseite (`src/views/LektionView.astro`): Lernansicht mit dunkler Leiste links (surface-inverse, im Übungsmodus
   surface-raised; Videos der Lektion, Marke mit Kerbe, Pfad, Pfeiltasten), rechts je Video ein Panel mit Weiter/Zurück;
   schmal (≤ 960px) wird die Leiste ein Band. Knöpfe `data-phase-knopf`, Panels `data-phase-panel`, Ziele `data-phase-ziel`.
 - Videos: `VideoPlayer.astro` mit mitlaufendem Transkript (wie edX), Verhalten `src/scripts/videoplayer.ts`, Dateien in

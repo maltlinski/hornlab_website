@@ -15,15 +15,15 @@ const STIL = `
   .be-vknopf { position: absolute; z-index: 5; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 12px; border: 0; border-radius: var(--radius-pill); background: var(--surface-inverse); color: var(--ink-inverse);
     font: 500 13px/18px var(--font-text); box-shadow: var(--shadow-md); cursor: pointer; }
-  .be-vknopf:hover { background: var(--clay); color: var(--on-clay); }
+  .be-vknopf:hover { background: var(--action); color: var(--on-action); }
   .be-vknopf:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .be-vknopf svg { width: 16px; height: 16px; }
   [data-be-vort] { position: relative; }
-  .be-vziel { outline: 3px dashed var(--clay) !important; outline-offset: 4px; }
+  .be-vziel { outline: 3px dashed var(--action) !important; outline-offset: 4px; }
   .be-vvorschau { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--surface-sunken); border-radius: inherit; }
   .vp__zeile .vp__satz { cursor: text; border-radius: 2px; }
-  .vp__zeile .vp__satz:hover { outline: 1.5px dashed var(--clay); outline-offset: 2px; }
-  .vp__satz[contenteditable] { outline: 2px solid var(--clay) !important; outline-offset: 3px; background: color-mix(in srgb, var(--clay-soft) 45%, transparent); color: var(--ink); }
+  .vp__zeile .vp__satz:hover { outline: 1.5px dashed var(--action); outline-offset: 2px; }
+  .vp__satz[contenteditable] { outline: 2px solid var(--action) !important; outline-offset: 3px; background: color-mix(in srgb, var(--action-soft) 45%, transparent); color: var(--ink); }
   .vp__satz.be-geaendert:not([contenteditable]) { outline: 2px dotted var(--brass-ink); outline-offset: 2px; }
 `;
 const STIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
