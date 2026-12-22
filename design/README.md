@@ -12,6 +12,7 @@ design/
     components/bundle.css  Stile der Bausteine (hl-*): Logo, Button, PhaseTag, PhaseNav, LessonCard, FeelCue, …
     components/*/README.md Richtlinie je Baustein
     assets/Icons, Logos    SVG-Dateien
+  entwuerfe/               Entwürfe, noch nicht gebaut (interner Bereich: 2026-12-interner-bereich/KONZEPT.md)
 ```
 
 ## Was ändert sich automatisch?

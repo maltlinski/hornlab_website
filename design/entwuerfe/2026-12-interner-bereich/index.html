@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>hornlab – Entwurf interner Bereich</title>
+<link rel="stylesheet" href="../../system/tokens.css">
+<link rel="stylesheet" href="schriften.css">
+<link rel="stylesheet" href="../../system/components/bundle.css">
+<link rel="stylesheet" href="entwurf.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-pfeil" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></symbol>
+  <symbol id="i-haken" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-ton" viewBox="0 0 24 24"><path d="M4 9h5l3-4v14l-3-4H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></symbol>
+  <symbol id="i-heute" viewBox="0 0 24 24"><path d="M4 12h5M12 12h3M18 12h2" stroke-width="4"/></symbol>
+  <symbol id="i-protokoll" viewBox="0 0 24 24"><path d="M6 15v4M12 9v10M18 5v14"/></symbol>
+  <symbol id="i-begleitung" viewBox="0 0 24 24"><path d="M4 6h16v10h-9l-4 4v-4H4z"/></symbol>
+  <symbol id="i-kurs" viewBox="0 0 24 24"><circle cx="7" cy="5.5" r="2"/><circle cx="7" cy="18.5" r="2"/><path d="M7 7.5v9M12 5.5h8M12 18.5h8"/></symbol>
+  <symbol id="i-konto" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-4 3.3-6 7-6s6.4 2 7 6"/></symbol>
+  <symbol id="i-aufnahme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 11l5-3v8l-5-3"/></symbol>
+  <symbol id="i-nochmal" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4.5v4h4"/></symbol>
+  <symbol id="i-warten" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-stopp" viewBox="0 0 24 24"><path d="M12 7v6M12 16.5v.2"/><circle cx="12" cy="12" r="8.5"/></symbol>
+  <symbol id="i-spiegel" viewBox="0 0 24 24"><path d="M5 5v14M5 5h14M6 6l11 11"/><circle cx="17" cy="17" r="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
+  <symbol id="i-kreuz" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+
+<div class="rahmen" id="rahmen">
+
+<!-- Leiste links: dieselbe schwarze Fläche wie in der Lektion, mit dem Lernpfad -->
+<aside class="leiste">
+  <a class="leiste__logo" href="#heute" data-logo aria-label="hornlab, zu Heute"></a>
+
+  <nav class="leiste__nav nur-teil" aria-label="Interner Bereich">
+    <a href="#heute"><svg class="i"><use href="#i-heute"/></svg>Heute</a>
+    <a href="#kurs" class="nur-schmal"><svg class="i"><use href="#i-kurs"/></svg>Kurs</a>
+    <a href="#protokoll"><svg class="i"><use href="#i-protokoll"/></svg>Protokoll</a>
+    <a href="#begleitung"><svg class="i"><use href="#i-begleitung"/></svg>Begleitung<span class="punkt"><span class="sr">1 neue Rückmeldung</span></span></a>
+  </nav>
+  <nav class="leiste__nav nur-team" aria-label="Team">
+    <a href="#team"><svg class="i"><use href="#i-begleitung"/></svg>Rückmeldungen</a>
+    <a href="#personen"><svg class="i"><use href="#i-konto"/></svg>Teilnehmende</a>
+  </nav>
+
+  <div class="leiste__pfad nur-teil">
+    <h2>Dein Lernpfad</h2>
+    <ol class="pfad">
+      <li class="fertig"><a href="#kurs"><span class="pfad__knoten"><svg class="i"><use href="#i-haken"/></svg></span><span><b>Physik des Tons</b><small>Erledigt</small></span></a></li>
+      <li class="jetzt"><a href="#kurs"><span class="pfad__knoten"></span><span><b>Zungendichtung</b><small>3 von 4 Videos gesehen</small></span></a></li>
+      <li class="zu"><span class="pfad__zeile"><span class="pfad__knoten"><svg class="i"><use href="#i-schloss"/></svg></span><b>Luftgeschwindigkeit</b></span></li>
+      <li class="zu"><span class="pfad__zeile"><span class="pfad__knoten"><svg class="i"><use href="#i-schloss"/></svg></span><b>45°-Achse</b></span></li>
+      <li class="zu"><span class="pfad__zeile"><span class="pfad__knoten"><svg class="i"><use href="#i-schloss"/></svg></span><b>Naturtöne</b></span></li>
+      <li class="zu"><span class="pfad__zeile"><span class="pfad__knoten"><svg class="i"><use href="#i-schloss"/></svg></span><b>Passive Membran</b></span></li>
+    </ol>
+  </div>
+
+  <div class="leiste__fuss">
+    <a href="#konto" class="nur-teil konto-link"><svg class="i"><use href="#i-konto"/></svg><span class="konto-link__wort">Konto</span></a>
+    <div class="ansicht" role="group" aria-label="Ansicht im Entwurf">
+      <button type="button" data-ansicht="teil" aria-pressed="true">Teilnehmende</button>
+      <button type="button" data-ansicht="team" aria-pressed="false">Team</button>
+    </div>
+  </div>
+</aside>
+
+<main id="inhalt" tabindex="-1">
+
+<!-- ================= Heute ================= -->
+<section class="seite" id="s-heute">
+  <header class="kopf">
+    <p class="kopf__datum">Dienstag, 22. Dezember</p>
+    <h1 id="heute-titel">Drei Übungen, 12 Minuten</h1>
+  </header>
+
+  <div class="plan">
+    <div class="strich" id="strich" role="img"></div>
+    <ol class="inhaltsliste" id="inhaltsliste"></ol>
+    <p class="pausen-hinweis" id="pause" hidden>Kein Üben heute, auch nicht ohne Horn. Dein Lernpfad wartet, dir geht nichts verloren. Hält der Schmerz an, lass ihn ärztlich abklären.</p>
+    <div class="plan__fuss">
+      <a class="hl-btn hl-btn--primary hl-btn--l" id="los" href="#ueben">Üben beginnen <svg class="i"><use href="#i-play"/></svg></a>
+      <fieldset class="wahl">
+        <legend>Mein Ansatz ist</legend>
+        <label><input type="radio" name="ansatz" value="frisch" checked><span>frisch</span></label>
+        <label><input type="radio" name="ansatz" value="muede"><span>müde</span></label>
+        <label><input type="radio" name="ansatz" value="weh"><span>tut weh</span></label>
+      </fieldset>
+      <fieldset class="wahl" id="zeitwahl">
+        <legend>Ich habe</legend>
+        <label><input type="radio" name="zeit" value="5"><span>5 min</span></label>
+        <label><input type="radio" name="zeit" value="12" checked><span>12 min</span></label>
+        <label><input type="radio" name="zeit" value="20"><span>20 min</span></label>
+      </fieldset>
+      <label class="schalter" id="dienstwahl"><input type="checkbox" id="dienst"><span class="schalter__bahn"></span><span>Heute Probe oder Konzert<small>Dann nur Übungen ohne Horn</small></span></label>
+    </div>
+  </div>
+
+  <div class="zwei">
+    <section class="rueck">
+      <h2>Rückmeldung zu deiner Aufnahme</h2>
+      <blockquote>„Bei 0:18 löst sich links die Dichtung, sobald du schneller wirst. Halte die schnelle Stufe diese Woche kurz.“</blockquote>
+      <p class="leise">Deine Betreuung, gestern. Der Plan oben ist schon angepasst.</p>
+      <a class="textlink" href="#begleitung">Stelle in der Aufnahme ansehen</a>
+    </section>
+    <section>
+      <h2>Letzte zwei Wochen</h2>
+      <div id="tage" class="tage"></div>
+      <p class="leise" id="tage-text"></p>
+    </section>
+  </div>
+</section>
+
+<!-- ================= Üben ================= -->
+<section class="seite ueben" id="s-ueben" data-theme="dark">
+  <div class="ueben__kopf">
+    <div class="fortschritt" id="fortschritt" role="img"></div>
+    <a class="hl-btn hl-btn--quiet hl-btn--s" href="#heute"><svg class="i"><use href="#i-kreuz"/></svg> Beenden</a>
+  </div>
+
+  <div id="uebung">
+    <div class="ueben__titel">
+      <h1 id="u-titel"></h1>
+      <p id="u-rest" class="ueben__rest"></p>
+    </div>
+    <div class="buehne">
+      <div class="buehne__wort"><p id="u-wort" aria-live="polite"></p><p id="u-sek" aria-hidden="true"></p></div>
+      <svg id="u-kurve" viewBox="0 0 960 250" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="buehne__achse" id="u-achse"></p>
+    </div>
+    <p class="ueben__hinweis" id="u-hinweis"></p>
+    <div class="ueben__video spiegel" id="u-spiegel" hidden>
+      <svg viewBox="0 0 240 200" role="img" aria-label="Kieferspiegel: Der Punkt folgt deinem Kiefer, die Linie zeigt den 45-Grad-Winkel">
+        <path d="M44 30L196 182" class="sp-ziel"/><path d="M44 30H214M44 30V190" class="sp-achse"/><circle id="sp-punkt" cx="44" cy="30" r="15" class="sp-punkt"/>
+        <text x="214" y="20" text-anchor="end">nach vorne</text><text x="56" y="190">nach unten</text></svg>
+      <p>Dein Kiefer folgt der Linie.<small>Das Bild bleibt auf deinem Gerät.</small></p></div>
+    <div class="ueben__video" id="u-video" hidden><img alt="Standbild des Übungsvideos" id="u-poster"></div>
+    <div class="tasten">
+      <button type="button" class="taste taste--gross" id="t-pause"><svg class="i"><use href="#i-pause"/></svg><span>Pause</span></button>
+      <button type="button" class="taste" id="t-neu"><svg class="i"><use href="#i-nochmal"/></svg><span>Von vorn</span></button>
+      <button type="button" class="taste" id="t-video" aria-pressed="false"><svg class="i"><use href="#i-video"/></svg><span>Video</span></button>
+      <button type="button" class="taste" id="t-spiegel" aria-pressed="false"><svg class="i"><use href="#i-spiegel"/></svg><span>Spiegel</span></button>
+      <button type="button" class="taste" id="t-ton" aria-pressed="false"><svg class="i"><use href="#i-ton"/></svg><span>Ton f¹</span></button>
+      <button type="button" class="taste" id="t-auf" aria-pressed="false"><svg class="i"><use href="#i-aufnahme"/></svg><span>Aufnehmen</span></button>
+      <button type="button" class="taste taste--weiter" id="t-weiter"><span>Weiter</span><svg class="i"><use href="#i-pfeil"/></svg></button>
+    </div>
+  </div>
+
+  <form id="abschluss" class="abschluss" hidden>
+    <h1>Wie war die Dichtung heute?</h1>
+    <fieldset class="gefuehl">
+      <legend class="sr">Dichtung</legend>
+      <label><input type="radio" name="gef" value="Blieb zu" required><span><i class="dicht dicht--3"></i>Blieb zu</span></label>
+      <label><input type="radio" name="gef" value="Mal zu, mal offen"><span><i class="dicht dicht--2"></i>Mal zu, mal offen</span></label>
+      <label><input type="radio" name="gef" value="Noch nicht gefunden"><span><i class="dicht dicht--1"></i>Noch nicht gefunden</span></label>
+    </fieldset>
+    <label class="feld">Was ist dir aufgefallen?
+      <textarea id="notiz" rows="3" placeholder="Zum Beispiel: links dichter als rechts"></textarea></label>
+    <label class="schalter schalter--weh"><input type="checkbox" id="weh"><span class="schalter__bahn"></span><span>Etwas tut weh oder fühlt sich taub an</span></label>
+    <div class="warnung" id="warnung" hidden><svg class="i"><use href="#i-stopp"/></svg><p>Mach heute Schluss. Deine Betreuung bekommt eine Nachricht, und die nächsten Tage sind ohne Horn geplant. Bleibt der Schmerz, lass ihn ärztlich abklären.</p></div>
+    <button class="hl-btn hl-btn--primary hl-btn--l">Im Protokoll speichern</button>
+  </form>
+</section>
+
+<!-- ================= Kurs ================= -->
+<section class="seite" id="s-kurs">
+  <header class="kopf">
+    <p class="kopf__datum">Lektion 01, seit 4 Wochen</p>
+    <h1>Die Zungendichtung</h1>
+    <p class="kopf__lead">Ohne Dichtung kein konstanter Druck im Mundraum.</p>
+  </header>
+  <ul class="videos">
+    <li><a href="#ueben"><img alt="" data-poster="01-1"><span class="hl-phase hl-phase--understand"><i class="hl-glyph hl-glyph--understand"></i>understand</span><b>Warum der Ton nicht von der Lippe kommt</b><small class="ok"><svg class="i"><use href="#i-haken"/></svg>Gesehen</small></a></li>
+    <li><a href="#ueben"><img alt="" data-poster="01-2"><span class="hl-phase hl-phase--explore"><i class="hl-glyph hl-glyph--explore"></i>explore</span><b>Die Dichtung finden</b><small class="ok"><svg class="i"><use href="#i-haken"/></svg>Gesehen</small></a></li>
+    <li><a href="#ueben"><img alt="" data-poster="01-3"><span class="hl-phase hl-phase--train"><i class="hl-glyph hl-glyph--train"></i>train</span><b>Dichtung halten, Luft bewegen</b><small>14-mal geübt</small></a></li>
+    <li><a href="#ueben"><img alt="" data-poster="01-4"><span class="hl-phase hl-phase--apply"><i class="hl-glyph hl-glyph--apply"></i>apply</span><b>Mit Dichtung am Horn</b><small>Noch nicht gesehen</small></a></li>
+  </ul>
+  <section class="suche" role="search">
+    <h2><label for="suche">Wo war das noch mal?</label></h2>
+    <div class="suche__feld"><svg class="i"><use href="#i-suche"/></svg><input id="suche" type="search" placeholder="Zum Beispiel: Dichtung, Backenzähne, schneller" autocomplete="off"></div>
+    <ol id="treffer" class="treffer" aria-live="polite"></ol>
+  </section>
+  <section class="frei">
+    <h2>Was noch fehlt bis Lektion 02</h2>
+    <ul class="haken">
+      <li class="ok"><svg class="i"><use href="#i-haken"/></svg><span>Übungsvideo an zehn Tagen geübt</span></li>
+      <li><span class="offen"></span><span>Video „Mit Dichtung am Horn“ ansehen</span></li>
+      <li><span class="offen"></span><span>Dichtung an drei Tagen „Blieb zu“<small>Bisher zwei</small></span></li>
+    </ul>
+    <p class="leise">Fühlt es sich früher sicher an, kann deine Betreuung die nächste Lektion von Hand öffnen.</p>
+  </section>
+</section>
+
+<!-- ================= Protokoll ================= -->
+<section class="seite" id="s-protokoll">
+  <header class="kopf">
+    <h1>Dein Protokoll</h1>
+    <p class="kopf__lead">Was du geübt und gespürt hast. Nur du siehst es, bis du etwas freigibst.</p>
+  </header>
+
+  <section class="umfang">
+    <div class="umfang__text">
+      <h2>Tonumfang ohne Druck</h2>
+      <p>Nach einer Umstellung kann der Umfang erst kleiner werden. Hier siehst du, wie er sich vom Nullpunkt aus verändert.</p>
+      <ul class="legende">
+        <li><i style="background:var(--air)"></i>Über dem Nullpunkt, die Zunge hebt sich</li>
+        <li><i style="background:var(--brass)"></i>Unter dem Nullpunkt, der Kiefer öffnet sich</li>
+      </ul>
+      <button type="button" class="hl-btn hl-btn--secondary" id="messen">Neu messen</button>
+      <p class="leise" id="messen-text">Einmal pro Woche, zuletzt am Freitag</p>
+    </div>
+    <figure><div id="umfang"></div>
+      <figcaption class="sr" id="umfang-text"></figcaption></figure>
+  </section>
+
+  <section>
+    <div class="zeile"><h2>Damals und heute</h2><p class="leise">Dieselbe Übung, gleicher Ton</p></div>
+    <div class="vergleich">
+      <div class="spur"><button type="button" class="rund" aria-label="Aufnahme vom Start abspielen"><svg class="i"><use href="#i-play"/></svg></button><div class="welle" data-welle="1"></div><p>Zu Beginn<small>24. November, 0:42</small></p></div>
+      <div class="spur"><button type="button" class="rund" aria-label="Aufnahme von gestern abspielen"><svg class="i"><use href="#i-play"/></svg></button><div class="welle" data-welle="2"></div><p>Gestern<small>21. Dezember, 0:42</small></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Einträge</h2>
+    <ol class="eintraege" id="eintraege">
+      <li><time>Mo 21.12.</time><span class="dauer">12 min</span><p>Mal zu, mal offen<small>Links dichter als rechts. Beim schnellen Ausatmen geht sie auf.</small></p><i class="dicht dicht--2"></i><span class="teilt">Aufnahme geteilt</span></li>
+      <li><time>So 20.12.</time><span class="dauer">15 min</span><p>Blieb zu<small>Im Liegen geübt, das ging leichter.</small></p><i class="dicht dicht--3"></i><span></span></li>
+      <li><time>Sa 19.12.</time><span class="dauer">12 min</span><p>Blieb zu<small>Vor dem Konzert, ohne Horn.</small></p><i class="dicht dicht--3"></i><span></span></li>
+      <li><time>Do 17.12.</time><span class="dauer">12 min</span><p>Mal zu, mal offen</p><i class="dicht dicht--2"></i><span></span></li>
+      <li><time>Mi 16.12.</time><span class="dauer">8 min</span><p>Noch nicht gefunden<small>Müde nach der Probe.</small></p><i class="dicht dicht--1"></i><span></span></li>
+    </ol>
+  </section>
+</section>
+
+<!-- ================= Begleitung ================= -->
+<section class="seite" id="s-begleitung">
+  <header class="kopf">
+    <h1>Deine Begleitung</h1>
+    <p class="kopf__lead">Du schickst eine kurze Aufnahme mit einer Frage, deine Betreuung antwortet an der Stelle, um die es geht.</p>
+  </header>
+
+  <section class="sichtung">
+    <div class="sichtung__bild">
+      <svg viewBox="0 0 640 360" role="img" aria-label="Aufnahme von der Seite: Zunge, Kiefer und Mundstück">
+        <rect width="640" height="360" fill="var(--surface-inverse)"/>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M150 336V270C96 238 92 116 196 74c84-34 176 4 196 78l28 46-24 14 4 18" stroke="var(--ink-inverse)" stroke-width="5"/>
+          <path d="M396 262l-4 26c-4 18-24 20-60 14v34" stroke="var(--ink-inverse)" stroke-width="5"/>
+          <path d="M252 262c14-46 62-66 126-32" stroke="var(--air)" stroke-width="16"/>
+          <path d="M410 224c14 16 30 23 54 23h144M410 270c14-16 30-23 54-23" stroke="var(--brass)" stroke-width="12"/>
+        </g>
+        <circle id="marke" cx="270" cy="232" r="26" fill="none" stroke="var(--ink-inverse)" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>
+      </svg>
+      <div class="zeitleiste">
+        <div class="zeitleiste__bahn"><span id="kopf-pos"></span>
+          <button type="button" style="left:13%" data-stelle="0"><span class="sr">Anmerkung bei </span>0:06</button>
+          <button type="button" style="left:40%" data-stelle="1"><span class="sr">Anmerkung bei </span>0:18</button>
+          <button type="button" style="left:78%" data-stelle="2"><span class="sr">Anmerkung bei </span>0:35</button>
+        </div>
+      </div>
+    </div>
+    <ol class="anmerkungen" id="anmerkungen">
+      <li><button type="button" data-stelle="0"><b>0:06</b><span>Die Zungenränder liegen gut an. Genau so.</span></button></li>
+      <li><button type="button" data-stelle="1"><b>0:18</b><span>Hier löst sich links die Dichtung, sobald du schneller wirst. Halte die schnelle Stufe diese Woche kurz.</span></button></li>
+      <li><button type="button" data-stelle="2"><b>0:35</b><span>Der Kiefer schiebt nach vorne unten, das passt zum Winkel.</span></button></li>
+      <li class="antwort"><label for="antwort" class="sr">Antwort</label><input id="antwort" placeholder="Rückfrage schreiben"><button type="button" class="hl-btn hl-btn--secondary hl-btn--s" id="senden">Senden</button></li>
+    </ol>
+  </section>
+
+  <div class="zwei">
+    <section>
+      <h2>Neue Aufnahme</h2>
+      <p>Schick eine, wenn du eine Frage hast. Diesen Monat hast du noch drei, die Antwort kommt innerhalb von zwei Werktagen.</p>
+      <label class="feld feld--klein">Worauf soll deine Betreuung achten?<input id="frage" placeholder="Zum Beispiel: Bleibt der Kiefer im Winkel?"></label>
+      <ul class="haken haken--klein">
+        <li><span class="strichlein"></span><span>Von der Seite, Mundstück und Kiefer im Bild</span></li>
+        <li><span class="strichlein"></span><span>Fenster vor dir, nicht hinter dir</span></li>
+        <li><span class="strichlein"></span><span>Höchstens eine Minute</span></li>
+      </ul>
+      <a class="hl-btn hl-btn--primary" href="#ueben">Aufnahme machen</a>
+    </section>
+    <section>
+      <h2>Termin und Freigabe</h2>
+      <dl class="liste">
+        <div><dt>Videogespräch</dt><dd>Donnerstag, 7. Januar, 18:30 Uhr, 30 min</dd></div>
+        <div><dt>Deine Betreuung sieht</dt><dd>Geteilte Aufnahmen und Übungstage, keine Notizen</dd></div>
+      </dl>
+      <a class="textlink" href="#konto">Freigaben ändern</a>
+    </section>
+  </div>
+</section>
+
+<!-- ================= Konto ================= -->
+<section class="seite" id="s-konto">
+  <header class="kopf"><h1>Konto</h1></header>
+  <dl class="liste liste--weit">
+    <div><dt>Zugang</dt><dd>Kurs mit Begleitung, bis 30. Juni 2027<small>Verlängert sich nicht von selbst</small></dd></div>
+    <div><dt>Erinnerung</dt><dd><label class="schalter"><input type="checkbox" checked><span class="schalter__bahn"></span><span>Um 18:00 Uhr, nur wenn ich noch nicht geübt habe</span></label></dd></div>
+    <div><dt>Meine Betreuung sieht</dt><dd class="stapel">
+      <label class="schalter"><input type="checkbox" checked><span class="schalter__bahn"></span><span>Übungstage und Tonumfang</span></label>
+      <label class="schalter"><input type="checkbox"><span class="schalter__bahn"></span><span>Notizen im Protokoll</span></label>
+      <span class="leise">Aufnahmen gibst du einzeln frei.</span></dd></div>
+    <div><dt>Sprache</dt><dd><fieldset class="wahl"><legend class="sr">Sprache</legend><label><input type="radio" name="spr" checked><span>Deutsch</span></label><label><input type="radio" name="spr"><span>English</span></label></fieldset></dd></div>
+    <div><dt>Meine Daten</dt><dd class="reihe"><button type="button" class="hl-btn hl-btn--secondary hl-btn--s">Protokoll und Aufnahmen herunterladen</button><button type="button" class="hl-btn hl-btn--quiet hl-btn--s rot">Konto löschen</button></dd></div>
+  </dl>
+</section>
+
+<!-- ================= Team ================= -->
+<section class="seite" id="s-team">
+  <header class="kopf"><h1>Drei Aufnahmen warten</h1><p class="kopf__lead">Die älteste zuerst. Schmerzmeldungen stehen immer oben.</p></header>
+  <ul class="warten">
+    <li class="warten--weh"><svg class="i"><use href="#i-stopp"/></svg><div><b>Person A hat Schmerzen gemeldet</b><p>Lektion 01, gestern nach „Mit Dichtung am Horn“. Die nächsten drei Tage sind ohne Horn geplant.</p></div><button type="button" class="hl-btn hl-btn--secondary">Nachricht schreiben</button></li>
+    <li><svg class="i"><use href="#i-video"/></svg><div><b>Person B, Dichtung halten, Luft bewegen</b><p>Wartet seit 2 Tagen. Frage: „Ist die Zunge zu weit vorne?“</p></div><button type="button" class="hl-btn hl-btn--primary">Ansehen und antworten</button></li>
+    <li><svg class="i"><use href="#i-video"/></svg><div><b>Person C, Die Dichtung finden</b><p>Wartet seit gestern.</p></div><button type="button" class="hl-btn hl-btn--secondary">Ansehen und antworten</button></li>
+    <li><svg class="i"><use href="#i-video"/></svg><div><b>Person D, Ein Ton, lang gehalten</b><p>Seit heute Morgen. Erste Aufnahme.</p></div><button type="button" class="hl-btn hl-btn--secondary">Ansehen und antworten</button></li>
+  </ul>
+</section>
+
+<section class="seite" id="s-personen">
+  <header class="kopf"><h1>Teilnehmende</h1><p class="kopf__lead">Sichtbar ist nur, was jede Person freigegeben hat.</p></header>
+  <div class="tabelle" tabindex="0" role="region" aria-label="Teilnehmende"><table>
+    <thead><tr><th>Name</th><th>Lektion</th><th>Letzte zwei Wochen</th><th>Zuletzt</th><th>Zugang</th></tr></thead>
+    <tbody id="personen"></tbody>
+  </table></div>
+</section>
+
+</main>
+</div>
+<script src="stellen.js"></script>
+<script src="entwurf.js"></script>
+</body>
+</html>

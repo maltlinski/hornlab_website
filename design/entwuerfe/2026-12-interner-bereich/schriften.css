@@ -1,0 +1,5 @@
+/* Schriften wie auf der Website (src/styles/fonts.css), hier nur „latin“ */
+@font-face { font-family: 'Outfit'; src: url('../../../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; }
+@font-face { font-family: 'Figtree'; src: url('../../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 300 900; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
