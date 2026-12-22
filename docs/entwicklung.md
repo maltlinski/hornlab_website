@@ -24,9 +24,10 @@ Das Gerüst stammt aus der Website des TanzNetzDresden e.V. und folgt denselben 
 Übernommen und angepasst: der Website-Editor („Seite bearbeiten“), hier ohne Anmeldung und ohne Supabase, siehe
 [bearbeiten.md](bearbeiten.md).
 
-Bewusst **nicht** übernommen (noch nicht nötig): Supabase und interner Bereich, Redaktion, News, Kalender,
-Einwilligung für externe Dienste. Kommt ein Login für den Kurs, ist der interne Bereich der
-TanzNetz-Website die Vorlage (Supabase mit Row Level Security, `PUBLIC_SUPABASE_*` im `env`-Schema).
+Der Übungsraum (interner Bereich) ist für hornlab neu entworfen; Konten über Supabase sind vorbereitet und noch aus,
+siehe [intern.md](intern.md).
+
+Bewusst **nicht** übernommen (noch nicht nötig): Redaktion, News, Kalender, Einwilligung für externe Dienste.
 
 ## Grundsätze
 

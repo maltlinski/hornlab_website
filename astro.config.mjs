@@ -26,8 +26,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'ignore',
-  // der Website-Editor (/bearbeiten/) gehört nicht in die Suchmaschinen
-  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') && !page.includes('/bearbeiten/') })],
+  // Website-Editor (/bearbeiten/) und Übungsraum (/intern/, /en/practice/) gehören nicht in die Suchmaschinen
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') && !/\/(bearbeiten|intern|en\/practice)\//.test(page) })],
   // Seiten schon beim Überfahren oder Antippen eines Links holen: der Wechsel fühlt sich sofort an
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Deutsch ohne Präfix (/kurs/), Englisch unter /en/ (/en/course/)

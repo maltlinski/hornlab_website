@@ -5,6 +5,7 @@ import PageIntro from '../components/sections/PageIntro.astro';
 import { getLang } from '../lib/i18n';
 import { texte } from '../lib/texte';
 import { gestaltung } from '../settings/gestaltung';
+import { kontoAktiv } from '../settings/konto';
 
 interface Props { seite: 'impressum' | 'datenschutz' }
 const { seite } = Astro.props;
@@ -28,6 +29,8 @@ const k = seite === 'impressum' ? imp : ds;
       ) : (
         <>
           <p>{ds.text1}</p>
+          {/* gilt nur, solange es keine Konten gibt; mit Konten gehört hierher die vollständige Erklärung (docs/intern.md) */}
+          {!kontoAktiv && <p>{ds.text_uebungsraum}</p>}
           <p>{ds.text2}</p>
         </>
       )}

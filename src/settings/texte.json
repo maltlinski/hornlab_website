@@ -33,9 +33,9 @@
             "de": "Über uns",
             "en": "About"
           },
-          "anmelden": {
-            "de": "Anmelden",
-            "en": "Sign in"
+          "uebungsraum": {
+            "de": "Übungsraum",
+            "en": "Practice room"
           },
           "menue": {
             "de": "Menü",
@@ -670,6 +670,455 @@
       }
     }
   },
+  "intern": {
+    "titel": "Übungsraum",
+    "abschnitte": {
+      "leiste": {
+        "texte": {
+          "heute": {
+            "de": "Heute",
+            "en": "Today"
+          },
+          "kurs": {
+            "de": "Kurs",
+            "en": "Course"
+          },
+          "protokoll": {
+            "de": "Protokoll",
+            "en": "Log"
+          },
+          "konto": {
+            "de": "Konto",
+            "en": "Account"
+          },
+          "pfad": {
+            "de": "Dein Lernpfad",
+            "en": "Your learning path"
+          },
+          "hier": {
+            "de": "Hier übst du",
+            "en": "You practise here"
+          },
+          "ohne_skript": {
+            "de": "Der Übungsraum braucht JavaScript. Die Lektionen im Kurs gehen auch ohne.",
+            "en": "The practice room needs JavaScript. The lessons in the course work without it."
+          },
+          "laden_fehler": {
+            "de": "Dein Protokoll lässt sich gerade nicht laden. Prüf die Verbindung und lade die Seite neu.",
+            "en": "Your log cannot be loaded right now. Check your connection and reload the page."
+          }
+        }
+      },
+      "heute": {
+        "texte": {
+          "seite": {
+            "de": "Heute",
+            "en": "Today"
+          },
+          "titel": {
+            "de": "{uebungen} Übungen in {minuten} Minuten",
+            "en": "{uebungen} exercises in {minuten} minutes"
+          },
+          "pause_titel": {
+            "de": "Heute Pause",
+            "en": "Rest today"
+          },
+          "pause_text": {
+            "de": "Kein Üben heute, auch nicht ohne Horn. Dein Lernpfad wartet, dir geht nichts verloren. Hält der Schmerz an, lass ihn ärztlich abklären.",
+            "en": "No practice today, not even without the horn. Your learning path waits, you lose nothing. If the pain persists, have it checked by a doctor."
+          },
+          "schon_geuebt": {
+            "de": "Heute schon {minuten} Minuten geübt",
+            "en": "{minuten} minutes practised today"
+          },
+          "schonen": {
+            "de": "Am {am} hast du Schmerzen notiert. Bis {bis} steht das Horn nicht im Plan. Hält der Schmerz an, lass ihn ärztlich abklären.",
+            "en": "You noted pain on {am}. The horn stays out of the plan until {bis}. If the pain persists, have it checked by a doctor."
+          },
+          "beginnen": {
+            "de": "Üben beginnen",
+            "en": "Start practising"
+          },
+          "festhalten": {
+            "de": "Im Protokoll festhalten",
+            "en": "Note it in the log"
+          },
+          "ansehen": {
+            "de": "Protokoll ansehen",
+            "en": "View the log"
+          },
+          "ansatz": {
+            "de": "Mein Ansatz ist",
+            "en": "My embouchure is"
+          },
+          "frisch": {
+            "de": "frisch",
+            "en": "fresh"
+          },
+          "muede": {
+            "de": "müde",
+            "en": "tired"
+          },
+          "weh": {
+            "de": "tut weh",
+            "en": "hurting"
+          },
+          "zeit": {
+            "de": "Ich habe",
+            "en": "I have"
+          },
+          "min": {
+            "de": "{n} min",
+            "en": "{n} min"
+          },
+          "lektion": {
+            "de": "Lektion",
+            "en": "Lesson"
+          },
+          "dienst": {
+            "de": "Heute Probe oder Konzert",
+            "en": "Rehearsal or concert today"
+          },
+          "dienst_text": {
+            "de": "Dann nur Übungen ohne Horn",
+            "en": "Then only exercises without the horn"
+          },
+          "mit_horn": {
+            "de": "Mit Horn",
+            "en": "With the horn"
+          },
+          "ohne_horn": {
+            "de": "Ohne Horn",
+            "en": "Without the horn"
+          },
+          "wiederholung": {
+            "de": "aus Lektion {n}",
+            "en": "from lesson {n}"
+          },
+          "wochen": {
+            "de": "Letzte zwei Wochen",
+            "en": "Last two weeks"
+          },
+          "wochen_text": {
+            "de": "An {tage} von 14 Tagen geübt. Pausen gehören dazu.",
+            "en": "Practised on {tage} of 14 days. Rest days are part of it."
+          },
+          "wochen_leer": {
+            "de": "Hier siehst du bald, an welchen Tagen du geübt hast.",
+            "en": "You will soon see here on which days you practised."
+          },
+          "zuletzt": {
+            "de": "Zuletzt notiert",
+            "en": "Last note"
+          },
+          "zuletzt_leer": {
+            "de": "Nach dem Üben notierst du kurz, was du gespürt hast. Beim nächsten Mal steht es hier.",
+            "en": "After practising you briefly note what you felt. Next time you will find it here."
+          }
+        }
+      },
+      "ueben": {
+        "texte": {
+          "seite": {
+            "de": "Üben",
+            "en": "Practise"
+          },
+          "beenden": {
+            "de": "Beenden",
+            "en": "Finish"
+          },
+          "noch": {
+            "de": "noch {zeit}",
+            "en": "{zeit} left"
+          },
+          "gleich": {
+            "de": "Gleich",
+            "en": "Get ready"
+          },
+          "achse": {
+            "de": "Höhe der Linie: Luftgeschwindigkeit",
+            "en": "Height of the line: air speed"
+          },
+          "pause": {
+            "de": "Pause",
+            "en": "Pause"
+          },
+          "fortsetzen": {
+            "de": "Fortsetzen",
+            "en": "Resume"
+          },
+          "von_vorn": {
+            "de": "Von vorn",
+            "en": "Restart"
+          },
+          "video": {
+            "de": "Video",
+            "en": "Video"
+          },
+          "weiter": {
+            "de": "Weiter",
+            "en": "Next"
+          },
+          "fertig": {
+            "de": "Fertig",
+            "en": "Done"
+          }
+        }
+      },
+      "abschluss": {
+        "texte": {
+          "pause_titel": {
+            "de": "Was tut weh?",
+            "en": "What hurts?"
+          },
+          "notiz": {
+            "de": "Was ist dir aufgefallen?",
+            "en": "What did you notice?"
+          },
+          "beispiel_schmerz": {
+            "de": "Zum Beispiel: Oberlippe links, seit gestern",
+            "en": "For example: upper lip on the left, since yesterday"
+          },
+          "schmerz": {
+            "de": "Etwas tut weh oder fühlt sich taub an",
+            "en": "Something hurts or feels numb"
+          },
+          "schmerz_text": {
+            "de": "Mach heute Schluss. Die nächsten {tage} Tage steht das Horn nicht im Plan. Hält der Schmerz an, lass ihn ärztlich abklären.",
+            "en": "Stop for today. The horn stays out of the plan for the next {tage} days. If the pain persists, have it checked by a doctor."
+          },
+          "speichern": {
+            "de": "Im Protokoll speichern",
+            "en": "Save to the log"
+          },
+          "verwerfen": {
+            "de": "Ohne Speichern beenden",
+            "en": "Finish without saving"
+          },
+          "einwilligung": {
+            "de": "Ich willige ein, dass hornlab meine Einträge in meinem Konto speichert, auch Angaben zu Schmerzen und zu meinem Ansatz. Das sind Gesundheitsdaten. Unter „Konto“ kann ich das jederzeit widerrufen, dann werden sie gelöscht.",
+            "en": "I consent to hornlab storing my entries in my account, including information about pain and my embouchure. This is health data. I can withdraw this at any time under “Account”; the entries are then deleted."
+          },
+          "fehler": {
+            "de": "Das Speichern hat nicht geklappt. Deine Angaben stehen noch hier, versuch es noch einmal.",
+            "en": "Saving did not work. Your input is still here, please try again."
+          }
+        }
+      },
+      "protokoll": {
+        "texte": {
+          "titel": {
+            "de": "Dein Protokoll",
+            "en": "Your log"
+          },
+          "lead_browser": {
+            "de": "Was du geübt und gespürt hast. Es liegt nur in diesem Browser.",
+            "en": "What you practised and felt. It is stored only in this browser."
+          },
+          "lead_konto": {
+            "de": "Was du geübt und gespürt hast. Andere Teilnehmende sehen es nicht.",
+            "en": "What you practised and felt. Other participants cannot see it."
+          },
+          "eintraege": {
+            "de": "Einträge",
+            "en": "Entries"
+          },
+          "leer": {
+            "de": "Noch kein Eintrag. Nach dem ersten Üben steht hier, was du gespürt hast.",
+            "en": "No entries yet. After your first practice, what you felt will appear here."
+          },
+          "schmerz": {
+            "de": "Schmerz notiert",
+            "en": "Pain noted"
+          },
+          "pause": {
+            "de": "Pause",
+            "en": "Rest"
+          },
+          "muede": {
+            "de": "Ansatz müde",
+            "en": "Embouchure tired"
+          },
+          "loeschen": {
+            "de": "Löschen",
+            "en": "Delete"
+          },
+          "geloescht": {
+            "de": "Eintrag gelöscht.",
+            "en": "Entry deleted."
+          },
+          "zuruecknehmen": {
+            "de": "Rückgängig",
+            "en": "Undo"
+          },
+          "aeltere": {
+            "de": "Ältere zeigen",
+            "en": "Show older entries"
+          },
+          "fehler": {
+            "de": "Das hat nicht geklappt. Versuch es noch einmal.",
+            "en": "That did not work. Please try again."
+          }
+        }
+      },
+      "konto": {
+        "texte": {
+          "titel": {
+            "de": "Konto",
+            "en": "Account"
+          },
+          "ort": {
+            "de": "Dein Protokoll",
+            "en": "Your log"
+          },
+          "ort_browser": {
+            "de": "Es liegt nur in diesem Browser, auf keinem Server. Löscht der Browser seine Websitedaten, ist es weg. Lade dir ab und zu eine Sicherung herunter.",
+            "en": "It is stored only in this browser, on no server. If the browser clears its website data, the log is gone. Download a backup from time to time."
+          },
+          "ort_konto": {
+            "de": "Es liegt in deinem Konto auf unserem Server. Andere Teilnehmende sehen es nicht.",
+            "en": "It is stored in your account on our server. Other participants cannot see it."
+          },
+          "zugang": {
+            "de": "Angemeldet als",
+            "en": "Signed in as"
+          },
+          "abmelden": {
+            "de": "Abmelden",
+            "en": "Sign out"
+          },
+          "sprache": {
+            "de": "Sprache",
+            "en": "Language"
+          },
+          "daten": {
+            "de": "Sicherung",
+            "en": "Backup"
+          },
+          "herunterladen": {
+            "de": "Protokoll herunterladen",
+            "en": "Download log"
+          },
+          "einlesen": {
+            "de": "Sicherung einlesen",
+            "en": "Load backup"
+          },
+          "eingelesen": {
+            "de": "Übernommene Einträge: {n}",
+            "en": "Entries loaded: {n}"
+          },
+          "nicht_lesbar": {
+            "de": "Diese Datei ist keine Sicherung aus dem Übungsraum.",
+            "en": "This file is not a backup from the practice room."
+          },
+          "loeschen_titel": {
+            "de": "Löschen",
+            "en": "Delete"
+          },
+          "alles_loeschen": {
+            "de": "Alle Einträge löschen",
+            "en": "Delete all entries"
+          },
+          "widerrufen": {
+            "de": "Einwilligung widerrufen und alle Einträge löschen",
+            "en": "Withdraw consent and delete all entries"
+          },
+          "konto_loeschen": {
+            "de": "Konto löschen",
+            "en": "Delete account"
+          },
+          "sicher_eintraege": {
+            "de": "Alle Einträge im Protokoll löschen? Das lässt sich nicht rückgängig machen.",
+            "en": "Delete all entries in the log? This cannot be undone."
+          },
+          "sicher_konto": {
+            "de": "Dein Konto mit allen Einträgen löschen? Das lässt sich nicht rückgängig machen, und du verlierst den Zugang.",
+            "en": "Delete your account with all entries? This cannot be undone, and you will lose access."
+          },
+          "ja_einlesen": {
+            "de": "Einwilligen und einlesen",
+            "en": "Consent and load"
+          },
+          "ja_loeschen": {
+            "de": "Endgültig löschen",
+            "en": "Delete permanently"
+          },
+          "abbrechen": {
+            "de": "Abbrechen",
+            "en": "Cancel"
+          },
+          "erledigt": {
+            "de": "Gelöscht.",
+            "en": "Deleted."
+          },
+          "fehler": {
+            "de": "Das hat nicht geklappt. Versuch es noch einmal.",
+            "en": "That did not work. Please try again."
+          }
+        }
+      },
+      "anmelden": {
+        "texte": {
+          "titel": {
+            "de": "Anmelden",
+            "en": "Sign in"
+          },
+          "lead": {
+            "de": "Du bekommst einen Code per E-Mail, ein Passwort brauchst du nicht.",
+            "en": "You receive a code by email; you do not need a password."
+          },
+          "email": {
+            "de": "E-Mail-Adresse",
+            "en": "Email address"
+          },
+          "code": {
+            "de": "Code aus der E-Mail",
+            "en": "Code from the email"
+          },
+          "schicken": {
+            "de": "Code schicken",
+            "en": "Send code"
+          },
+          "anmelden": {
+            "de": "Anmelden",
+            "en": "Sign in"
+          },
+          "geschickt": {
+            "de": "Gibt es zu dieser Adresse ein Konto, ist der Code unterwegs. Sieh auch im Spam-Ordner nach.",
+            "en": "If there is an account for this address, the code is on its way. Check your spam folder too."
+          },
+          "andere": {
+            "de": "Andere Adresse",
+            "en": "Different address"
+          },
+          "code_falsch": {
+            "de": "Der Code stimmt nicht oder ist abgelaufen.",
+            "en": "The code is wrong or has expired."
+          },
+          "zu_oft": {
+            "de": "Zu viele Versuche. Warte kurz und versuch es dann noch einmal.",
+            "en": "Too many attempts. Wait a moment and try again."
+          },
+          "fehler": {
+            "de": "Das hat nicht geklappt. Prüf die Verbindung und versuch es noch einmal.",
+            "en": "That did not work. Check your connection and try again."
+          },
+          "ohne_titel": {
+            "de": "Noch ohne Anmeldung",
+            "en": "No sign-in yet"
+          },
+          "ohne_text": {
+            "de": "Konten gibt es noch nicht. Der Übungsraum ist offen, dein Protokoll bleibt in diesem Browser.",
+            "en": "There are no accounts yet. The practice room is open and your log stays in this browser."
+          },
+          "ohne_link": {
+            "de": "Zum Übungsraum",
+            "en": "To the practice room"
+          }
+        }
+      }
+    }
+  },
   "wiki": {
     "titel": "Wiki",
     "abschnitte": {
@@ -817,6 +1266,10 @@
           "text1": {
             "de": "Diese Website lädt keine Inhalte von anderen Anbietern. Schriften liegen auf unserem eigenen Server, es gibt keine Statistik und keine Cookies.",
             "en": "This website loads no content from other providers. Fonts are on our own server; there are no statistics and no cookies."
+          },
+          "text_uebungsraum": {
+            "de": "Im Übungsraum speichert die Website deine Einträge nur in deinem Browser: was du geübt hast, deine Notizen und Angaben zu Schmerzen. Sie werden nicht übertragen. Unter „Konto“ im Übungsraum kannst du sie herunterladen und löschen.",
+            "en": "In the practice room, the website stores your entries only in your browser: what you practised, your notes and information about pain. They are not transmitted. You can download and delete them under “Account” in the practice room."
           },
           "text2": {
             "de": "Die vollständige Datenschutzerklärung folgt.",

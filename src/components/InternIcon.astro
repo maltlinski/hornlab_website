@@ -1,0 +1,20 @@
+---
+/**
+ * Zeichen, die nur der Übungsraum braucht und die es im Designsystem noch nicht gibt (dort nachtragen). Gleiche Machart
+ * wie design/system/assets/Icons: 24er-Raster, Strich 1,75, runde Enden, eine Farbe. Steht immer neben einem Wort.
+ */
+const pfade = {
+  heute: '<path d="M4 12h5M12 12h3M18 12h2" stroke-width="4"/>',
+  kurs: '<circle cx="7" cy="5.5" r="2"/><circle cx="7" cy="18.5" r="2"/><path d="M7 7.5v9M12 5.5h8M12 18.5h8"/>',
+  protokoll: '<path d="M6 15v4M12 9v10M18 5v14"/>',
+  konto: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-4 3.3-6 7-6s6.4 2 7 6"/>',
+  pause: '<path d="M9 6v12M15 6v12" stroke-width="3"/>',
+  abspielen: '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
+  nochmal: '<path d="M5 12a7 7 0 1 0 2.3-5.2M5 4.5v4h4"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 11l5-3v8l-5-3"/>',
+  achtung: '<path d="M12 7v6M12 16.5v.2"/><circle cx="12" cy="12" r="8.5"/>',
+  kreuz: '<path d="M6 6l12 12M18 6L6 18"/>',
+};
+interface Props { name: keyof typeof pfade }
+---
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><Fragment set:html={pfade[Astro.props.name]} /></svg>

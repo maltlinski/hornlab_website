@@ -1,0 +1,34 @@
+---
+/** Protokoll: was geübt und gespürt wurde, neueste Einträge zuerst. Verhalten src/scripts/intern/protokoll.ts */
+import Intern from '../../layouts/Intern.astro';
+import { getLang } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+import { kontoAktiv } from '../../settings/konto';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'intern', 'protokoll');
+const h = texte(lang, 'intern', 'heute');
+---
+<Intern route="protokoll" title={t.titel}>
+  <div class="seite">
+    <header class="kopf">
+      <h1>{t.titel}</h1>
+      <p class="kopf__lead">{kontoAktiv ? t.lead_konto : t.lead_browser}</p>
+    </header>
+    <section class="stapel-l">
+      <h2>{h.wochen}</h2>
+      <div class="tage tage--breit" data-tage aria-hidden="true"></div>
+      <p class="leise" data-tage-text>{h.wochen_leer}</p>
+    </section>
+    <section>
+      <h2>{t.eintraege}</h2>
+      <p class="leise" data-leer>{t.leer}</p>
+      <ol class="eintraege" data-eintraege></ol>
+      <button type="button" class="hl-btn hl-btn--secondary" data-aeltere hidden><span>{t.aeltere}</span></button>
+    </section>
+    <div class="meldung" data-meldung role="status"></div>
+  </div>
+</Intern>
+<script>
+  import '../../scripts/intern/protokoll';
+</script>

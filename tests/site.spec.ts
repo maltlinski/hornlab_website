@@ -6,7 +6,8 @@ import { lektion } from './inhalt';
 // Englisch nutzt dieselben Bausteine wie Deutsch, darum nur Startseite und eine Lektion auf Englisch.
 const pages = [
   '/', '/methode/', '/kurs/', '/kurs/00/', '/kurs/01/', '/wiki/', '/ueber-uns/', '/impressum/', '/datenschutz/',
-  '/en/', '/en/course/01/',
+  '/intern/', '/intern/ueben/', '/intern/protokoll/', '/intern/konto/', '/intern/anmelden/',
+  '/en/', '/en/course/01/', '/en/practice/',
 ];
 
 /** Externe Anfragen sperren: die Seite selbst darf nichts von anderen Anbietern nachladen (Schriften liegen bei uns). */
@@ -45,6 +46,8 @@ for (const path of pages) {
     test.skip(isMobile && path !== '/', 'axe auf dem Handy nur für die Startseite (aufklappbares Menü)');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
+    // Übungsraum: erst prüfen, wenn das Protokoll geladen und der Inhalt sichtbar ist
+    await expect(page.locator('[data-zustand=laden]')).toHaveCount(0);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);

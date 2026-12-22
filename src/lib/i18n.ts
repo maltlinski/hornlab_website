@@ -28,6 +28,12 @@ export const routes = {
   kurs: { de: 'kurs/', en: 'course/' },
   wiki: { de: 'wiki/', en: 'wiki/' },
   ueber: { de: 'ueber-uns/', en: 'about/' },
+  // Übungsraum (docs/intern.md)
+  intern: { de: 'intern/', en: 'practice/' },
+  ueben: { de: 'intern/ueben/', en: 'practice/session/' },
+  protokoll: { de: 'intern/protokoll/', en: 'practice/log/' },
+  konto: { de: 'intern/konto/', en: 'practice/account/' },
+  anmelden: { de: 'intern/anmelden/', en: 'practice/sign-in/' },
   impressum: { de: 'impressum/', en: 'legal-notice/' },
   datenschutz: { de: 'datenschutz/', en: 'privacy/' },
 } as const satisfies Record<string, Record<Lang, string | null>>;

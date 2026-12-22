@@ -1,0 +1,51 @@
+# Übungen und Tagespläne zu Lektion 00 (docs/intern.md). Vorschlag, noch nicht fachlich geprüft.
+lektion: "00"
+frage: "Blieb die Luft gleich schnell?"
+frage_en: "Did the air stay at the same speed?"
+# von „ging gut“ bis „noch nicht“, immer drei
+antworten: ["Blieb gleich", "Mal so, mal so", "Noch nicht"]
+antworten_en: ["Stayed the same", "On and off", "Not yet"]
+beispiel: "Zum Beispiel: am Ende wird die Luft langsamer"
+beispiel_en: "For example: the air slows down towards the end"
+
+# takt: Wort, Dauer in Sekunden, Stufe der Treppe (0 unten, 2 oben). luft: Höhe der Linie = Luftgeschwindigkeit
+uebungen:
+  handflaeche:
+    video: "00.2"
+    horn: false
+    luft: true
+    hinweis: "Blas über deine Handfläche. Es ändert sich nur die Geschwindigkeit, nicht die Menge."
+    hinweis_en: "Blow across your palm. Only the speed changes, not the amount."
+    takt:
+      - { wort: "Einatmen", wort_en: "Breathe in", sekunden: 4, stufe: 0 }
+      - { wort: "Langsam aus", wort_en: "Slowly out", sekunden: 6, stufe: 1 }
+      - { wort: "Schnell aus", wort_en: "Fast out", sekunden: 4, stufe: 2 }
+  widerstand:
+    video: "00.3"
+    horn: false
+    luft: true
+    hinweis: "Atme durch einen engen Spalt zwischen den Lippen aus, ohne Druck im Hals."
+    hinweis_en: "Breathe out through a narrow gap between your lips, without pressure in your throat."
+    takt:
+      - { wort: "Einatmen", wort_en: "Breathe in", sekunden: 4, stufe: 0 }
+      - { wort: "Ausatmen", wort_en: "Breathe out", sekunden: 8, stufe: 1 }
+  ton:
+    video: "00.4"
+    horn: true
+    luft: true
+    hinweis: "Ein bequemer Ton in der Mittellage. Wie er klingt, ist heute egal."
+    hinweis_en: "A comfortable note in the middle register. How it sounds does not matter today."
+    takt:
+      - { wort: "Einatmen", wort_en: "Breathe in", sekunden: 4, stufe: 0 }
+      - { wort: "Ton halten", wort_en: "Hold the note", sekunden: 8, stufe: 1 }
+
+# Runden der Reihe nach: „<Übung> <Minuten>“. Die Summe muss zur Zeit passen, „ohne“ enthält keine Übung mit Horn
+plaene:
+  mit:
+    5: "handflaeche 1, widerstand 2, ton 2"
+    12: "handflaeche 2, widerstand 2, ton 2, handflaeche 1, widerstand 3, ton 2"
+    20: "handflaeche 3, widerstand 4, ton 3, handflaeche 3, widerstand 4, ton 3"
+  ohne:
+    5: "handflaeche 1, widerstand 2, handflaeche 1, widerstand 1"
+    12: "handflaeche 3, widerstand 3, handflaeche 3, widerstand 3"
+    20: "handflaeche 5, widerstand 5, handflaeche 5, widerstand 5"

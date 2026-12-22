@@ -1,6 +1,6 @@
 ---
 /**
- * Kopfleiste: Logo, Hauptnavigation, Sprachumschalter, Anmelden. Auf surface-raised mit Haarlinie (Designsystem
+ * Kopfleiste: Logo, Hauptnavigation, Sprachumschalter, Übungsraum. Auf surface-raised mit Haarlinie (Designsystem
  * „Raum und Layout“). Das Logo ist groß gesetzt (--logo-kopf in global.css), die Leiste so hoch,
  * dass rundum die Schutzzone frei bleibt (mindestens nav-height). Auf schmalen Bildschirmen klappt die Navigation über „Menü“ auf.
  */
@@ -49,7 +49,7 @@ const pfad = Astro.url.pathname.replace(/\/?$/, '/');
         <a class="nav site-header__sprache" href={otherUrl} hreflang={other} lang={other} aria-label={t.switchTo}>
           <span aria-hidden="true">{other.toUpperCase()}</span><span class="site-header__sprache-lang">{langNames[other]}</span>
         </a>
-        <Button variant="secondary" size="s" href={url(lang, 'kurs')}>{t.anmelden}</Button>
+        <Button variant="secondary" size="s" href={url(lang, 'intern')}>{t.uebungsraum}</Button>
       </div>
     </div>
   </div>

@@ -1,0 +1,41 @@
+---
+/** Anmelden mit einem Code per E-Mail (nur mit Konten, src/settings/konto.ts). Verhalten src/scripts/intern/anmelden.ts */
+import Intern from '../../layouts/Intern.astro';
+import Button from '../../components/ui/Button.astro';
+import Logo from '../../components/ui/Logo.astro';
+import { getLang, tr, url } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+import { kontoAktiv } from '../../settings/konto';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'intern', 'anmelden');
+const sr = tr(lang, { de: { home: 'hornlab – zur Startseite' }, en: { home: 'hornlab – home' } });
+---
+<Intern route="anmelden" title={t.titel} leiste={false}>
+  <div class="anmelden">
+    <a href={url(lang, 'home')} class="anmelden__logo" aria-label={sr.home}><Logo size={46} /></a>
+    {kontoAktiv ? (
+      <>
+        <header class="kopf"><h1>{t.titel}</h1><p class="kopf__lead">{t.lead}</p></header>
+        <form class="anmelden__form" data-anmelden>
+          <label class="feld">{t.email}<input type="email" name="email" autocomplete="email" required /></label>
+          <p data-geschickt role="status" hidden>{t.geschickt}</p>
+          <label class="feld" data-code-feld hidden>{t.code}<input name="code" class="data" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" /></label>
+          <p class="fehler" data-fehler role="alert" hidden></p>
+          <div class="knoepfe">
+            <button class="hl-btn hl-btn--primary hl-btn--l" data-knopf><span>{t.schicken}</span></button>
+            <button type="button" class="hl-btn hl-btn--quiet hl-btn--l" data-andere hidden><span>{t.andere}</span></button>
+          </div>
+        </form>
+      </>
+    ) : (
+      <>
+        <header class="kopf"><h1>{t.ohne_titel}</h1><p class="kopf__lead">{t.ohne_text}</p></header>
+        <Button href={url(lang, 'intern')} size="l" icon="arrow">{t.ohne_link}</Button>
+      </>
+    )}
+  </div>
+</Intern>
+<script>
+  import '../../scripts/intern/anmelden';
+</script>

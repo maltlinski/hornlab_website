@@ -1,0 +1,45 @@
+---
+/** Konto: wo das Protokoll liegt, Sprache, Sicherung, Löschen. Verhalten src/scripts/intern/konto-seite.ts */
+import Intern from '../../layouts/Intern.astro';
+import { getLang, langNames, url } from '../../lib/i18n';
+import { texte } from '../../lib/texte';
+import { kontoAktiv } from '../../settings/konto';
+
+const lang = getLang(Astro);
+const andere = lang === 'de' ? 'en' : 'de';
+const t = texte(lang, 'intern', 'konto');
+---
+<Intern route="konto" title={t.titel}>
+  <div class="seite">
+    <header class="kopf"><h1>{t.titel}</h1></header>
+    <dl class="liste">
+      {kontoAktiv && (
+        <div><dt>{t.zugang}</dt><dd class="reihe"><span data-email></span><button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-abmelden><span>{t.abmelden}</span></button></dd></div>
+      )}
+      <div><dt>{t.ort}</dt><dd><p>{kontoAktiv ? t.ort_konto : t.ort_browser}</p></dd></div>
+      <div><dt>{t.daten}</dt><dd class="reihe">
+        <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-herunterladen><span>{t.herunterladen}</span></button>
+        <button type="button" class="hl-btn hl-btn--secondary hl-btn--s" data-einlesen><span>{t.einlesen}</span></button>
+        <input type="file" accept="application/json,.json" data-datei hidden aria-label={t.einlesen} />
+      </dd></div>
+      <div><dt>{t.sprache}</dt><dd><a href={url(andere, 'konto')} hreflang={andere} lang={andere}>{langNames[andere]}</a></dd></div>
+      <div><dt>{t.loeschen_titel}</dt><dd class="reihe">
+        <button type="button" class="hl-btn hl-btn--secondary hl-btn--s rot" data-loeschen="eintraege"><span>{kontoAktiv ? t.widerrufen : t.alles_loeschen}</span></button>
+        {kontoAktiv && <button type="button" class="hl-btn hl-btn--secondary hl-btn--s rot" data-loeschen="konto"><span>{t.konto_loeschen}</span></button>}
+      </dd></div>
+    </dl>
+    <div class="meldung" data-meldung role="status"></div>
+  </div>
+  <dialog class="frage" data-frage aria-labelledby="frage-text">
+    <form method="dialog">
+      <p id="frage-text" data-frage-text></p>
+      <div class="knoepfe">
+        <button class="hl-btn hl-btn--secondary" value=""><span>{t.abbrechen}</span></button>
+        <button class="hl-btn hl-btn--secondary rot" value="ja" data-frage-ja><span>{t.ja_loeschen}</span></button>
+      </div>
+    </form>
+  </dialog>
+</Intern>
+<script>
+  import '../../scripts/intern/konto-seite';
+</script>

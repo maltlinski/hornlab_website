@@ -37,4 +37,4 @@ Tippfehler in Seite, Abschnitt oder Schlüssel fallen beim Build auf.
   geplante Sprechertext; Dauern entsprechen den Beispielen. Erzeugt mit `npm run videos:beispiel`.
 - Lektionen 00 und 01: Entwurfstexte nach den Grundsätzen des Designsystems – fachlich prüfen.
 - Über uns: Namen, Fotos, Biografien. Impressum und Datenschutz: Angaben folgen.
-- „Anmelden“ führt vorerst zum Kurs.
+- „Übungsraum“ im Kopf führt zum Übungsraum. Dort gibt es noch keine Konten, siehe [intern.md](intern.md).

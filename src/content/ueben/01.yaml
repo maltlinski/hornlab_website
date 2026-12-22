@@ -1,0 +1,58 @@
+# Übungen und Tagespläne zu Lektion 01 (docs/intern.md). Vorschlag, noch nicht fachlich geprüft.
+lektion: "01"
+frage: "Wie war die Dichtung heute?"
+frage_en: "How was the seal today?"
+antworten: ["Blieb zu", "Mal zu, mal offen", "Noch nicht gefunden"]
+antworten_en: ["Stayed closed", "Closed at times", "Not found yet"]
+beispiel: "Zum Beispiel: links dichter als rechts"
+beispiel_en: "For example: tighter on the left than on the right"
+
+uebungen:
+  finden:
+    video: "01.2"
+    horn: false
+    luft: false
+    hinweis: "Taste mit den Zungenrändern nach den oberen Backenzähnen, ohne zu drücken."
+    hinweis_en: "Feel for your upper molars with the edges of your tongue, without pressing."
+    takt:
+      - { wort: "Anlegen", wort_en: "Place", sekunden: 5, stufe: 1 }
+      - { wort: "Halten", wort_en: "Hold", sekunden: 8, stufe: 2 }
+      - { wort: "Lösen", wort_en: "Release", sekunden: 4, stufe: 0 }
+  halten:
+    video: "01.3"
+    horn: false
+    luft: true
+    hinweis: "Es ändert sich nur die Geschwindigkeit. Die Zungenränder bleiben liegen."
+    hinweis_en: "Only the speed changes. The edges of your tongue stay in place."
+    takt:
+      - { wort: "Einatmen", wort_en: "Breathe in", sekunden: 4, stufe: 0 }
+      - { wort: "Langsam aus", wort_en: "Slowly out", sekunden: 8, stufe: 1 }
+      - { wort: "Schnell aus", wort_en: "Fast out", sekunden: 4, stufe: 2 }
+  horn:
+    video: "01.4"
+    horn: true
+    luft: true
+    hinweis: "Ein Ton in bequemer Lage. Wie er klingt, ist heute egal."
+    hinweis_en: "A note in a comfortable register. How it sounds does not matter today."
+    takt:
+      - { wort: "Einatmen", wort_en: "Breathe in", sekunden: 4, stufe: 0 }
+      - { wort: "Ton halten", wort_en: "Hold the note", sekunden: 8, stufe: 1 }
+  widerstand:
+    video: "00.3"
+    horn: false
+    luft: true
+    hinweis: "Atme durch einen engen Spalt zwischen den Lippen aus, ohne Druck im Hals."
+    hinweis_en: "Breathe out through a narrow gap between your lips, without pressure in your throat."
+    takt:
+      - { wort: "Einatmen", wort_en: "Breathe in", sekunden: 4, stufe: 0 }
+      - { wort: "Ausatmen", wort_en: "Breathe out", sekunden: 8, stufe: 1 }
+
+plaene:
+  mit:
+    5: "finden 1, halten 2, finden 1, halten 1"
+    12: "finden 2, halten 2, horn 2, finden 1, halten 3, horn 2"
+    20: "widerstand 4, finden 2, halten 3, horn 3, finden 2, halten 3, horn 3"
+  ohne:
+    5: "finden 1, halten 2, finden 1, halten 1"
+    12: "finden 2, halten 3, widerstand 2, finden 2, halten 3"
+    20: "widerstand 3, finden 3, halten 4, widerstand 2, finden 3, halten 5"

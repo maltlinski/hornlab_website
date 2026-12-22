@@ -1,0 +1,66 @@
+---
+/**
+ * Laufende Übung, im dunklen Theme und ohne Leiste: groß genug fürs Notenpult. Die Atmung läuft als Treppe der
+ * Luftgeschwindigkeit. Danach die Frage nach dem Gefühl. Verhalten src/scripts/intern/ueben.ts.
+ */
+import Intern from '../../layouts/Intern.astro';
+import Icon from '../../components/ui/Icon.astro';
+import InternIcon from '../../components/InternIcon.astro';
+import { getLang, url } from '../../lib/i18n';
+import { fuellen, texte } from '../../lib/texte';
+import { NOTIZ_MAX, SCHONTAGE } from '../../lib/ueben';
+import { getPlaene } from '../../lib/ueben-inhalt';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'intern', 'ueben');
+const a = texte(lang, 'intern', 'abschluss');
+const p = (await getPlaene(lang))[0];
+const erste = p.uebungen[p.plaene.mit[12][0].uebung];
+---
+<Intern route="ueben" title={t.seite} leiste={false} dunkel>
+  <div class="ueben" data-ueben>
+    <div class="ueben__kopf">
+      <div class="fortschritt" data-fortschritt role="img" aria-label={t.seite}></div>
+      <a class="hl-btn hl-btn--quiet hl-btn--s" href={url(lang, 'intern')} data-beenden><InternIcon name="kreuz" /><span>{t.beenden}</span></a>
+    </div>
+    <div class="ueben__titel">
+      <h1 data-titel tabindex="-1">{erste.titel}</h1>
+      <p class="ueben__rest" data-rest></p>
+    </div>
+
+    <div class="uebung" data-uebung>
+      <div class="buehne">
+        <div class="buehne__wort"><p data-wort aria-live="polite">{t.gleich}</p><p class="buehne__sekunden" data-sekunden aria-hidden="true"></p></div>
+        <svg class="kurve" data-kurve viewBox="0 0 960 250" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="buehne__achse" data-achse>{t.achse}</p>
+      </div>
+      <p class="ueben__hinweis" data-hinweis>{erste.hinweis}</p>
+      <video class="ueben__video" data-video controls playsinline preload="none" hidden></video>
+      <div class="tasten">
+        <button type="button" class="taste taste--gross" data-pause><span class="taste__an"><InternIcon name="pause" /><span>{t.pause}</span></span><span class="taste__aus"><InternIcon name="abspielen" /><span>{t.fortsetzen}</span></span></button>
+        <button type="button" class="taste" data-von-vorn><InternIcon name="nochmal" /><span>{t.von_vorn}</span></button>
+        <button type="button" class="taste" data-video-knopf aria-pressed="false"><InternIcon name="video" /><span>{t.video}</span></button>
+        <button type="button" class="taste taste--weiter" data-weiter><span data-weiter-text>{t.weiter}</span><Icon name="arrow" class="i" /></button>
+      </div>
+    </div>
+
+    <form class="abschluss" data-abschluss hidden>
+      <fieldset class="gefuehl" data-gefuehl aria-labelledby="frage">
+        <legend class="visually-hidden" id="frage">{p.frage}</legend>
+        {p.antworten.map((x, i) => <label><input type="radio" name="gefuehl" value={2 - i} required /><span><i class={`dicht dicht--${3 - i}`} aria-hidden="true"></i><span data-antwort>{x}</span></span></label>)}
+      </fieldset>
+      <label class="feld">{a.notiz}<textarea name="notiz" rows="3" maxlength={NOTIZ_MAX} placeholder={p.beispiel}></textarea></label>
+      <label class="schalter schalter--weh" data-schmerz><input type="checkbox" name="schmerz" /><span class="schalter__bahn" aria-hidden="true"></span><span>{a.schmerz}</span></label>
+      <div class="warnung" data-warnung role="status" hidden><InternIcon name="achtung" /><p>{fuellen(a.schmerz_text, { tage: SCHONTAGE })}</p></div>
+      <label class="einwilligung" data-einwilligung hidden><input type="checkbox" name="einwilligung" /><span>{a.einwilligung}</span></label>
+      <p class="fehler" data-fehler role="alert" hidden>{a.fehler}</p>
+      <div class="knoepfe">
+        <button class="hl-btn hl-btn--primary hl-btn--l" data-speichern><span>{a.speichern}</span></button>
+        <a class="hl-btn hl-btn--quiet hl-btn--l" href={url(lang, 'intern')}><span>{a.verwerfen}</span></a>
+      </div>
+    </form>
+  </div>
+</Intern>
+<script>
+  import '../../scripts/intern/ueben';
+</script>

@@ -1,0 +1,77 @@
+---
+/**
+ * Rahmen des Übungsraums (docs/intern.md): links dieselbe schwarze Leiste wie in der Lektion, mit Heute, Protokoll,
+ * Lernpfad und Konto; schmal ein Kopf mit Logo und Reiter unten. `leiste={false}` für die laufende Übung.
+ * Texte, Pläne und Adressen für die Skripte stehen als JSON in der Seite (#intern-daten, gelesen von start.ts).
+ * Bis das Protokoll geladen ist, bleibt der Inhalt unsichtbar (data-zustand); startet das Skript nicht, nach 4 s sichtbar.
+ */
+import Base from './Base.astro';
+import Icon from '../components/ui/Icon.astro';
+import InternIcon from '../components/InternIcon.astro';
+import Logo from '../components/ui/Logo.astro';
+import '../styles/intern.css';
+import { getLang, loc, routes, tr, url, type RouteKey } from '../lib/i18n';
+import { jsonImHtml } from '../lib/json-im-html';
+import { getLektionen, istFrei } from '../lib/lektionen';
+import { texte } from '../lib/texte';
+import { getPlaene } from '../lib/ueben-inhalt';
+import { kontoAktiv } from '../settings/konto';
+
+interface Props { route: Extract<RouteKey, 'intern' | 'ueben' | 'protokoll' | 'konto' | 'anmelden'>; title: string; leiste?: boolean; dunkel?: boolean }
+const { route, title, leiste = true, dunkel = false } = Astro.props;
+const lang = getLang(Astro);
+const t = texte(lang, 'intern', 'leiste');
+const st = texte(lang, 'allgemein', 'status');
+const sr = tr(lang, { de: { nav: 'Übungsraum', home: 'hornlab – zur Startseite' }, en: { nav: 'Practice room', home: 'hornlab – home' } });
+const lektionen = await getLektionen();
+const plaene = await getPlaene(lang);
+const abschnitte = ['heute', 'ueben', 'abschluss', 'protokoll', 'konto', 'anmelden'] as const;
+const daten = {
+  lang, kontoAktiv, plaene,
+  texte: Object.fromEntries(abschnitte.map((a) => [a, texte(lang, 'intern', a)])),
+  urls: Object.fromEntries((['intern', 'ueben', 'protokoll', 'konto', 'anmelden'] as const).map((r) => [r, url(lang, r)])),
+};
+const nav = [
+  { route: 'intern', icon: 'heute', text: t.heute },
+  { route: 'kurs', icon: 'kurs', text: t.kurs },
+  { route: 'protokoll', icon: 'protokoll', text: t.protokoll },
+  { route: 'konto', icon: 'konto', text: t.konto },
+] as const;
+---
+<Base title={title} noindex dunkel={dunkel} alternates={{ de: url('de', route), en: routes[route].en === null ? null : url('en', route) }}>
+  <div class:list={['intern', !leiste && 'intern--voll']}>
+    {leiste && (
+      <aside class="leiste">
+        <a class="leiste__logo" href={url(lang, 'home')} aria-label={sr.home}><Logo size={40} variant="inverse" /></a>
+        <nav class="leiste__nav" aria-label={sr.nav}>
+          {nav.map((n) => (
+            <a href={url(lang, n.route)} class={`leiste__link leiste__link--${n.route}`} aria-current={n.route === route ? 'page' : undefined}><InternIcon name={n.icon} /><span>{n.text}</span></a>
+          ))}
+        </nav>
+        <div class="leiste__pfad">
+          <h2>{t.pfad}</h2>
+          <ol class="pfad" data-pfad>
+            {lektionen.map((l) => (
+              <li data-lektion={istFrei(l) ? l.nummer : undefined} class={istFrei(l) ? undefined : 'zu'}>
+                {istFrei(l) ? (
+                  <a href={url(lang, 'kurs', `${l.nummer}/`)}>
+                    <span class="pfad__knoten"><Icon name="check" class="i" /></span>
+                    <span><b>{loc(l, 'kurz', lang)}</b><small class="pfad__fertig">{st.done}</small><small class="pfad__jetzt">{t.hier}</small></span>
+                  </a>
+                ) : (
+                  <span class="pfad__zeile"><span class="pfad__knoten"><Icon name="lock" class="i" /></span><b>{loc(l, 'kurz', lang)}<span class="visually-hidden"> ({st.locked})</span></b></span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </aside>
+    )}
+    <main id="inhalt" tabindex="-1" data-intern={route} data-zustand="laden">
+      <noscript><p class="hinweis">{t.ohne_skript}</p></noscript>
+      <p class="hinweis" data-laden-fehler role="alert" hidden>{t.laden_fehler}</p>
+      <slot />
+    </main>
+  </div>
+  <script type="application/json" id="intern-daten" set:html={jsonImHtml(daten)} />
+</Base>

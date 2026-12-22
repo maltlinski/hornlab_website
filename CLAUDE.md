@@ -28,6 +28,11 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - Ansatzmodell nach Kettschau (Methode-Seite): `src/components/sections/Ansatzmodell.astro` + `src/scripts/ansatzmodell.ts`,
   Bilder `public/modelle/ansatzmodell/`, Messwerte `src/lib/ansatzmodell-daten.json` – beides nur über
   `npm run modell:ansatz -- <datei.html>`. Siehe `docs/entwicklung.md#ansatzmodell`, Test `tests/ansatzmodell.spec.ts`.
+- Übungsraum (`/intern/`, `/en/practice/`): Rahmen `src/layouts/Intern.astro`, Ansichten `src/views/intern/`, Verhalten
+  `src/scripts/intern/`, Regeln `src/lib/ueben.ts`, Pläne `src/content/ueben/<nummer>.yaml` (fachlich noch ungeprüft). Protokoll
+  im Browser; Konten (Supabase, `supabase/migrations/`, Zugriffsregeln mit `supabase/pruefen.sql` prüfen) erst aktiv, wenn
+  `src/settings/konto.ts` Zugangsdaten hat. Schmerz ist Gesundheitsdatum: im Konto nur mit Einwilligung speichern. Siehe
+  `docs/intern.md`, Test `tests/intern.spec.ts`.
 - Website-Editor (ohne Anmeldung): Knopf `src/components/BearbeitenKnopf.astro` → `src/pages/bearbeiten/index.astro`,
   Verhalten `src/scripts/bearbeiten/`, Regeln `src/lib/bearbeiten.ts` (neue Seite → Seitenplan in index.astro; Textfeld in
   Lektionen/Wiki → `TEXTFELDER`; verschiebbarer Abschnitt/Karte → Id in `src/settings/aufbau.json`, Ausgabe mit

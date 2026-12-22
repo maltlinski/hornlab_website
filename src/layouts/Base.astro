@@ -27,11 +27,13 @@ interface Props {
   alternates?: Alternates;
   /** Kursbereich: Übungsmodus (dunkles Theme) möglich, gespeicherte Wahl gilt schon vor dem ersten Bild */
   uebungsmodus?: boolean;
+  /** ganze Seite im dunklen Theme (Übungsraum, laufende Übung) */
+  dunkel?: boolean;
 }
 
 const lang = getLang(Astro);
 const b = texte(lang, 'allgemein', 'browser');
-const { title: pageTitle, description = b.beschreibung, noindex = false, alternates = {}, uebungsmodus = false } = Astro.props;
+const { title: pageTitle, description = b.beschreibung, noindex = false, alternates = {}, uebungsmodus = false, dunkel = false } = Astro.props;
 const t = tr(lang, { de: { skip: 'Zum Inhalt springen' }, en: { skip: 'Skip to content' } });
 const title = pageTitle ? `${pageTitle} · hornlab` : `hornlab · ${b.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -48,7 +50,7 @@ const jsonLd = {
 };
 ---
 <!doctype html>
-<html lang={htmlLang[lang]}>
+<html lang={htmlLang[lang]} data-theme={dunkel ? 'dark' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

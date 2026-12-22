@@ -1,6 +1,7 @@
 # Interner Bereich: Konzept und Entwurf
 
-Stand 22. Dezember 2026. Vorschlag, noch nicht gebaut. Zum Durchklicken: `index.html` in diesem Ordner öffnen, oder
+Stand 22. Dezember 2026. Stufe 1 (Heute, Üben, Protokoll, Konto) ist gebaut, siehe
+[docs/intern.md](../../../docs/intern.md); alles Weitere ist Vorschlag. Zum Durchklicken: `index.html` in diesem Ordner öffnen, oder
 `node einzeldatei.mjs <ziel.html>` packt alles in eine Datei. Alle Personen, Messwerte und Rückmeldungen sind Beispiele,
 Kamera und Mikrofon sind nur angedeutet.
 

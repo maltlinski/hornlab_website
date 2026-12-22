@@ -59,6 +59,7 @@ export function auspacken(doc: Document) {
 /** Seiten, zu denen ein eingefügter Knopf führen kann */
 const ZIELE: Record<RouteKey, string> = {
   home: 'Startseite', methode: 'Methode', kurs: 'Kurs', wiki: 'Wiki', ueber: 'Über uns', impressum: 'Impressum', datenschutz: 'Datenschutz',
+  intern: 'Übungsraum', ueben: 'Übungsraum: Üben', protokoll: 'Übungsraum: Protokoll', konto: 'Übungsraum: Konto', anmelden: 'Übungsraum: Anmelden',
 };
 
 const STIL = `

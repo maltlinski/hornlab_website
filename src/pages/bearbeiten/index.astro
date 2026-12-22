@@ -25,7 +25,8 @@ import { jsonImHtml } from '../../lib/json-im-html';
 import { istFrei } from '../../lib/lektionen';
 import { bearbeiten } from '../../settings/bearbeiten';
 
-const yamlRoh = import.meta.glob<string>('../../content/**/*.yaml', { query: '?raw', import: 'default', eager: true });
+// ohne die Übungspläne (src/content/ueben/): Minuten und Atemtakt ändert man nicht nebenbei, siehe docs/intern.md
+const yamlRoh = import.meta.glob<string>(['../../content/**/*.yaml', '!../../content/ueben/**'], { query: '?raw', import: 'default', eager: true });
 const dateien: Record<string, string> = {
   'src/settings/texte.json': texteRoh,
   'src/settings/aufbau.json': aufbauRoh,
@@ -52,6 +53,11 @@ const seiten = [
     name: `Lektion ${l.nummer} · ${l.titel}`, de: `${routes.kurs.de}${l.nummer}/`, en: `en/${routes.kurs.en}${l.nummer}/`, bereiche: ['lektion', l.nummer],
   })),
   seite('Wiki', 'wiki', ['wiki']),
+  seite('Übungsraum · Heute', 'intern', ['intern']),
+  seite('Übungsraum · Üben', 'ueben', ['intern']),
+  seite('Übungsraum · Protokoll', 'protokoll', ['intern']),
+  seite('Übungsraum · Konto', 'konto', ['intern']),
+  seite('Übungsraum · Anmelden', 'anmelden', ['intern']),
   seite('Über uns', 'ueber', ['ueber']),
   seite('Impressum', 'impressum', ['impressum']),
   seite('Datenschutz', 'datenschutz', ['datenschutz']),

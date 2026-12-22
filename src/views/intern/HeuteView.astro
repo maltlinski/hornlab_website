@@ -1,0 +1,70 @@
+---
+/** Übungsraum, Startseite: was heute dran ist. Plan aus src/content/ueben/, Verhalten src/scripts/intern/heute.ts */
+import Intern from '../../layouts/Intern.astro';
+import InternIcon from '../../components/InternIcon.astro';
+import { getLang, url } from '../../lib/i18n';
+import { fuellen, texte } from '../../lib/texte';
+import { strichHtml, uebungenHtml, uebungenVon, ZEITEN } from '../../lib/ueben';
+import { getPlaene } from '../../lib/ueben-inhalt';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'intern', 'heute');
+const plaene = await getPlaene(lang);
+// Vorschlag, bis das Skript die eigene Lektion und Wahl kennt
+const p = plaene[0];
+const runden = p.plaene.mit[12];
+---
+<Intern route="intern" title={t.seite}>
+  <div class="seite">
+    <header class="kopf">
+      <p class="kopf__datum" data-datum>{t.seite}</p>
+      <h1 data-titel>{fuellen(t.titel, { uebungen: uebungenVon(runden).length, minuten: 12 })}</h1>
+    </header>
+
+    <section class="plan" aria-label={t.seite}>
+      <p class="plan__schonen" data-schonen hidden></p>
+      <div class="plan__inhalt" data-plan>
+        <div class="strich" data-strich aria-hidden="true"><Fragment set:html={strichHtml(runden, p.uebungen)} /></div>
+        <ol class="inhaltsliste" data-uebungen><Fragment set:html={uebungenHtml(runden, p.uebungen, t)} /></ol>
+      </div>
+      <p class="pausen-hinweis" data-pause hidden>{t.pause_text}</p>
+      <form class="plan__fuss" data-wahl>
+        <a class="hl-btn hl-btn--primary hl-btn--l" href={url(lang, 'ueben')} data-los><span data-los-text>{t.beginnen}</span><span class="hl-btn-icon" data-los-icon><InternIcon name="abspielen" /></span></a>
+        <fieldset class="wahl">
+          <legend>{t.ansatz}</legend>
+          <label><input type="radio" name="ansatz" value="frisch" checked /><span>{t.frisch}</span></label>
+          <label><input type="radio" name="ansatz" value="muede" /><span>{t.muede}</span></label>
+          <label><input type="radio" name="ansatz" value="weh" /><span>{t.weh}</span></label>
+        </fieldset>
+        <fieldset class="wahl" data-nur-ueben>
+          <legend>{t.zeit}</legend>
+          {ZEITEN.map((z) => <label><input type="radio" name="zeit" value={z} checked={z === 12} /><span>{fuellen(t.min, { n: z })}</span></label>)}
+        </fieldset>
+        {plaene.length > 1 && (
+          <fieldset class="wahl" data-nur-ueben>
+            <legend>{t.lektion}</legend>
+            {plaene.map((x, i) => <label title={x.kurz}><input type="radio" name="lektion" value={x.lektion} checked={i === 0} aria-label={`${x.lektion} ${x.kurz}`} /><span class="data">{x.lektion}</span></label>)}
+          </fieldset>
+        )}
+        <label class="schalter" data-nur-ueben data-dienst><input type="checkbox" name="dienst" /><span class="schalter__bahn" aria-hidden="true"></span><span>{t.dienst}<small>{t.dienst_text}</small></span></label>
+      </form>
+    </section>
+
+    <div class="zwei">
+      <section>
+        <h2>{t.zuletzt}</h2>
+        <p class="leise" data-zuletzt-leer>{t.zuletzt_leer}</p>
+        <blockquote data-zuletzt hidden></blockquote>
+        <p class="leise" data-zuletzt-dazu hidden></p>
+      </section>
+      <section>
+        <h2>{t.wochen}</h2>
+        <div class="tage" data-tage aria-hidden="true"></div>
+        <p class="leise" data-tage-text>{t.wochen_leer}</p>
+      </section>
+    </div>
+  </div>
+</Intern>
+<script>
+  import '../../scripts/intern/heute';
+</script>
