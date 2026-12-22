@@ -129,9 +129,10 @@ Das Zeichen ist ein Erlenmeyerkolben aus zwei Strichen mit runden Enden: links O
 
 - Farbig auf hellem Grund, `inverse` auf `surface-inverse` („horn“ wird hell, die Striche bleiben farbig), `mono` für einfarbige Anwendungen.
 - Schutzzone: halbe Zeichenhöhe rundum. Mindestgröße 20px (Zeichen), 24px (mit Wortmarke).
-- App-Icon und Favicon: Zeichen auf `surface-inverse` oder Weiß in einem abgerundeten Quadrat.
+- App-Icon: Zeichen auf `surface-inverse` oder Weiß in einem abgerundeten Quadrat. Favicon: Zeichen ohne Grund, mit kräftigerem Strich, damit es bei 16px scharf bleibt.
+- Animation: Ein Horn zeichnet sich in Orange, wird in Blau zum Kolben und teilt sich in das Logo (2,6 s). Sie läuft einmal groß beim ersten Aufrufen und am Zeichen, wenn man mit der Maus darüberfährt, nie in Schleife; bei „Bewegung reduzieren“ nicht.
 - Nicht verzerren, drehen, umfärben, trennen, mit Effekten versehen oder in Versalien setzen. Die Wortmarke nicht aus einer Schrift nachsetzen.
-- Dateien: `assets/Logos` (`hornlab-logo*.svg` mit Wortmarke, `hornlab-mark*.svg` nur das Zeichen, App-Icons).
+- Dateien: `assets/Logos` (`hornlab-logo*.svg` mit Wortmarke, `hornlab-mark*.svg` nur das Zeichen, App-Icons, `hornlab-favicon.svg`).
 
 ## Barrierefreiheit
 

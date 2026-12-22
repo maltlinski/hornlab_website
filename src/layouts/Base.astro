@@ -15,6 +15,8 @@ import { getLang, htmlLang, tr } from '../lib/i18n';
 import { texte } from '../lib/texte';
 import { jsonImHtml } from '../lib/json-im-html';
 import { gestaltung } from '../settings/gestaltung';
+import TabIcon from '../components/TabIcon.astro';
+import Logo from '../components/ui/Logo.astro';
 import BearbeitenKnopf from '../components/BearbeitenKnopf.astro';
 
 export interface Alternates { de?: string | null; en?: string | null }
@@ -27,13 +29,15 @@ interface Props {
   alternates?: Alternates;
   /** Kursbereich: Übungsmodus (dunkles Theme) möglich, gespeicherte Wahl gilt schon vor dem ersten Bild */
   uebungsmodus?: boolean;
+  /** Logo-Animation groß beim ersten Aufrufen der Website (Startseite) */
+  auftakt?: boolean;
   /** ganze Seite im dunklen Theme (Übungsraum, laufende Übung) */
   dunkel?: boolean;
 }
 
 const lang = getLang(Astro);
 const b = texte(lang, 'allgemein', 'browser');
-const { title: pageTitle, description = b.beschreibung, noindex = false, alternates = {}, uebungsmodus = false, dunkel = false } = Astro.props;
+const { title: pageTitle, description = b.beschreibung, noindex = false, alternates = {}, uebungsmodus = false, dunkel = false, auftakt = false } = Astro.props;
 const t = tr(lang, { de: { skip: 'Zum Inhalt springen' }, en: { skip: 'Skip to content' } });
 const title = pageTitle ? `${pageTitle} · hornlab` : `hornlab · ${b.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -65,7 +69,7 @@ const jsonLd = {
     {alt.en && <link rel="alternate" hreflang="en" href={alt.en} />}
     {alt.de && <link rel="alternate" hreflang="x-default" href={alt.de} />}
     <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <TabIcon />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
     <link rel="preload" as="font" type="font/woff2" href={schriftTitel} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={schriftText} crossorigin />
@@ -75,16 +79,22 @@ const jsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <script is:inline>
+    <script is:inline define:vars={{ auftakt }}>
       // js: Skripte laufen. bewegung: Bewegung erlaubt – global.css hält die Teile, die auftreten, bis zum Start
       // des Skripts (seite.ts setzt „bewegung-bereit“) unsichtbar; startet es nicht, ist nach 2,5 s alles sichtbar.
       // data-bearbeiten: Seite liegt im Website-Editor (/bearbeiten/) – ohne Bewegung, ohne Knopf „Seite bearbeiten“.
+      // auftakt: die Website wird in diesem Tab zum ersten Mal geöffnet, und zwar auf der Startseite – das Logo zeichnet
+      // sich groß (src/scripts/auftakt.ts). Danach, und nach dem Einstieg über eine andere Seite, kommt er nicht mehr.
       (function (h) {
         h.classList.add('js');
         try { if (window.frameElement && window.frameElement.hasAttribute('data-bearbeiten-rahmen')) h.setAttribute('data-bearbeiten', ''); } catch (e) {}
         if (h.hasAttribute('data-bearbeiten') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         h.classList.add('bewegung');
-        setTimeout(function () { if (!h.classList.contains('bewegung-bereit')) h.classList.remove('bewegung'); }, 2500);
+        try {
+          if (auftakt && !location.hash && !sessionStorage.getItem('hornlab-auftakt')) h.classList.add('auftakt');
+          sessionStorage.setItem('hornlab-auftakt', '1');
+        } catch (e) {}
+        setTimeout(function () { if (!h.classList.contains('bewegung-bereit') && !h.classList.contains('auftakt-laeuft')) h.classList.remove('bewegung', 'auftakt'); }, 2500);
       })(document.documentElement);
     </script>
     {uebungsmodus && (
@@ -98,6 +108,7 @@ const jsonLd = {
   </head>
   <body>
     <a class="skip-link" href="#inhalt">{t.skip}</a>
+    {auftakt && <div class="auftakt-buehne" data-auftakt aria-hidden="true"><Logo size={200} /></div>}
     <slot />
     <BearbeitenKnopf />
     <script>

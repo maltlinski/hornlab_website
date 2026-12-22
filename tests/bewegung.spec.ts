@@ -62,3 +62,47 @@ test('Mundraum: spielt beim Hinsehen einmal ab, „Noch einmal ansehen“ starte
   await expect(page.locator('[data-m-achse-rest]')).not.toHaveCSS('opacity', '1');
   await expect(page.locator('[data-m-achse-rest]')).toHaveCSS('opacity', '1', { timeout: 8000 });
 });
+
+test('Auftakt: Logo zeichnet sich beim ersten Aufrufen, macht die Seite frei und kommt im selben Tab nicht wieder', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/');
+  const html = page.locator('html');
+  await expect(html).toHaveClass(/\bauftakt-laeuft\b/);
+  await expect(page.locator('[data-auftakt] [data-logo-animation]')).toBeAttached();
+  await expect(page.locator('[data-auftakt]')).toHaveCount(0, { timeout: 8000 });
+  await expect(html).not.toHaveClass(/\bauftakt/);
+  await expect(page.locator('.site-header .hl-logo')).toBeVisible();
+  await expect(html).toHaveClass(/\bbewegung-bereit\b/);
+  await page.goto('/methode/');
+  await page.goto('/');
+  await expect(html).not.toHaveClass(/\bauftakt/);
+  await expect(page.locator('[data-auftakt]')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Auftakt: eine Taste überspringt ihn; bei „Bewegung reduzieren“ gibt es ihn nicht', async ({ page, browser }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/\bauftakt-laeuft\b/);
+  await page.keyboard.press('Shift');
+  // weit vor dem Ende der Animation (2,6 s)
+  await expect(page.locator('html')).toHaveClass(/\bbewegung-bereit\b/, { timeout: 1500 });
+  await expect(page.locator('[data-auftakt]')).toHaveCount(0);
+  const ruhig = await browser.newPage({ reducedMotion: 'reduce' });
+  await ruhig.goto('http://localhost:4321/');
+  await expect(ruhig.locator('html')).not.toHaveClass(/\bauftakt/);
+  await expect(ruhig.locator('[data-auftakt]')).toBeHidden();
+  await ruhig.close();
+});
+
+test('Logo: beim Darüberfahren zeichnet sich das Zeichen neu, danach steht wieder das Logo', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'nur mit der Maus');
+  await page.goto('/methode/');
+  await expect(page.locator('html')).toHaveClass(/\bbewegung-bereit\b/);
+  const logo = page.locator('.site-header .hl-logo-svg');
+  await logo.hover();
+  await expect(logo.locator('[data-logo-animation]')).toBeAttached();
+  await expect(logo.locator(':scope > g .hl-logo-horn')).toHaveCSS('opacity', '1');
+  await expect(logo.locator('[data-logo-animation]')).toHaveCount(0, { timeout: 6000 });
+  await expect(logo.locator(':scope > .hl-logo-orange')).toHaveCSS('opacity', '1');
+});

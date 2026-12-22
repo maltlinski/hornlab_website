@@ -9,5 +9,6 @@ Die Marke: ein Erlenmeyerkolben aus zwei Strichen mit runden Enden – links Ora
 - `mono` für Stempel, Gravur, Fax, Stickerei: alles in einer Farbe über CSS `color`.
 - Schutzzone rundum: die halbe Zeichenhöhe. Mindestgröße: 20px Zeichen allein, 24px mit Wortmarke.
 - Zeichen allein nur, wenn „hornlab“ in der Nähe steht oder der Platz quadratisch ist (Favicon, App-Icon, Avatar).
+- Animation (Horn wird Kolben wird Logo): einmal groß beim ersten Aufrufen der Website; danach zeichnet sich nur das Zeichen neu, wenn man mit der Maus darüberfährt. Das letzte Bild ist immer das ruhende Logo.
 
 **Nicht:** Striche tauschen, trennen oder umfärben, das Zeichen drehen, Schatten oder Verläufe hinzufügen, die Wortmarke aus einer Schrift nachsetzen, groß schreiben oder sperren, „Horn Lab“ in zwei Wörtern setzen.

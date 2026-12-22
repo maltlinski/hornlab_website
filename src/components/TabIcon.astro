@@ -1,0 +1,12 @@
+---
+/**
+ * Bild im Browser-Tab: das Zeichen ohne Grund, mit kräftigerem Strich auf dem 16-px-Raster (public/favicon.svg, Vorlage
+ * design/system/assets/Logos/hornlab-favicon.svg), dazu PNG für Browser ohne SVG-Symbole und das Bild für den
+ * Startbildschirm. `STAND` hochzählen, wenn sich das Bild ändert: Browser merken sich das alte sonst sehr lange.
+ */
+import { href } from '../lib/url';
+const STAND = '?v=3';
+---
+<link rel="icon" href={href('/favicon-32.png') + STAND} type="image/png" sizes="32x32" />
+<link rel="icon" href={href('/favicon.svg') + STAND} type="image/svg+xml" sizes="any" />
+<link rel="apple-touch-icon" href={href('/apple-touch-icon.png') + STAND} />

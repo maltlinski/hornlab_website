@@ -73,6 +73,8 @@ nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen
 | GSAP ohne / mit ScrollTrigger (an Lenis gekoppelt) | `src/scripts/gsap-kern.ts`, `src/scripts/gsap.ts` | – |
 | Weiches Scrollen, Sprungmarken gleiten (`gleitenZu()`), Fokus springt mit | `src/scripts/smooth-scroll.ts` | `LERP` 0,1, `ANKER_DAUER` 1,2 s |
 | Alles zusammen, einmal je Seite aus `Base.astro` | `src/scripts/seite.ts` | – |
+| Auftakt der Startseite: Das Logo zeichnet sich groß (Horn, Kolben, Logo), gleitet in die Kopfleiste und gibt die Seite frei. Nur beim ersten Aufrufen der Website im Tab (`sessionStorage`, entschieden in `Base.astro`), überspringbar mit Klick, Taste, Scrollen | `src/scripts/auftakt.ts`, `<Page auftakt>`, Klassen `auftakt*` in `global.css` | 2,6 s, dann 2 × duration-slow |
+| Logo mit der Maus: das Zeichen zeichnet sich einmal neu, der Name bleibt stehen | `src/scripts/logo-animation.ts`, Ablauf als Rechnung `src/lib/logo-ablauf.ts` | 2,6 s |
 | Auftritt der Köpfe (Startseite, `PageIntro`, Lektion): Rubrik, Titel Wort für Wort, dann der Rest | `src/scripts/auftritt.ts`, `data-kopf-auftritt` / `-vor` / `-titel` / `-folgt` | `AUFTRITT` |
 | Bildfläche der Startseite: Raster erscheint, Viertelbögen zeichnen sich vom Schallbecher aus, die Treppe der Naturtöne steigt (Strich über stroke-dashoffset) | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
 | Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
@@ -89,8 +91,8 @@ erlaubt ist). Damit hält `global.css` die Teile, die auftreten (`data-kopf-*`, 
 über `opacity` – Links darin bleiben mit der Tastatur erreichbar. Fehler in einer Animation fängt `seite.ts` ab.
 
 **Neue Animation:** erst fragen, was sie erklärt. Dann Dauer und Kurve aus `bewegung.ts`, Anfangszustand mit GSAP
-(`from`/`fromTo`) oder an `.bewegung` gebunden, Test in `tests/bewegung.spec.ts`. Das Logo bewegt sich nie
-(Logo-README: keine Effekte).
+(`from`/`fromTo`) oder an `.bewegung` gebunden, Test in `tests/bewegung.spec.ts`. Das Logo bewegt sich nur
+mit seiner eigenen Animation (Logo-README), sonst keine Effekte.
 
 ## Bausteine
 

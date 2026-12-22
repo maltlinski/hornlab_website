@@ -137,6 +137,17 @@ main:focus { outline: none; }
 .bewegung a.hl-audience .hl-audience-shape { transform-origin: top right; transition: transform var(--duration-slow) var(--ease-out); }
 .bewegung a.hl-audience:hover .hl-audience-shape { transform: scale(1.15); }
 
+/* Auftakt der Startseite (src/scripts/auftakt.ts): Fläche über der Seite, auf der sich das Logo groß zeichnet.
+   Nur mit Klasse „auftakt“ (Base.astro); beim Freigeben wird die Fläche durchsichtig, das Logo gleitet in den Kopf. */
+.auftakt-buehne { display: none; }
+.auftakt .auftakt-buehne { --auftakt-flaeche: 1; position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; }
+.auftakt .auftakt-buehne::before { content: ''; position: absolute; inset: 0; background: var(--surface); opacity: var(--auftakt-flaeche); }
+.auftakt-buehne .hl-logo { position: relative; }
+.auftakt-buehne .hl-logo-svg { width: min(70vw, 720px); height: auto; }
+.auftakt:not(.auftakt-laeuft) .auftakt-buehne .hl-logo { visibility: hidden; }
+.auftakt-frei .auftakt-buehne { pointer-events: none; }
+.auftakt .site-header .hl-logo { visibility: hidden; }
+
 /* Knöpfe, die eine Animation noch einmal abspielen, gibt es nur mit Bewegung */
 html:not(.bewegung) [data-nur-mit-bewegung] { display: none; }
 

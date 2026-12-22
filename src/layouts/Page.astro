@@ -16,6 +16,8 @@ interface Props {
   /** Zusatz hinter der Route, z. B. die Lektion „01/“ */
   rest?: string;
   uebungsmodus?: boolean;
+  /** Logo-Animation beim ersten Aufrufen (Startseite) */
+  auftakt?: boolean;
 }
 const { route, rest = '', ...props } = Astro.props;
 const alternates: Alternates = route

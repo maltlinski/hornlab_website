@@ -8,6 +8,8 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
   Tokens, nie Rohwerte (`design:check` bricht sonst ab); Abweichungen nur in `src/styles/overrides.css`.
 - Farben aus dem Logo: Blau (`action` für die Hauptaktion und Links, `air` für Linien und Luft), Orange (`brass`), Schwarz
   (`ink`, `surface-inverse`); klar wie eine Vektorgrafik, Striche mit runden Enden. Logo: `src/components/ui/Logo.astro` (Pfade).
+  Logo-Animation: Ablauf `src/lib/logo-ablauf.ts`, Auftakt der Startseite `src/scripts/auftakt.ts`, Hover `logo-animation.ts`;
+  Bild im Tab: `src/components/TabIcon.astro`.
 - Bausteine (`src/components/ui/`) nutzen die Klassen `hl-*` aus `design/system/components/bundle.css`; neue Bausteine
   zuerst im Designsystem anlegen.
 - Zweisprachig (de ohne Präfix, en unter /en/): Inhalt in `src/views/`, Seiten in `src/pages/` + `src/pages/en/`.
