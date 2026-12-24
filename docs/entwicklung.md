@@ -94,6 +94,21 @@ erlaubt ist). Damit hält `global.css` die Teile, die auftreten (`data-kopf-*`, 
 (`from`/`fromTo`) oder an `.bewegung` gebunden, Test in `tests/bewegung.spec.ts`. Das Logo bewegt sich nur
 mit seiner eigenen Animation (Logo-README), sonst keine Effekte.
 
+## Horni
+
+Das Maskottchen unten rechts auf jeder Seite (`src/components/Horni.astro`, eingebunden in `Base.astro`). In Ruhe schwebt
+und blinzelt es – die eine Ausnahme von „nichts bewegt sich von selbst“. Ein Klick öffnet ein Menü mit seinen
+Animationen; jede spielt einmal (Schleifen einige Durchgänge, mindestens 4,4 s), danach kehrt Horni in die Ruhe zurück.
+
+- Zeichnungen: `design/system/assets/Horni/` (`schleife/`, `einmal/`), unverändert wie geliefert. Welche im Menü stehen und
+  in welcher Reihenfolge: `HORNI` in `src/lib/horni.ts`; Namen in `texte.json` → `allgemein` → `horni` (Id mit Unterstrichen).
+- Jede Zeichnung bekommt einen eigenen Schatten-Baum: Die Klassen in den Dateien heißen in jeder anders und wie Bausteine des
+  Designsystems (`hl-*`). `HORNI_STIL` macht dort aus den festen Farben Tokens und füllt den Körper mit `surface-raised`.
+- Verhalten: `src/scripts/horni.ts`. Die Zeichnungen lädt es erst, wenn das Menü aufgeht; in der Seite steht nur die Ruhe.
+- „Bewegung reduzieren“: Horni steht still und zeigt Standbilder, das Menü sagt das dazu.
+- Ausgeblendet in der laufenden Übung (dort liegt „Weiter“ an der Stelle), im Website-Editor, beim Drucken, ohne Skripte.
+  Fuß und Übungsraum lassen unten Platz, damit er nichts verdeckt. Test: `tests/horni.spec.ts`.
+
 ## Bausteine
 
 `src/components/ui/` setzt die Bausteine des Designsystems als Astro-Komponenten um, mit denselben Klassen (`hl-*`),

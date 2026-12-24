@@ -110,6 +110,74 @@
             "en": "Edit the texts, lessons and wiki of this website"
           }
         }
+      },
+      "horni": {
+        "texte": {
+          "titel": {
+            "de": "Horni",
+            "en": "Horni"
+          },
+          "standbilder": {
+            "de": "Dein Gerät reduziert Bewegung. Horni zeigt Standbilder.",
+            "en": "Your device reduces motion. Horni shows still images."
+          },
+          "gruesst": {
+            "de": "Grüßt",
+            "en": "Says hello"
+          },
+          "spielt": {
+            "de": "Spielt",
+            "en": "Plays"
+          },
+          "im_takt": {
+            "de": "Im Takt",
+            "en": "Keeps time"
+          },
+          "geschafft": {
+            "de": "Geschafft",
+            "en": "Done"
+          },
+          "luftmenge": {
+            "de": "Luftmenge",
+            "en": "Air volume"
+          },
+          "luftgeschwindigkeit": {
+            "de": "Luftgeschwindigkeit",
+            "en": "Air speed"
+          },
+          "kieks": {
+            "de": "Kiekst",
+            "en": "Cracks a note"
+          },
+          "wasser": {
+            "de": "Leert das Wasser",
+            "en": "Empties the water"
+          },
+          "denkt_nach": {
+            "de": "Denkt nach",
+            "en": "Thinks"
+          },
+          "schlaeft": {
+            "de": "Schläft",
+            "en": "Sleeps"
+          },
+          "laedt": {
+            "de": "Lädt",
+            "en": "Loads"
+          },
+          "lugt_hervor": {
+            "de": "Lugt hervor",
+            "en": "Peeks out"
+          },
+          "zeichnet_sich": {
+            "de": "Zeichnet sich",
+            "en": "Draws itself"
+          },
+          "ruhe": {
+            "de": "Ruhe",
+            "en": "Rests"
+          }
+        }
       }
     }
   },

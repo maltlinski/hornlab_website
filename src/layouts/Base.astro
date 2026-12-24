@@ -18,6 +18,7 @@ import { gestaltung } from '../settings/gestaltung';
 import TabIcon from '../components/TabIcon.astro';
 import Logo from '../components/ui/Logo.astro';
 import BearbeitenKnopf from '../components/BearbeitenKnopf.astro';
+import Horni from '../components/Horni.astro';
 
 export interface Alternates { de?: string | null; en?: string | null }
 
@@ -111,6 +112,7 @@ const jsonLd = {
     {auftakt && <div class="auftakt-buehne" data-auftakt aria-hidden="true"><Logo size={200} /></div>}
     <slot />
     <BearbeitenKnopf />
+    <Horni />
     <script>
       // weiches Scrollen und Bewegung jeder Seite (src/scripts/seite.ts)
       import '../scripts/seite';
