@@ -210,6 +210,10 @@
       },
       "pult": {
         "texte": {
+          "eyebrow": {
+            "de": "Das Prinzip zum Ausprobieren",
+            "en": "The principle, hands on"
+          },
           "titel": {
             "de": "Stell dir dein Horn wie ein DJ-Pult vor.",
             "en": "Think of your horn as a DJ console."
@@ -217,6 +221,46 @@
           "lead": {
             "de": "Lautstärke und Tonhöhe steuerst du getrennt. Genau das lernst du hier.",
             "en": "You control volume and pitch separately. That is exactly what you learn here."
+          },
+          "schritt1_titel": {
+            "de": "Der linke Teller ist die Lautstärke",
+            "en": "The left platter is volume"
+          },
+          "schritt1_text": {
+            "de": "Links regelst du die Luftmenge, also wie viel Luft du bewegst. Mehr Luft macht den Ton lauter, weniger Luft macht ihn leiser. Die Tonhöhe bleibt dabei stehen.",
+            "en": "On the left you control air volume: how much air you move. More air makes the note louder, less air makes it softer. The pitch stays where it is."
+          },
+          "schritt2_titel": {
+            "de": "Der rechte Teller ist die Tonhöhe",
+            "en": "The right platter is pitch"
+          },
+          "schritt2_text": {
+            "de": "Rechts regelst du die Luftgeschwindigkeit. Hebt sich die Zunge, wird der Kanal im Mundraum enger und die Luft strömt schneller. Der Ton steigt, ohne dass du mehr Luft brauchst.",
+            "en": "On the right you control air speed. When the tongue rises, the channel in the oral cavity gets narrower and the air flows faster. The note goes up without you needing more air."
+          },
+          "schritt3_titel": {
+            "de": "Ohne Technik hängen beide zusammen",
+            "en": "Without technique the two are stuck together"
+          },
+          "schritt3_text": {
+            "de": "Oft geht es so: Für den hohen Ton kommt einfach mehr Luft, und er wird laut. Wird die Luft weniger, sackt der Ton ab. Ein Teller zieht den anderen mit.",
+            "en": "It often goes like this: the high note simply gets more air, and it turns loud. With less air, the note sags. One platter pulls the other along."
+          },
+          "schritt4_titel": {
+            "de": "Mit Technik drehst du sie einzeln",
+            "en": "With technique you turn them one by one"
+          },
+          "schritt4_text": {
+            "de": "Die Zunge übernimmt die Tonhöhe, der Atem die Lautstärke. So geht hoch und leise genauso wie tief und laut.",
+            "en": "The tongue takes care of pitch, the breath takes care of volume. High and soft works just as well as low and loud."
+          },
+          "schritt5_titel": {
+            "de": "Jetzt du",
+            "en": "Your turn"
+          },
+          "schritt5_text": {
+            "de": "Mach den Ton lauter, ohne dass er steigt. Dann schalte die Technik aus und hör, was sich ändert.",
+            "en": "Make the note louder without letting it rise. Then switch technique off and listen to what changes."
           },
           "lautstaerke": {
             "de": "Lautstärke",

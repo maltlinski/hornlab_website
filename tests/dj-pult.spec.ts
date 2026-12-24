@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
+import { abschnittSichtbar } from './inhalt';
 
-// DJ-Pult im Hero der Startseite (src/components/sections/DjPult.astro, src/scripts/dj-pult.ts)
+// DJ-Pult auf der Startseite (src/components/sections/DjPult.astro, src/scripts/dj-pult.ts)
+
+test.skip(!abschnittSichtbar('startseite', 'pult'), 'DJ-Pult steht gerade nicht auf der Seite');
 
 const teile = (page: Page) => {
   const pult = page.locator('[data-pult]');
@@ -48,6 +51,7 @@ test('DJ-Pult: der Teller lässt sich mit der Maus drehen', async ({ page, isMob
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const { laut, hoch, griff } = teile(page);
+  await griff.scrollIntoViewIfNeeded();
   const k = (await griff.boundingBox())!;
   const [mx, my, r] = [k.x + k.width / 2, k.y + k.height / 2, k.width * 0.3];
   // eine Vierteldrehung im Uhrzeigersinn, von oben nach rechts: 90 von 270 Grad
@@ -77,12 +81,13 @@ test('DJ-Pult: Start schaltet den Ton ein, außerhalb des Bildes geht er aus', a
   expect(errors).toEqual([]);
 });
 
-test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hält es an', async ({ page }) => {
+test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hält es an', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'breit führt stattdessen das Scrollen');
   await page.goto('/methode/');
   await page.goto('/');
   const { pult, start, status, texte } = teile(page);
   const t = await texte();
-  await pult.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await pult.locator('[data-pult-geraet]').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
   await expect(start).toHaveAttribute('aria-pressed', 'true', { timeout: 6000 });
   await expect(status).toHaveText(t.lauter);
   await start.click();
@@ -93,11 +98,54 @@ test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hä
   await expect(start).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('DJ-Pult: keine Vorführung bei „Bewegung reduzieren“', async ({ page }) => {
+/** Lage des Pults im Raum: Einheitsmatrix = flach */
+const flach = (page: Page) => page.locator('[data-pult-geraet]').evaluate((el) => {
+  const m = new DOMMatrix(getComputedStyle(el).transform);
+  return [m.m12, m.m13, m.m21, m.m23, m.m31, m.m32].every((x) => Math.abs(x) < 0.002);
+});
+
+test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult richtet sich auf und steht am Ende flach', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'schmal führt sich das Pult selbst vor');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/methode/');
+  await page.goto('/');
+  const { pult, laut, hoch, start, technik, status, texte } = teile(page);
+  const t = await texte();
+  await expect(page.locator('html')).toHaveClass(/\bbewegung-bereit\b/);
+  expect(await flach(page)).toBe(false);
+  const schritte = pult.locator('[data-pult-schritt]');
+  const saetze = [t.lauter, t.hoeher, t.ohne_technik, t.mit_technik, t.anfang];
+  for (const [i, satz] of saetze.entries()) {
+    await schritte.nth(i).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const kopf = document.querySelector('.site-header')!.getBoundingClientRect().height;
+      window.scrollBy({ top: r.top + r.height / 2 - (innerHeight + kopf) / 2, behavior: 'instant' });
+    });
+    await expect(schritte.nth(i)).toHaveClass(/\bis-aktiv\b/);
+    await expect(status).toHaveText(satz);
+    await expect(technik).toHaveAttribute('aria-checked', String(i !== 2));
+    await expect(pult.locator('[data-pult-geraet]')).toBeInViewport({ ratio: 0.95 });
+  }
+  await expect.poll(() => flach(page)).toBe(true);
+  await expect(laut).toHaveValue('45');
+  await expect(hoch).toHaveValue('45');
+  // stumm: Ton nur auf Knopfdruck, und dann bleibt stehen, was man einstellt
+  await expect(start).toHaveAttribute('aria-pressed', 'false');
+  await laut.focus();
+  await page.keyboard.press('End');
+  await expect(laut).toHaveValue('100');
+  await expect(status).toHaveText(t.nur_lautstaerke);
+  expect(errors).toEqual([]);
+});
+
+test('DJ-Pult: „Bewegung reduzieren“ zeigt es flach, alle Schritte lesbar, ohne Vorführung', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const { pult, start } = teile(page);
-  await pult.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
-  await page.waitForTimeout(3000);
+  await pult.locator('[data-pult-geraet]').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  expect(await flach(page)).toBe(true);
+  await expect(pult).not.toHaveClass(/\bis-gefuehrt\b/);
+  await page.waitForTimeout(2000);
   await expect(start).toHaveAttribute('aria-pressed', 'false');
 });

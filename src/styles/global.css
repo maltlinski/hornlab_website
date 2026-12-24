@@ -123,7 +123,7 @@ main:focus { outline: none; }
    wieder weg, falls das Skript nicht startet. „bewegung-bereit“ setzt das Skript, sobald GSAP die
    Anfangszustände gesetzt hat. Ohne Skript und bei „Bewegung reduzieren“ ist alles sofort sichtbar.
 ------------------------------------------------------------ */
-/* bis zum Start unsichtbar: Teile der Köpfe, Mundraum */
+/* bis zum Start unsichtbar: Teile der Köpfe, Bildfläche der Startseite, Mundraum */
 .bewegung:not(.bewegung-bereit) :is([data-kopf-vor], [data-kopf-titel], [data-kopf-folgt], [data-vorab-aus]) { opacity: 0; }
 
 /* Spür-Moment: das Luft-Icon zeichnet sich einmal, wenn der Kasten ins Bild kommt (Luftstrom, langsam) */

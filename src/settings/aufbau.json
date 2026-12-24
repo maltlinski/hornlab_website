@@ -2,6 +2,7 @@
   "_hinweis": "Aufbau der Seiten: Reihenfolge der Abschnitte und der Karten darin, Ausgeblendetes (Abschnitt: id, Karte: liste.id). Gelesen mit bloecke() aus src/lib/aufbau.ts; der Website-Editor verschiebt und blendet hier aus (docs/bearbeiten.md).",
   "startseite": {
     "abschnitte": [
+      "pult",
       "einstiege",
       "prinzip",
       "phasen",
