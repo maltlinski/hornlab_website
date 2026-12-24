@@ -5,13 +5,11 @@
  *   Wert, ohne zieht er den anderen zu 80 % mit.
  * - „Start“: Die Teller laufen, das Fenster zeigt die Welle, dazu ein synthetischer Ton (Web Audio, lädt nichts).
  *   Aus, sobald das Pult aus dem Bild oder der Tab in den Hintergrund geht.
- * - Raum (GSAP, ans Scrollen gebunden): Das Pult kommt liegend ins Bild, die Teller schweben darüber; beim Scrollen
- *   richtet es sich auf und alles setzt sich an seinen Platz.
- * - Breit führt das Scrollen durch die Erklärung: Je Schritt drehen sich die Teller passend zum Text, das Pult neigt
- *   sich zu dem Teller, um den es geht. Steht das Scrollen, steht auch das Pult. Läuft der Ton, ist die Erklärung zu hören.
+ * - Breit führt das Scrollen durch die Erklärung (GSAP): Je Schritt drehen sich die Teller passend zum Text. Steht das
+ *   Scrollen, steht auch das Pult. Läuft der Ton, ist die Erklärung zu hören.
  * - Schmal führt es sich stattdessen einmal selbst vor, stumm, sobald es im Bild und noch unberührt ist (15 s).
  *   Jede Berührung beendet das.
- * - „Bewegung reduzieren“ und Website-Editor: Das Pult steht flach da und ändert sich nur auf Eingabe.
+ * - „Bewegung reduzieren“ und Website-Editor: Das Pult steht ruhig da und ändert sich nur auf Eingabe.
  */
 import { gsap, ERKLAEREN, motionOk } from './gsap';
 
@@ -22,10 +20,6 @@ type Texte = Record<'getrennt' | 'gekoppelt' | 'anfang' | 'lauter' | 'hoeher' | 
 const WARTEN = 900;
 /** Führung beim Scrollen: dieselbe Bedingung wie in DjPult.astro (Pult steht fest, Schritte sind bildschirmhoch) */
 const BREIT = '(min-width: 901px) and (min-height: 640px)';
-/** Höhe eines Teils, das auf der Platte liegt (px): knapp darüber, damit die Ebenen eine Reihenfolge haben */
-const AUF = 1;
-/** Lage, in der das Pult ins Bild kommt */
-const LIEGT = { rotationX: 64, rotationY: 0, rotationZ: -10, scale: 0.84 };
 const KOPPLUNG = 0.8;
 
 const mische = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -47,7 +41,6 @@ export function initDjPult(): void {
     return {
       el, bogen: q('[data-pult-bogen]', el), knopf: q('[data-pult-knopf]', el), marke: q('[data-pult-marke]', el),
       griff: q<HTMLElement>('[data-pult-griff]', el), regler: q<HTMLInputElement>('[data-pult-regler]', el),
-      platte: q<HTMLElement>('[data-pult-platte]', el),
       /** gezeigter Wert, gewünschter Wert (0 bis 1), Drehung der Platte in Grad: mit dem Ton, mit dem Scrollen */
       ist: 0.45, soll: 0.45, winkel: -35, schub: 0,
     };
@@ -274,15 +267,6 @@ export function initDjPult(): void {
     });
   }
 
-  /** Ebenen des Pults: liegend mit schwebenden Teilen → aufgerichtet, alles auf der Platte (oder schon in der Lage von `nach`) */
-  const geraet = q<HTMLElement>('[data-pult-geraet]');
-  const teile = pult.querySelectorAll<HTMLElement>('[data-pult-teil]');
-  const aufrichten = (tl: gsap.core.Timeline, von: number, dauer: number, nach = { x: 0, y: 0, laut: 0 }) => tl
-    .fromTo(geraet, LIEGT, { rotationX: nach.x, rotationY: nach.y, rotationZ: 0, scale: 1, duration: dauer }, von)
-    .fromTo(laut.platte, { z: 130 }, { z: nach.laut || AUF, duration: dauer }, von)
-    .fromTo(hoch.platte, { z: 130 }, { z: AUF, duration: dauer }, von)
-    .fromTo(teile, { z: 70 }, { z: AUF, duration: dauer * 0.8, stagger: dauer * 0.1 }, von);
-
   /** neuer Schritt der Erklärung: Text hervorheben, Technik schalten, Satz unter dem Pult; vor dem ersten (-1) ist noch alles neutral */
   const schritte = [...pult.querySelectorAll<HTMLElement>('[data-pult-schritt]')];
   const SAETZE = [t.lauter, t.hoeher, t.ohne_technik, t.mit_technik, t.anfang];
@@ -300,13 +284,12 @@ export function initDjPult(): void {
     gefuehrt = true;
     pult!.classList.add('is-gefuehrt');
     const ablauf = q<HTMLElement>('[data-pult-ablauf]');
-    const buehne = geraet.closest<HTMLElement>('.pult__buehne')!;
+    const buehne = q<HTMLElement>('[data-pult-buehne]');
     const weg = () => schritte[0].offsetHeight;
-    // Zeit der Timeline = Schritte: erst das Aufrichten, bis der erste Schritt in der Mitte steht, dann je Schritt 1
+    // Zeit der Timeline = Schritte: erst der Weg, bis der erste Schritt in der Mitte steht, dann je Schritt 1
     const auf = buehne.offsetHeight / weg();
     const mitte = (i: number) => auf + i;
     const ende = mitte(schritte.length - 1);
-    const flachAb = mitte(3) + 0.7;
     const tl = gsap.timeline({
       defaults: { ease: ERKLAEREN },
       scrollTrigger: {
@@ -315,17 +298,14 @@ export function initDjPult(): void {
       },
       onUpdate: () => {
         schrittZeigen(tl.time() < auf - 0.3 ? -1 : Math.max(0, Math.min(schritte.length - 1, Math.floor(tl.time() - auf + 0.5))));
-        geraet.classList.toggle('is-raum', tl.time() < flachAb);
         fertig();
       },
     });
-    geraet.classList.add('is-raum');
     /** Werte an festen Stellen, dazwischen weich; davor und danach bleibt stehen, was jemand selbst eingestellt hat */
     const kurve = (ziel: object, name: string, punkte: [number, number][]) => punkte.slice(1).forEach(([bis, wert], i) => {
       const [von, davor] = punkte[i];
       tl.fromTo(ziel, { [name]: davor }, { [name]: wert, duration: bis - von, immediateRender: false }, von);
     });
-    aufrichten(tl, auf * 0.3, auf * 0.7 - 0.02, { x: 10, y: 20, laut: 48 });
 
     const [m1, m2, m3, m4] = [0, 1, 2, 3].map(mitte);
     kurve(laut, 'soll', [[m1 - 0.3, 0.45], [m1 - 0.08, 0.2], [m1 + 0.3, 0.9], [m1 + 0.46, 0.45]]);
@@ -337,16 +317,6 @@ export function initDjPult(): void {
     kurve(hoch, 'soll', [[m4 - 0.36, 0.45], [m4 - 0.08, 0.88], [m4 + 0.24, 0.15], [m4 + 0.46, 0.45]]);
     kurve(laut, 'soll', [[m4 - 0.36, 0.45], [m4 - 0.08, 0.15], [m4 + 0.24, 0.88], [m4 + 0.46, 0.45]]);
 
-    // das Pult neigt sich zu dem Teller, um den es geht, und der hebt sich von der Platte
-    kurve(geraet, 'rotationY', [[m1 + 0.3, 20], [m2 - 0.1, -20], [m2 + 0.3, -20], [m3 - 0.2, 0]]);
-    kurve(geraet, 'rotationX', [[m2 + 0.3, 10], [m3 - 0.2, 30], [m3 + 0.3, 30], [m4 - 0.1, 14], [m4 + 0.3, 14], [flachAb, 0]]);
-    kurve(laut.platte, 'z', [[m1 + 0.3, 48], [m1 + 0.6, AUF]]);
-    kurve(hoch.platte, 'z', [[m2 - 0.4, AUF], [m2 - 0.1, 48], [m2 + 0.3, 48], [m2 + 0.6, AUF]]);
-    // gekoppelt heben sich beide gemeinsam, getrennt im Wechsel
-    kurve([laut.platte, hoch.platte], 'z', [[m3 - 0.36, AUF], [m3 - 0.08, 56], [m3 + 0.26, 12], [m3 + 0.46, AUF]]);
-    kurve(hoch.platte, 'z', [[m4 - 0.36, AUF], [m4 - 0.08, 56], [m4 + 0.24, AUF]]);
-    kurve(laut.platte, 'z', [[m4 - 0.08, AUF], [m4 + 0.24, 56], [m4 + 0.6, AUF]]);
-
     // Teller und Welle laufen mit dem Scrollen, nicht von selbst
     const dreh = ende - 0.4;
     kurve(scrollen, 'welle', [[m1 - 0.5, 0], [m1 - 0.3, 1], [m4 + 0.4, 1], [m4 + 0.6, 0]]);
@@ -357,7 +327,6 @@ export function initDjPult(): void {
 
     return () => {
       gefuehrt = false;
-      geraet.classList.remove('is-raum');
       schrittNr = -2;
       pult!.classList.remove('is-gefuehrt');
       schritte.forEach((el) => el.classList.remove('is-aktiv'));
@@ -370,20 +339,7 @@ export function initDjPult(): void {
     };
   }
 
-  if (motionOk()) {
-    const mm = gsap.matchMedia();
-    mm.add(BREIT, fuehren);
-    mm.add(`not all and ${BREIT}`, () => {
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: geraet.parentElement, start: 'top bottom', end: 'center 62%', scrub: 0.4 },
-        onUpdate: () => { geraet.classList.toggle('is-raum', tl.progress() < 1); },
-      });
-      geraet.classList.add('is-raum');
-      aufrichten(tl, 0, 1);
-      return () => geraet.classList.remove('is-raum');
-    });
-  }
+  if (motionOk()) gsap.matchMedia().add(BREIT, fuehren);
 
   new IntersectionObserver(([e]) => {
     clearTimeout(timer);

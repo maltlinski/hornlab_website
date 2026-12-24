@@ -98,13 +98,7 @@ test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hä
   await expect(start).toHaveAttribute('aria-pressed', 'false');
 });
 
-/** Lage des Pults im Raum: Einheitsmatrix = flach */
-const flach = (page: Page) => page.locator('[data-pult-geraet]').evaluate((el) => {
-  const m = new DOMMatrix(getComputedStyle(el).transform);
-  return [m.m12, m.m13, m.m21, m.m23, m.m31, m.m32].every((x) => Math.abs(x) < 0.002);
-});
-
-test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult richtet sich auf und steht am Ende flach', async ({ page, isMobile }) => {
+test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult bleibt dabei stehen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'schmal führt sich das Pult selbst vor');
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -113,7 +107,6 @@ test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult richtet 
   const { pult, laut, hoch, start, technik, status, texte } = teile(page);
   const t = await texte();
   await expect(page.locator('html')).toHaveClass(/\bbewegung-bereit\b/);
-  expect(await flach(page)).toBe(false);
   const schritte = pult.locator('[data-pult-schritt]');
   const saetze = [t.lauter, t.hoeher, t.ohne_technik, t.mit_technik, t.anfang];
   for (const [i, satz] of saetze.entries()) {
@@ -127,7 +120,6 @@ test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult richtet 
     await expect(technik).toHaveAttribute('aria-checked', String(i !== 2));
     await expect(pult.locator('[data-pult-geraet]')).toBeInViewport({ ratio: 0.95 });
   }
-  await expect.poll(() => flach(page)).toBe(true);
   await expect(laut).toHaveValue('45');
   await expect(hoch).toHaveValue('45');
   // stumm: Ton nur auf Knopfdruck, und dann bleibt stehen, was man einstellt
@@ -139,12 +131,11 @@ test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult richtet 
   expect(errors).toEqual([]);
 });
 
-test('DJ-Pult: „Bewegung reduzieren“ zeigt es flach, alle Schritte lesbar, ohne Vorführung', async ({ page }) => {
+test('DJ-Pult: bei „Bewegung reduzieren“ keine Führung und keine Vorführung', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const { pult, start } = teile(page);
   await pult.locator('[data-pult-geraet]').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
-  expect(await flach(page)).toBe(true);
   await expect(pult).not.toHaveClass(/\bis-gefuehrt\b/);
   await page.waitForTimeout(2000);
   await expect(start).toHaveAttribute('aria-pressed', 'false');

@@ -4,11 +4,9 @@
  * (Luftgeschwindigkeit). Mit Technik lassen sie sich getrennt drehen, ohne zieht der eine den anderen mit. „Start“
  * schaltet einen Ton dazu, das Fenster in der Mitte zeigt seine Welle.
  *
- * Breit steht das Pult rechts fest, während links die Erklärung in fünf Schritten vorbeiscrollt: Es richtet sich
- * räumlich auf (Teller schweben über der Platte und setzen sich), und je Schritt drehen sich die Teller passend zum
- * Text. Schmal richtet es sich ebenso auf und führt sich dann einmal selbst vor, die Erklärung steht darunter.
- * Der Raum entsteht aus CSS-Ebenen (translateZ), bewegt mit GSAP: src/scripts/dj-pult.ts (Teile über data-pult-*).
- * Texte: texte.json → startseite → pult.
+ * Breit steht das Pult rechts fest, während links die Erklärung in fünf Schritten vorbeiscrollt; je Schritt drehen
+ * sich die Teller passend zum Text. Schmal führt es sich einmal selbst vor, die Erklärung steht darunter.
+ * Verhalten: src/scripts/dj-pult.ts (findet die Teile über data-pult-*). Texte: texte.json → startseite → pult.
  *
  * Bedient wird mit Maus und Finger auf dem Teller, mit der Tastatur über zwei unsichtbare Regler darunter.
  * Schmal (Pult ≤ 520px) rückt die Mitte unter die Teller. Nur einmal je Seite (feste ids).
@@ -43,8 +41,8 @@ const SCHRITTE = [
     <p class="lead">{t.lead}</p>
   </div>
   <div class="pult__ablauf" data-pult-ablauf>
-  <div class="pult__buehne">
-  <div class="pult__rahmen" role="group" aria-labelledby="pult">
+  <div class="pult__buehne" data-pult-buehne>
+  <div class="pult__rahmen" role="group" aria-labelledby="pult" data-einblenden>
   <div class="pult__geraet" data-pult-geraet>
     {TELLER.map(({ id, name, zusatz, von, bis }) => (
       <div class={`pult__deck pult__deck--${id}`} data-pult-deck={id}>
@@ -53,17 +51,13 @@ const SCHRITTE = [
           <svg viewBox="4 0 232 206" aria-hidden="true" focusable="false">
             <path class="p-bahn" d="M47.9 188.1A102 102 0 1 1 192.1 188.1" />
             <path class="p-wert" data-pult-bogen d="M47.9 188.1A102 102 0 0 1 96.2 16.8" />
-            <circle class="p-knopf" data-pult-knopf cx="96.2" cy="16.8" r="12" />
-            <circle class="p-rille" cx="120" cy="116" r="84" />
-            <circle class="p-nabe" cx="120" cy="116" r="14" />
-          </svg>
-          <div class="pult__platte" data-pult-platte><svg viewBox="4 0 232 206" aria-hidden="true" focusable="false">
             <circle class="p-platte" cx="120" cy="116" r="84" />
             <circle class="p-rille" cx="120" cy="116" r="54" />
             <g class="p-marke" data-pult-marke transform="rotate(-35 120 116)"><path d="M174 116A54 54 0 0 1 115.3 169.8" /><path d="M66 116A54 54 0 0 1 124.7 62.2" /></g>
             <circle class="p-nabe" cx="120" cy="116" r="23" />
             <circle class="p-loch" cx="120" cy="116" r="5" />
-          </svg></div>
+            <circle class="p-knopf" data-pult-knopf cx="96.2" cy="16.8" r="12" />
+          </svg>
           <input type="range" min="0" max="100" value="45" aria-labelledby={`pult-${id}`} data-pult-regler />
           <div class="pult__griff" aria-hidden="true" data-pult-griff></div>
         </div>
@@ -71,10 +65,10 @@ const SCHRITTE = [
       </div>
     ))}
     <div class="pult__mitte">
-      <div class="pult__fenster" data-pult-teil>
+      <div class="pult__fenster">
         <svg viewBox="0 0 140 72" aria-hidden="true" focusable="false"><path class="p-welle" data-pult-welle d="M14 36H126" /></svg>
       </div>
-      <div class="pult__start" data-pult-teil>
+      <div class="pult__start">
         <button type="button" aria-pressed="false" aria-label={sr.start} data-pult-start>
           <svg viewBox="70 74 76 76" aria-hidden="true" focusable="false">
             <circle class="p-nabe" data-pult-taste cx="108" cy="112" r="34" />
@@ -84,7 +78,7 @@ const SCHRITTE = [
         </button>
         <p class="pult__schild pult__klein">{t.start}</p>
       </div>
-      <button class="pult__technik" type="button" role="switch" aria-checked="true" data-pult-technik data-pult-teil>
+      <button class="pult__technik" type="button" role="switch" aria-checked="true" data-pult-technik>
         <svg viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path d="M14 15H46M14 29H46" /><path class="p-strich" d="M22 40L38 4" /></svg>
         <span class="pult__schalter"></span>
         <span class="pult__schild"><span class="pult__klein">{t.technik}</span><span class="pult__zusatz" data-pult-stand>{t.getrennt}</span></span>
@@ -109,9 +103,7 @@ const SCHRITTE = [
 <style>
   .pult { --pult-strich: 3px solid var(--ink); }
   .pult__ablauf { display: grid; gap: var(--space-7); }
-  /* geneigt ragt das Pult auf schmalen Fenstern etwas über den Rand: abschneiden statt seitlich scrollen (clip lässt sticky zu) */
-  :global(.abschnitt:has(> .wrap > .pult)) { overflow-x: clip; }
-  .pult__rahmen { container-type: inline-size; perspective: 1400px; display: grid; gap: 20px; width: 100%; max-width: 640px; margin-inline: auto; }
+  .pult__rahmen { container-type: inline-size; display: grid; gap: 20px; width: 100%; max-width: 640px; margin-inline: auto; }
 
   .pult__schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
   .pult__schritt { display: grid; gap: var(--space-3); align-content: center; max-width: 46ch; }
@@ -145,24 +137,13 @@ const SCHRITTE = [
 
   .pult__label, .pult__klein, .pult__status { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
   .pult__geraet { display: grid; grid-template-columns: minmax(0, 1fr) 134px minmax(0, 1fr); border: var(--pult-strich); border-radius: 30px; background: var(--surface); }
-  /* Raum: Platte, Teller und Bedienteile sind eigene Ebenen, die das Skript mit translateZ hebt; flach liegen sie aufeinander.
-     Deckkraft nur an den Blättern, sonst fällt eine Ebene samt Inhalt in die Fläche zurück.
-     Die Klasse „is-raum“ setzt das Skript nur, solange das Pult geneigt ist; flach ist es ein gewöhnliches Element. */
-  .is-raum, .is-raum :is(.pult__deck, .pult__teller, .pult__platte, .pult__mitte) { transform-style: preserve-3d; }
-  /* einen Hauch über der Platte: liegen Ebenen genau aufeinander, trifft ein Klick mal die eine, mal die andere */
-  .is-raum :is(.pult__deck, .pult__mitte, .pult__griff) { transform: translateZ(1px); }
-  .pult__geraet { position: relative; }
-  /* Rand der Platte: zwei Lagen dahinter */
-  .is-raum::before, .is-raum::after { content: ''; position: absolute; inset: -3px; border-radius: 30px; background: var(--ink); transform: translateZ(-9px); }
-  .is-raum::after { transform: translateZ(-18px); }
-  .pult__platte { position: absolute; inset: 0; pointer-events: none; }
-  .is-raum .pult__platte::before { content: ''; position: absolute; z-index: -1; left: 13.1%; top: 14.8%; width: 73.7%; height: 83%; border-radius: 50%; background: var(--ink); transform: translateZ(-8px); }
-  .pult__deck { display: flex; flex-direction: column; justify-content: center; gap: var(--space-3); min-width: 0; padding: 20px 12px 16px;}
-  .pult__deck :is(.pult__name, .pult__enden, .pult__teller > svg, .pult__platte) { transition: opacity var(--duration-slow) var(--ease-standard); }
+  .pult__deck { display: flex; flex-direction: column; justify-content: center; gap: var(--space-3); min-width: 0; padding: 20px 12px 16px; }
+  /* die Teile verblassen, nicht das Feld: die Trennlinie bleibt schwarz */
+  .pult__deck > * { transition: opacity var(--duration-slow) var(--ease-standard); }
   /* im HTML stehen beide Teller vor der Mitte (Tastatur: erst drehen, dann schalten) */
   .pult__deck--hoch { grid-column: 3; grid-row: 1; }
   .pult__mitte { grid-column: 2; grid-row: 1; }
-  .pult__deck.is-blass :is(.pult__name, .pult__enden, .pult__teller > svg, .pult__platte) { opacity: 0.35; }
+  .pult__deck.is-blass > * { opacity: 0.35; }
   .pult__deck--laut { --pult-farbe: var(--brass); }
   .pult__deck--hoch { --pult-farbe: var(--air); }
   .pult__name { text-align: center; }

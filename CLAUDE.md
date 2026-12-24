@@ -11,7 +11,7 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
   Logo-Animation: Ablauf `src/lib/logo-ablauf.ts`, Auftakt der Startseite `src/scripts/auftakt.ts`, Hover `logo-animation.ts`;
   Bild im Tab: `src/components/TabIcon.astro`.
 - DJ-Pult auf der Startseite (Abschnitt `pult`): `src/components/sections/DjPult.astro` + `src/scripts/dj-pult.ts`, Texte
-  `startseite → pult`; räumlich mit GSAP, breit vom Scrollen durch fünf Schritte geführt, schmal eine stumme Vorführung. Siehe `docs/entwicklung.md#dj-pult`, Test `tests/dj-pult.spec.ts`.
+  `startseite → pult`; mit GSAP, breit vom Scrollen durch fünf Schritte geführt, schmal eine stumme Vorführung. Siehe `docs/entwicklung.md#dj-pult`, Test `tests/dj-pult.spec.ts`.
 - Maskottchen Horni unten rechts: `src/components/Horni.astro` (Menü als Popover), Liste und Stile `src/lib/horni.ts`, Abspielen
   `src/scripts/horni.ts`, Zeichnungen `design/system/assets/Horni/`; darf als einziges von selbst schweben. Siehe
   `docs/entwicklung.md#horni`, Test `tests/horni.spec.ts`.
