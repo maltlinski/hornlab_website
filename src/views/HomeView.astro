@@ -1,6 +1,6 @@
 ---
 /**
- * Startseite: Hero (eine Hauptaktion), drei Einstiege, die Methode in drei Sätzen mit Spür-Moment,
+ * Startseite: Hero (eine Hauptaktion, daneben das DJ-Pult), drei Einstiege, die Methode in drei Sätzen mit Spür-Moment,
  * die vier Phasen, der Lernpfad. Methode vor Person: keine Gesichter, keine Namen.
  */
 import Page from '../layouts/Page.astro';
@@ -11,7 +11,7 @@ import FeelCue from '../components/ui/FeelCue.astro';
 import PhaseTag from '../components/ui/PhaseTag.astro';
 import LessonCard from '../components/ui/LessonCard.astro';
 import PathProgress from '../components/ui/PathProgress.astro';
-import Cover from '../components/sections/Cover.astro';
+import DjPult from '../components/sections/DjPult.astro';
 import Block from '../components/Block.astro';
 import Felder from '../components/Felder.astro';
 import FreierAbschnitt from '../components/FreierAbschnitt.astro';
@@ -47,7 +47,7 @@ const ICONS = { luft: 'air', zunge: 'tongue-seal', winkel: 'angle-45' } as const
           <Button size="l" variant="secondary" icon="arrow" href={url(lang, 'methode')}>{hero.methode}</Button>
         </div>
       </div>
-      <div class="hero__bild"><Cover /></div>
+      <div class="hero__pult" data-kopf-folgt><DjPult /></div>
     </div>
   </section>
 
@@ -162,17 +162,16 @@ const ICONS = { luft: 'air', zunge: 'tongue-seal', winkel: 'angle-45' } as const
 </Page>
 
 <style>
-  .hero { padding-block: var(--space-10) var(--space-9); overflow: hidden; }
-  .hero__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-7); align-items: end; }
+  .hero { padding-block: var(--space-8) var(--space-9); overflow: hidden; }
+  .hero__inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7); align-items: start; }
   .hero__text { display: grid; gap: var(--space-5); }
   .hero__text h1 { max-width: 12ch; }
   .hero__lead { color: var(--ink-muted); max-width: 38ch; }
   .hero__knoepfe { margin-top: var(--space-3); }
-  .hero__bild { padding-bottom: var(--space-2); }
+  /* das Pult sitzt etwas tiefer als der Text */
+  .hero__pult { margin-top: var(--space-6); }
   @media (max-width: 900px) {
-    .hero { padding-block: var(--space-8); }
     .hero__inner { grid-template-columns: 1fr; }
-    .hero__bild { max-width: 420px; }
   }
 
   .prinzipien { list-style: none; margin: 0; padding: 0; }

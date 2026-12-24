@@ -208,6 +208,94 @@
           }
         }
       },
+      "pult": {
+        "texte": {
+          "titel": {
+            "de": "Stell dir dein Horn wie ein DJ-Pult vor.",
+            "en": "Think of your horn as a DJ console."
+          },
+          "lead": {
+            "de": "Lautstärke und Tonhöhe steuerst du getrennt. Genau das lernst du hier.",
+            "en": "You control volume and pitch separately. That is exactly what you learn here."
+          },
+          "lautstaerke": {
+            "de": "Lautstärke",
+            "en": "Volume"
+          },
+          "luftmenge": {
+            "de": "Luftmenge",
+            "en": "Air volume"
+          },
+          "leise": {
+            "de": "leise",
+            "en": "soft"
+          },
+          "laut": {
+            "de": "laut",
+            "en": "loud"
+          },
+          "tonhoehe": {
+            "de": "Tonhöhe",
+            "en": "Pitch"
+          },
+          "luftgeschwindigkeit": {
+            "de": "Luftgeschwindigkeit",
+            "en": "Air speed"
+          },
+          "tief": {
+            "de": "tief",
+            "en": "low"
+          },
+          "hoch": {
+            "de": "hoch",
+            "en": "high"
+          },
+          "start": {
+            "de": "Start",
+            "en": "Start"
+          },
+          "technik": {
+            "de": "Technik",
+            "en": "Technique"
+          },
+          "getrennt": {
+            "de": "getrennt",
+            "en": "separate"
+          },
+          "gekoppelt": {
+            "de": "gekoppelt",
+            "en": "stuck together"
+          },
+          "anfang": {
+            "de": "Drück auf Start und dreh an den Tellern.",
+            "en": "Press start and turn the platters."
+          },
+          "lauter": {
+            "de": "Lauter, ohne höher zu werden.",
+            "en": "Louder, without going higher."
+          },
+          "hoeher": {
+            "de": "Höher, ohne lauter zu werden.",
+            "en": "Higher, without getting louder."
+          },
+          "ohne_technik": {
+            "de": "Ohne Technik zieht das eine das andere mit.",
+            "en": "Without technique, one pulls the other along."
+          },
+          "mit_technik": {
+            "de": "hornlab zeigt dir, wie du beides trennst.",
+            "en": "hornlab shows you how to separate the two."
+          },
+          "nur_lautstaerke": {
+            "de": "Die Lautstärke ändert sich. Die Tonhöhe bleibt.",
+            "en": "Volume changes. Pitch stays put."
+          },
+          "nur_tonhoehe": {
+            "de": "Die Tonhöhe ändert sich. Die Lautstärke bleibt.",
+            "en": "Pitch changes. Volume stays put."
+          }
+        }
+      },
       "einstiege": {
         "texte": {
           "eyebrow": {

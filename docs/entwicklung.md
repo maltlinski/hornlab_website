@@ -77,7 +77,7 @@ nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen
 | Auftakt der Startseite: Das Logo zeichnet sich groß (Horn, Kolben, Logo), gleitet in die Kopfleiste und gibt die Seite frei. Nur beim ersten Aufrufen der Website im Tab (`sessionStorage`, entschieden in `Base.astro`), überspringbar mit Klick, Taste, Scrollen | `src/scripts/auftakt.ts`, `<Page auftakt>`, Klassen `auftakt*` in `global.css` | 2,6 s, dann 2 × duration-slow |
 | Logo mit der Maus: das Zeichen zeichnet sich einmal neu, der Name bleibt stehen | `src/scripts/logo-animation.ts`, Ablauf als Rechnung `src/lib/logo-ablauf.ts` | 2,6 s |
 | Auftritt der Köpfe (Startseite, `PageIntro`, Lektion): Rubrik, Titel Wort für Wort, dann der Rest | `src/scripts/auftritt.ts`, `data-kopf-auftritt` / `-vor` / `-titel` / `-folgt` | `AUFTRITT` |
-| Bildfläche der Startseite: Raster erscheint, Viertelbögen zeichnen sich vom Schallbecher aus, die Treppe der Naturtöne steigt (Strich über stroke-dashoffset) | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
+| DJ-Pult der Startseite: führt sich einmal stumm selbst vor, sobald es im Bild ist; danach dreht sich nur etwas, solange der Ton läuft | `src/scripts/dj-pult.ts`, `DjPult.astro` | 15 s |
 | Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
 | Lernpfad füllt sich Station für Station; Luft-Icon im Spür-Moment zeichnet sich | `data-zeichnen` → Klasse `is-in`, CSS in `PathProgress.astro` und `global.css` | duration-slow / duration-explain |
 | Mundraum: Zungenhub, Luftstrom, 45°-Achse; „Noch einmal ansehen“ | `src/scripts/mundraum.ts`, `Mundraum.astro` | duration-explain |
@@ -94,6 +94,23 @@ erlaubt ist). Damit hält `global.css` die Teile, die auftreten (`data-kopf-*`, 
 **Neue Animation:** erst fragen, was sie erklärt. Dann Dauer und Kurve aus `bewegung.ts`, Anfangszustand mit GSAP
 (`from`/`fromTo`) oder an `.bewegung` gebunden, Test in `tests/bewegung.spec.ts`. Das Logo bewegt sich nur
 mit seiner eigenen Animation (Logo-README), sonst keine Effekte.
+
+## DJ-Pult
+
+Rechts im Hero der Startseite (`src/components/sections/DjPult.astro`, Verhalten `src/scripts/dj-pult.ts`): das Horn als
+Pult mit zwei Tellern, Lautstärke (Luftmenge, Orange) und Tonhöhe (Luftgeschwindigkeit, Blau). Texte in `texte.json` →
+`startseite` → `pult`, auch die Sätze darunter, die beim Bedienen wechseln.
+
+- **Teller drehen:** Maus, Finger oder Pfeiltasten (unsichtbare Regler). 270 Grad sind der ganze Bereich. Mit dem Finger
+  scrollt senkrechtes Wischen über den Teller die Seite, außer am runden Knopf auf der Bahn.
+- **Technik:** getrennt ändert sich nur der eine Wert, gekoppelt zieht er den anderen zu 80 % mit.
+- **Start:** Die Teller laufen, dazu ein synthetischer Ton (Web Audio, nur nach einem Klick). Er geht aus, sobald das Pult
+  aus dem Bild oder der Tab in den Hintergrund geht.
+- **Vorführung:** einmal je Aufruf, stumm, 15 s, erst wenn das Pult zur Hälfte im Bild und noch unberührt ist. Jede
+  Bedienung beendet sie. Nicht bei „Bewegung reduzieren“ und nicht im Website-Editor.
+- Das Pult sitzt etwas tiefer als der Text daneben: `margin-top` an `.hero__pult` in `HomeView.astro`.
+
+Test: `tests/dj-pult.spec.ts`.
 
 ## Horni
 
@@ -118,10 +135,10 @@ deren Stile direkt aus `design/system/components/bundle.css` kommen: `Logo`, `Bu
 `design/system/components/<Name>/README.md`.
 
 `VideoPlayer` ist noch nicht im Designsystem (dort nachtragen), siehe [Videoplayer](#videoplayer). Ebenso das
-`Ansatzmodell` (`src/components/sections/`), siehe [Ansatzmodell](#ansatzmodell).
+`Ansatzmodell` und das `DjPult` (`src/components/sections/`), siehe [Ansatzmodell](#ansatzmodell) und [DJ-Pult](#dj-pult).
 
-`src/components/sections/`: `Header`, `Footer`, `PageIntro` (Kopf der Unterseiten), `Cover` (Bildfläche im Hero nach
-dem Cover des Designsystems), `Mundraum` (Skizze des Querschnitts, bis die Illustration aus dem Branding kommt).
+`src/components/sections/`: `Header`, `Footer`, `PageIntro` (Kopf der Unterseiten), `DjPult` (im Hero der
+Startseite), `Cover` (frühere Bildfläche im Hero mit `src/scripts/cover.ts`, zurzeit nicht eingebunden), `Mundraum` (Skizze des Querschnitts, bis die Illustration aus dem Branding kommt).
 
 ## Videoplayer
 

@@ -1,0 +1,278 @@
+/**
+ * DJ-Pult der Startseite (DjPult.astro): zwei Teller für Lautstärke und Tonhöhe, ein Schalter „Technik“, ein Ton.
+ *
+ * - Teller drehen (Maus, Finger, Pfeiltasten): 270 Grad sind der ganze Bereich. Mit Technik ändert sich nur der eine
+ *   Wert, ohne zieht er den anderen zu 80 % mit.
+ * - „Start“: Die Teller laufen, das Fenster zeigt die Welle, dazu ein synthetischer Ton (Web Audio, lädt nichts).
+ *   Aus, sobald das Pult aus dem Bild oder der Tab in den Hintergrund geht.
+ * - Vorführung: einmal, stumm, sobald das Pult im Bild und noch unberührt ist (15 s): lauter, höher, ohne Technik
+ *   gekoppelt, mit Technik getrennt. Jede Berührung beendet sie.
+ * - „Bewegung reduzieren“ und Website-Editor: keine Vorführung, die Teller drehen sich nur auf Eingabe.
+ */
+import { motionOk } from './bewegung';
+
+type Teller = 'laut' | 'hoch';
+type Texte = Record<'getrennt' | 'gekoppelt' | 'anfang' | 'lauter' | 'hoeher' | 'ohne_technik' | 'mit_technik' | 'nur_lautstaerke' | 'nur_tonhoehe', string>;
+
+/** Pause vor der Vorführung (ms): erst tritt der Kopf der Seite auf (auftritt.ts) */
+const WARTEN = 1800;
+const KOPPLUNG = 0.8;
+
+const mische = (a: number, b: number, t: number) => a + (b - a) * t;
+const grenze = (x: number) => Math.max(0, Math.min(1, x));
+const weich = (x: number) => { const t = grenze(x); return t * t * (3 - 2 * t); };
+/** Punkt auf der Bahn um den Teller, 0 = links unten, 1 = rechts unten */
+const punkt = (x: number) => {
+  const a = ((270 * x - 225) * Math.PI) / 180;
+  return [(120 + 102 * Math.cos(a)).toFixed(1), (116 + 102 * Math.sin(a)).toFixed(1)];
+};
+
+export function initDjPult(): void {
+  const pult = document.querySelector<HTMLElement>('[data-pult]');
+  if (!pult) return;
+  const t = JSON.parse(pult.dataset.texte ?? '{}') as Texte;
+  const q = <T extends Element = SVGElement>(s: string, in_: Element = pult) => in_.querySelector<T>(s)!;
+  const deck = (id: Teller) => {
+    const el = q<HTMLElement>(`[data-pult-deck="${id}"]`);
+    return {
+      el, bogen: q('[data-pult-bogen]', el), knopf: q('[data-pult-knopf]', el), marke: q('[data-pult-marke]', el),
+      griff: q<HTMLElement>('[data-pult-griff]', el), regler: q<HTMLInputElement>('[data-pult-regler]', el),
+      /** gezeigter Wert, gewünschter Wert (0 bis 1), Drehung der Platte in Grad */
+      ist: 0.45, soll: 0.45, winkel: -35,
+    };
+  };
+  const decks = { laut: deck('laut'), hoch: deck('hoch') };
+  const { laut, hoch } = decks;
+  const welle = q('[data-pult-welle]');
+  const taste = q('[data-pult-taste]');
+  const start = q<HTMLButtonElement>('[data-pult-start]');
+  const schalter = q<HTMLButtonElement>('[data-pult-technik]');
+  const stand = q<HTMLElement>('[data-pult-stand]');
+  const status = q<HTMLElement>('[data-pult-status]');
+
+  let an = false;
+  let technik = true;
+  /** wie weit das Pult hochgefahren ist, Lage der Welle, Nachklang des Tastendrucks */
+  let lauf = 0;
+  let phase = 0;
+  let druck = 0;
+  let bild = 0;
+  let zuletzt = 0;
+  /** Sekunden seit Beginn der Vorführung, null = läuft nicht */
+  let vorfuehrung: number | null = null;
+  let beruehrt = false;
+  let timer = 0;
+  let ton: { ctx: AudioContext; osz: OscillatorNode; filter: BiquadFilterNode; pegel: GainNode } | null = null;
+  let hoerbar = false;
+
+  const sagen = (text: string, el = status) => { if (el.textContent !== text) el.textContent = text; };
+  const blass = (id?: Teller) => { for (const d of [laut, hoch]) d.el.classList.toggle('is-blass', !!id && d === decks[id]); };
+
+  function zeichnen() {
+    for (const d of [laut, hoch]) {
+      const [x, y] = punkt(Math.max(d.ist, 0.003));
+      d.bogen.setAttribute('d', `M${punkt(0).join(' ')}A102 102 0 ${d.ist * 270 > 180 ? 1 : 0} 1 ${x} ${y}`);
+      d.knopf.setAttribute('cx', x);
+      d.knopf.setAttribute('cy', y);
+      d.marke.setAttribute('transform', `rotate(${(d.winkel % 360).toFixed(1)} 120 116)`);
+    }
+    laut.marke.style.strokeWidth = mische(5, 32, laut.ist).toFixed(1);
+    const hub = lauf * (4 + 23 * laut.ist) * (1 + 0.3 * druck);
+    const wellen = 1 + 2.6 * hoch.ist;
+    let d = '';
+    for (let x = 14; x <= 126; x += 3) {
+      const y = 36 + Math.max(-27, Math.min(27, hub * Math.sin(2 * Math.PI * ((wellen * (x - 14)) / 112 - phase))));
+      d += `${d ? 'L' : 'M'}${x} ${y.toFixed(1)}`;
+    }
+    welle.setAttribute('d', d);
+    taste.setAttribute('r', (34 - 4 * druck).toFixed(1));
+  }
+
+  function abgleichen() {
+    for (const d of [laut, hoch]) d.regler.value = String(Math.round(d.soll * 100));
+    start.setAttribute('aria-pressed', String(an));
+    schalter.setAttribute('aria-checked', String(technik));
+    sagen(technik ? t.getrennt : t.gekoppelt, stand);
+  }
+
+  /** 1 lauter · 2 höher · 3 ohne Technik gekoppelt · 4 mit Technik getrennt; am Ende stehen beide Teller wie am Anfang */
+  function vorfuehren(s: number) {
+    technik = !(s > 6.6 && s < 10.2);
+    const zug = 0.6 * weich((s - 7.2) / 1.1) - 0.6 * weich((s - 8.7) / 1.1);
+    laut.soll = mische(0.3, 0.85, weich((s - 0.8) / 1.5)) - 0.4 * weich((s - 2.5) / 0.7) - zug * 0.55
+      + 0.35 * weich((s - 8.7) / 1.1) * (1 - weich((s - 10.4) / 0.8));
+    hoch.soll = mische(0.35, 0.85, weich((s - 4) / 1.5)) - zug - 0.4 * weich((s - 11) / 1.2);
+    sagen(s < 3.4 ? t.lauter : s < 6.6 ? t.hoeher : s < 10.2 ? t.ohne_technik : t.mit_technik);
+    blass(s < 3.4 ? 'hoch' : s < 6.6 ? 'laut' : undefined);
+  }
+
+  function schritt(jetzt: number) {
+    const dt = Math.min(0.05, (jetzt - zuletzt) / 1000 || 0.016);
+    zuletzt = jetzt;
+    if (vorfuehrung !== null) {
+      vorfuehrung += dt;
+      if (vorfuehrung > 0.3 && vorfuehrung < 12.6 && !an) { an = true; druck = 1; }
+      vorfuehren(vorfuehrung);
+      if (vorfuehrung > 12.6) an = false;
+      if (vorfuehrung > 15) vorfuehrungAus();
+      abgleichen();
+    }
+    for (const d of [laut, hoch]) {
+      const rest = d.soll - d.ist;
+      d.ist = Math.abs(rest) < 0.0005 ? d.soll : d.ist + rest * (1 - Math.exp(-dt * 14));
+    }
+    const ziel = Number(an);
+    lauf += (ziel - lauf) * (1 - Math.exp(-dt * 10));
+    if (Math.abs(ziel - lauf) < 0.004) lauf = ziel;
+    druck = Math.max(0, druck - dt * 3.2);
+    const dreht = motionOk();
+    if (dreht) {
+      laut.winkel += dt * lauf * 110;
+      hoch.winkel += dt * lauf * mische(35, 420, hoch.ist);
+      phase = (phase + dt * lauf * mische(0.4, 1, hoch.ist)) % 1;
+    }
+    klingen();
+    zeichnen();
+    const weiter = vorfuehrung !== null || (dreht && lauf > 0) || lauf !== ziel || druck > 0 || [laut, hoch].some((d) => d.ist !== d.soll);
+    bild = weiter ? requestAnimationFrame(schritt) : 0;
+  }
+  const wecken = () => {
+    if (bild) return;
+    zuletzt = performance.now();
+    bild = requestAnimationFrame(schritt);
+  };
+  const fertig = () => { abgleichen(); wecken(); };
+
+  /** F bis c‴ notiert, klingend eine Quinte tiefer; lauter heißt auch heller */
+  function klingen() {
+    if (!ton) return;
+    const jetzt = ton.ctx.currentTime;
+    const f = 440 * 2 ** ((41 + hoch.ist * 43 - 76) / 12);
+    ton.osz.frequency.setTargetAtTime(f, jetzt, 0.012);
+    ton.filter.frequency.setTargetAtTime(Math.min(7000, f * mische(1.6, 5, laut.ist) + 150), jetzt, 0.02);
+    ton.pegel.gain.setTargetAtTime(hoerbar && an ? 0.02 + 0.14 * laut.ist ** 2 : 0, jetzt, 0.02);
+  }
+  function tonBereit() {
+    if (!ton) {
+      try {
+        const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AC();
+        const osz = new OscillatorNode(ctx, { type: 'sawtooth' });
+        const filter = new BiquadFilterNode(ctx, { type: 'lowpass', Q: 0.4 });
+        const pegel = new GainNode(ctx, { gain: 0 });
+        osz.connect(filter).connect(pegel).connect(ctx.destination);
+        osz.start();
+        ton = { ctx, osz, filter, pegel };
+      } catch { return; } // ohne Web Audio läuft das Pult stumm
+    }
+    if (ton.ctx.state === 'suspended') void ton.ctx.resume();
+  }
+
+  function vorfuehrungAus() {
+    clearTimeout(timer);
+    if (vorfuehrung === null) return;
+    vorfuehrung = null;
+    an = false;
+    technik = true;
+    blass();
+    sagen(t.anfang);
+    status.setAttribute('aria-live', 'polite');
+  }
+  /** jemand bedient das Pult selbst: Vorführung beenden, Teller bleiben stehen, wo sie gerade sind */
+  function hand() {
+    beruehrt = true;
+    if (vorfuehrung !== null) for (const d of [laut, hoch]) d.soll = d.ist;
+    vorfuehrungAus();
+  }
+  /** nicht mehr zu sehen: Ton und Bewegung aus */
+  function still() {
+    vorfuehrungAus();
+    an = false;
+    // im Hintergrund kommt kein nächstes Bild: den Ton gleich ausschalten
+    if (ton) ton.pegel.gain.setTargetAtTime(0, ton.ctx.currentTime, 0.02);
+    fertig();
+  }
+
+  function drehen(id: Teller, wert: number) {
+    const dieser = decks[id];
+    const anderer = decks[id === 'laut' ? 'hoch' : 'laut'];
+    const neu = grenze(wert);
+    if (!technik) anderer.soll = grenze(anderer.soll + (neu - dieser.soll) * KOPPLUNG);
+    dieser.soll = neu;
+    sagen(!technik ? t.ohne_technik : id === 'laut' ? t.nur_lautstaerke : t.nur_tonhoehe);
+    fertig();
+  }
+
+  // Was gerade zu sehen ist, zählt: In der Vorführung steht auf „Start“ das Stoppzeichen, dann hält ein Druck sie an.
+  start.addEventListener('click', () => {
+    const neu = !an;
+    hand();
+    an = hoerbar = neu;
+    if (an) { druck = 1; tonBereit(); }
+    sagen(t.anfang);
+    fertig();
+  });
+  schalter.addEventListener('click', () => {
+    const neu = !technik;
+    hand();
+    technik = neu;
+    sagen(technik ? t.mit_technik : t.ohne_technik);
+    fertig();
+  });
+
+  for (const id of ['laut', 'hoch'] as const) {
+    const { griff, regler, knopf } = decks[id];
+    const winkel = (e: PointerEvent) => {
+      const r = griff.getBoundingClientRect();
+      return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI;
+    };
+    let davor: number | null = null;
+    griff.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      hand();
+      fertig();
+      davor = winkel(e);
+      griff.classList.add('is-gehalten');
+      griff.setPointerCapture(e.pointerId);
+    });
+    griff.addEventListener('pointermove', (e) => {
+      if (davor === null) return;
+      const jetzt = winkel(e);
+      // über die Naht bei ±180 Grad hinweg den kurzen Weg nehmen
+      const diff = ((jetzt - davor + 540) % 360) - 180;
+      davor = jetzt;
+      drehen(id, decks[id].soll + diff / 270);
+    });
+    for (const typ of ['pointerup', 'pointercancel'] as const) {
+      griff.addEventListener(typ, () => { davor = null; griff.classList.remove('is-gehalten'); });
+    }
+    // Finger: senkrechtes Wischen über den Teller scrollt die Seite (touch-action), außer am runden Knopf der Bahn
+    griff.addEventListener('touchstart', (e) => {
+      const r = knopf.getBoundingClientRect();
+      const { clientX, clientY } = e.touches[0];
+      if (Math.hypot(clientX - r.left - r.width / 2, clientY - r.top - r.height / 2) < 32) e.preventDefault();
+    }, { passive: false });
+    regler.addEventListener('input', () => {
+      const wert = Number(regler.value) / 100;
+      hand();
+      drehen(id, wert);
+    });
+  }
+
+  new IntersectionObserver(([e]) => {
+    clearTimeout(timer);
+    if (!e.isIntersecting) return still();
+    if (e.intersectionRatio < 0.5 || beruehrt || vorfuehrung !== null || !motionOk()) return;
+    timer = window.setTimeout(() => {
+      if (beruehrt || document.hidden) return;
+      beruehrt = true; // nur einmal
+      status.setAttribute('aria-live', 'off');
+      vorfuehrung = 0;
+      wecken();
+    }, WARTEN);
+  }, { threshold: [0, 0.5] }).observe(hoch.griff);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) still(); });
+
+  zeichnen();
+  abgleichen();
+}
