@@ -147,19 +147,19 @@ export const sicherungText = (eintraege: Eintrag[]): string => JSON.stringify({ 
 /** neueste zuerst; am selben Tag bleibt die Reihenfolge des Speichers (zuletzt gespeichert zuerst) */
 export const sortiert = (eintraege: Eintrag[]): Eintrag[] => [...eintraege].sort((a, b) => b.tag.localeCompare(a.tag));
 
-/* ---------- HTML des Plans: beim Bauen und im Browser gleich ---------- */
-export const sauber = (t: string): string => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const klasse = (u: Uebung) => `f-${u.phase}${u.wiederholung ? ' wdh' : ''}`;
-
-export const strichHtml = (runden: Runde[], uebungen: Record<string, Uebung>, innen = ''): string =>
-  runden.map((r, n) => `<span class="${klasse(uebungen[r.uebung])}" style="--min:${r.minuten};--n:${n}">${innen}</span>`).join('');
+/* ---------- Plan zum Zeigen: beim Bauen (HeuteView.astro) und im Browser (plan.ts) gleich ---------- */
+/** ein Stück des Strichs je Runde */
+export const strichStuecke = (runden: Runde[], uebungen: Record<string, Uebung>) =>
+  runden.map((r, n) => {
+    const u = uebungen[r.uebung];
+    return { klasse: `f-${u.phase}${u.wiederholung ? ' wdh' : ''}`, stil: `--min:${r.minuten};--n:${n}` };
+  });
 
 export interface PlanTexte { min: string; mit_horn: string; ohne_horn: string; wiederholung: string }
-export function uebungenHtml(runden: Runde[], uebungen: Record<string, Uebung>, t: PlanTexte): string {
-  return uebungenVon(runden).map(({ uebung, minuten }) => {
+/** eine Zeile der Inhaltsliste je Übung */
+export const uebungsZeilen = (runden: Runde[], uebungen: Record<string, Uebung>, t: PlanTexte) =>
+  uebungenVon(runden).map(({ uebung, minuten }) => {
     const u = uebungen[uebung];
     const dazu = [u.horn ? t.mit_horn : t.ohne_horn, u.wiederholung && t.wiederholung.replace('{n}', u.wiederholung)].filter(Boolean).join(', ');
-    return `<li><p class="strich__min"><i class="hl-glyph hl-glyph--${u.phase}" aria-hidden="true"></i>${t.min.replace('{n}', String(minuten))}</p>`
-      + `<b>${sauber(u.titel)}</b><small>${sauber(dazu)}</small></li>`;
-  }).join('');
-}
+    return { glyphe: `hl-glyph hl-glyph--${u.phase}`, minuten: t.min.replace('{n}', String(minuten)), titel: u.titel, dazu };
+  });

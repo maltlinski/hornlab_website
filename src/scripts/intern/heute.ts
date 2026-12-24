@@ -1,6 +1,7 @@
 /** Heute: Plan aus Ansatz, Zeit, Lektion und Dienst; Schonfrist nach Schmerz; zuletzt Notiertes, zwei Wochen. */
-import { planFuer, schonfrist, strichHtml, uebungenHtml, uebungenVon, type Ansatz, type Zeit } from '../../lib/ueben';
-import { $, daten, datumKurz, datumLang, fuellen, heute, pfadZeigen, planVon, starten, tageZeigen, wahlLesen, wahlMerken } from './start';
+import { planFuer, schonfrist, uebungenVon, type Ansatz, type Zeit } from '../../lib/ueben';
+import { strichZeichnen, uebungenZeichnen } from './plan';
+import { $, adresse, daten, datumKurz, datumLang, fuellen, heute, pfadZeigen, planVon, starten, tageZeigen, wahlLesen, wahlMerken } from './start';
 
 const t = daten.texte.heute;
 
@@ -23,15 +24,15 @@ void starten(({ speicher, stand }) => {
     const weh = wahl.ansatz === 'weh';
     const runden = planFuer(plan, wahl, !!frist);
     $('[data-titel]').textContent = weh ? t.pause_titel : fuellen(t.titel, { uebungen: uebungenVon(runden).length, minuten: wahl.zeit });
-    $('[data-strich]').innerHTML = strichHtml(runden, plan.uebungen);
-    $('[data-uebungen]').innerHTML = uebungenHtml(runden, plan.uebungen, t);
+    strichZeichnen($('[data-strich]'), runden, plan.uebungen);
+    uebungenZeichnen($('[data-uebungen]'), runden, plan.uebungen, t);
     $('[data-plan]').hidden = weh;
     $('[data-pause]').hidden = !weh;
     form.querySelectorAll<HTMLElement>('[data-nur-ueben]').forEach((el) => { el.hidden = weh || (!!frist && el.matches('[data-dienst]')); });
     const los = $<HTMLAnchorElement>('[data-los]');
     $('[data-los-text]').textContent = !weh ? t.beginnen : schmerzHeute ? t.ansehen : t.festhalten;
     $('[data-los-icon]').hidden = weh;
-    los.href = !weh ? daten.urls.ueben : schmerzHeute ? daten.urls.protokoll : `${daten.urls.ueben}#pause`;
+    los.href = !weh ? adresse('ueben') : schmerzHeute ? adresse('protokoll') : `${adresse('ueben')}#pause`;
     const hinweis = $('[data-schonen]');
     hinweis.hidden = weh || !frist;
     if (frist) hinweis.textContent = fuellen(t.schonen, { am: datumKurz(frist.am), bis: datumKurz(frist.bis) });

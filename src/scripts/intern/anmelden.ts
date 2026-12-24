@@ -1,12 +1,12 @@
 /** Anmelden: Adresse, dann Code aus der E-Mail. Ohne Konten (src/settings/konto.ts) steht nur ein Hinweis da. */
-import { $, daten, imEditor, zeigen } from './start';
+import { $, adresse, daten, imEditor, zeigen } from './start';
 
 const t = daten.texte.anmelden;
 
 async function los() {
   if (!daten.kontoAktiv) return;
   const { codePruefen, codeSchicken, kontoSpeicher } = await import('./konto');
-  if (!imEditor && (await kontoSpeicher())) return location.replace(daten.urls.intern);
+  if (!imEditor && (await kontoSpeicher())) return location.replace(adresse('intern'));
 
   const form = $<HTMLFormElement>('[data-anmelden]');
   const email = $<HTMLInputElement>('[name=email]', form);
@@ -31,7 +31,7 @@ async function los() {
     fehler.hidden = true;
     try {
       if (schritt === 'email') { await codeSchicken(email.value.trim()); zu('code'); }
-      else { await codePruefen(email.value.trim(), code.value.replace(/\s/g, '')); return location.replace(daten.urls.intern); }
+      else { await codePruefen(email.value.trim(), code.value.replace(/\s/g, '')); return location.replace(adresse('intern')); }
     } catch (f) {
       console.error(f);
       const status = (f as { status?: number }).status;

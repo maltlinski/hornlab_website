@@ -75,9 +75,10 @@ const seiteFuer = (p: string): Seite | undefined => {
     .sort((a, b) => b.de.length - a.de.length)[0] ?? daten.seiten[0];
 };
 
+/** Seite im Rahmen öffnen. Der Pfad kann aus der Adresse kommen (?seite=…): jeder Teil wird kodiert, damit er auf dieser Website bleibt */
 function oeffnen(p: string) {
   laden.hidden = false;
-  rahmenEl.src = `${BASE}${p.replace(/^\/+/, '')}`;
+  rahmenEl.src = BASE + p.replace(/^\/+/, '').split('/').map((teil) => encodeURIComponent(teil)).join('/');
 }
 
 const start = (new URLSearchParams(location.search).get('seite') ?? '').replace(/^\/+/, '').replace(/^bearbeiten\/?/, '');

@@ -4,7 +4,7 @@ import Intern from '../../layouts/Intern.astro';
 import InternIcon from '../../components/InternIcon.astro';
 import { getLang, url } from '../../lib/i18n';
 import { fuellen, texte } from '../../lib/texte';
-import { strichHtml, uebungenHtml, uebungenVon, ZEITEN } from '../../lib/ueben';
+import { strichStuecke, uebungenVon, uebungsZeilen, ZEITEN } from '../../lib/ueben';
 import { getPlaene } from '../../lib/ueben-inhalt';
 
 const lang = getLang(Astro);
@@ -24,8 +24,10 @@ const runden = p.plaene.mit[12];
     <section class="plan" aria-label={t.seite}>
       <p class="plan__schonen" data-schonen hidden></p>
       <div class="plan__inhalt" data-plan>
-        <div class="strich" data-strich aria-hidden="true"><Fragment set:html={strichHtml(runden, p.uebungen)} /></div>
-        <ol class="inhaltsliste" data-uebungen><Fragment set:html={uebungenHtml(runden, p.uebungen, t)} /></ol>
+        <div class="strich" data-strich aria-hidden="true">{strichStuecke(runden, p.uebungen).map((s) => <span class={s.klasse} style={s.stil} />)}</div>
+        <ol class="inhaltsliste" data-uebungen>
+          {uebungsZeilen(runden, p.uebungen, t).map((u) => <li><p class="strich__min"><i class={u.glyphe} aria-hidden="true" />{u.minuten}</p><b>{u.titel}</b><small>{u.dazu}</small></li>)}
+        </ol>
       </div>
       <p class="pausen-hinweis" data-pause hidden>{t.pause_text}</p>
       <form class="plan__fuss" data-wahl>

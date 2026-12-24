@@ -51,7 +51,7 @@ export function videoInfo(k: VideoKontext, lektion: string, i: number) {
 }
 
 /** Adresse einer Datei in public/videos/: hochgeladen (noch im Browser) oder auf der Website */
-export const dateiUrl = (k: VideoKontext, name: string) => uploads.urlJetzt(`public/videos/${name}`) ?? `${k.base}videos/${name}`;
+export const dateiUrl = (k: VideoKontext, name: string) => uploads.urlJetzt(`public/videos/${name}`) ?? `${k.base}videos/${encodeURIComponent(name)}`;
 export const istHochgeladen = (name: string) => uploads.pfade.has(`public/videos/${name}`);
 
 /** freier Dateiname: 01-1.webm, sonst 01-1-2.webm … (nichts wird überschrieben) */
@@ -114,15 +114,17 @@ export async function videoHochladen(k: VideoKontext, lektion: string, i: number
   if (mb > MAX_MB) {
     return { gut: false, text: `Das Video ist ${Math.round(mb)} MB groß, höchstens ${MAX_MB} MB gehen. Bitte kürzer oder in geringerer Auflösung speichern.` };
   }
+  // Typ fest setzen, nicht aus der Datei übernehmen: so gilt ihr Inhalt im Browser immer nur als Video
+  const video = new Blob([datei], { type: webm ? 'video/webm' : 'video/mp4' });
   let dauer: number;
   try {
-    dauer = await pruefen(datei);
+    dauer = await pruefen(video);
   } catch {
     return { gut: false, text: 'Dieses Video kann der Browser nicht abspielen. Bitte als MP4 (H.264) oder WebM speichern.' };
   }
   const { v, basis } = videoInfo(k, lektion, i);
   const neu = freierName(k, basis, webm ? 'webm' : 'mp4');
-  await uploads.speichern(`public/videos/${neu}`, datei);
+  await uploads.speichern(`public/videos/${neu}`, video);
   const s = Math.round(Number.isFinite(dauer) ? dauer : 0);
   k.z.stapel(() => {
     if (!v.datei) k.z.setze(lektion, ['videos', i, 'datei'], basis);

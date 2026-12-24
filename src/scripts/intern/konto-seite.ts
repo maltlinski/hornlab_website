@@ -1,6 +1,6 @@
 /** Konto: Sicherung herunterladen und einlesen, Einträge oder Konto löschen, abmelden. */
 import { eintragLesen, sicherungText } from '../../lib/ueben';
-import { $, daten, fuellen, heute, starten } from './start';
+import { $, adresse, daten, fuellen, heute, starten } from './start';
 
 const t = daten.texte.konto;
 
@@ -14,7 +14,7 @@ void starten(({ speicher }) => {
 
   if (speicher.art === 'konto') {
     $('[data-email]').textContent = speicher.email ?? '';
-    $('[data-abmelden]').addEventListener('click', mit(async () => { await speicher.abmelden(); location.assign(daten.urls.anmelden); }));
+    $('[data-abmelden]').addEventListener('click', mit(async () => { await speicher.abmelden(); location.assign(adresse('anmelden')); }));
   }
 
   $('[data-herunterladen]').addEventListener('click', mit(async () => {
@@ -46,7 +46,7 @@ void starten(({ speicher }) => {
     const ganz = knopf.dataset.loeschen === 'konto';
     knopf.addEventListener('click', mit(async () => {
       if (!(await fragen(ganz ? t.sicher_konto : t.sicher_eintraege, t.ja_loeschen))) return;
-      if (ganz) { await speicher.kontoLoeschen(); return location.assign(daten.urls.anmelden); }
+      if (ganz) { await speicher.kontoLoeschen(); return location.assign(adresse('anmelden')); }
       await speicher.allesLoeschen();
       return t.erledigt;
     }));

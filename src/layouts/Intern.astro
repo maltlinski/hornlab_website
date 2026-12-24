@@ -29,7 +29,6 @@ const abschnitte = ['heute', 'ueben', 'abschluss', 'protokoll', 'konto', 'anmeld
 const daten = {
   lang, kontoAktiv, plaene,
   texte: Object.fromEntries(abschnitte.map((a) => [a, texte(lang, 'intern', a)])),
-  urls: Object.fromEntries((['intern', 'ueben', 'protokoll', 'konto', 'anmelden'] as const).map((r) => [r, url(lang, r)])),
 };
 const nav = [
   { route: 'intern', icon: 'heute', text: t.heute },

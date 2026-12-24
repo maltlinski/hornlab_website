@@ -3,8 +3,9 @@
  * Atmung als Treppe. Bedienung auch mit Tastatur und Blätterpedal (Bild-ab/-auf oder Pfeile), das Horn bleibt in der
  * Hand. Danach die Frage nach dem Gefühl und der Eintrag ins Protokoll. `#pause`: nur festhalten, dass etwas weh tut.
  */
-import { planFuer, schonfrist, strichHtml, type Eintrag, type LektionPlan, type Runde } from '../../lib/ueben';
-import { $, daten, fuellen, heute, imEditor, planVon, starten, wahlLesen } from './start';
+import { planFuer, schonfrist, type Eintrag, type LektionPlan, type Runde } from '../../lib/ueben';
+import { strichZeichnen } from './plan';
+import { $, adresse, daten, fuellen, heute, imEditor, planVon, starten, wahlLesen } from './start';
 import type { Speicher, Stand } from './speicher';
 
 const t = daten.texte.ueben;
@@ -47,7 +48,7 @@ class Lauf {
   private sperre: WakeLockSentinel | null = null;
 
   constructor(private plan: LektionPlan, private runden: Runde[], private fertig: (sekunden: number) => void) {
-    el.fortschritt.innerHTML = strichHtml(runden, plan.uebungen, '<i></i>');
+    strichZeichnen(el.fortschritt, runden, plan.uebungen, true);
     el.pause.addEventListener('click', () => this.an(!this.laeuft));
     $('[data-von-vorn]').addEventListener('click', () => { this.zeit = -VORLAUF; this.zeichnen(); });
     $('[data-weiter]').addEventListener('click', () => this.weiter());
@@ -254,7 +255,7 @@ class Abschluss {
       if (!this.stand.eingewilligt) { await this.speicher.einwilligen(); this.stand.eingewilligt = true; }
       await this.speicher.speichern([eintrag]);
       // ersetzen: „Zurück“ führt zu Heute, nicht noch einmal in die beendete Übung
-      location.replace(`${daten.urls.protokoll}#neu-${this.id}`);
+      location.replace(`${adresse('protokoll')}#neu-${this.id}`);
     } catch (e) {
       console.error(e);
       $('[data-fehler]').hidden = false;

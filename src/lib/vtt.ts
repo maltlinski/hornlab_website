@@ -14,6 +14,16 @@ const sekunden = (z: string) => {
   return teile.reduce((summe, x) => summe * 60 + x, 0);
 };
 
+/** Tags entfernen, bis keiner mehr da ist: aus verschachtelten Resten („<<b>i>“) entsteht so kein neuer */
+function ohneTags(text: string): string {
+  let vorher: string;
+  do {
+    vorher = text;
+    text = text.replace(/<[^>]+>/g, '');
+  } while (text !== vorher);
+  return text;
+}
+
 /** WebVTT oder SRT lesen: Blöcke mit „start --> ende“, Text ohne Tags, Zeilen zusammengefügt. */
 export function vttLesen(vtt: string): Zeile[] {
   return vtt.replace(/\r/g, '').split(/\n\n+/).flatMap((block) => {
@@ -21,7 +31,7 @@ export function vttLesen(vtt: string): Zeile[] {
     const i = zeilen.findIndex((z) => z.includes('-->'));
     if (i < 0) return [];
     const [von, bis] = zeilen[i].split('-->');
-    const text = zeilen.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const text = ohneTags(zeilen.slice(i + 1).join(' ')).replace(/\s+/g, ' ').trim();
     return text ? [{ start: sekunden(von), ende: sekunden(bis.trim().split(/\s+/)[0]), text }] : [];
   });
 }

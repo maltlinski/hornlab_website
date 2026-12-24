@@ -4,7 +4,9 @@
  */
 import type { Eintrag, LektionPlan, Wahl } from '../../lib/ueben';
 import { ANSATZ, tagDatum, tagText, ZEITEN, zweiWochen } from '../../lib/ueben';
+import { url } from '../../lib/i18n';
 import type texteJson from '../../settings/texte.json';
+import { neu } from './plan';
 import { BrowserSpeicher, type Speicher, type Stand } from './speicher';
 
 type Abschnitte = (typeof texteJson)['intern']['abschnitte'];
@@ -14,9 +16,10 @@ export interface Daten {
   kontoAktiv: boolean;
   plaene: LektionPlan[];
   texte: Omit<Texte, 'leiste'>;
-  urls: Record<'intern' | 'ueben' | 'protokoll' | 'konto' | 'anmelden', string>;
 }
 export const daten = JSON.parse(document.getElementById('intern-daten')!.textContent!) as Daten;
+/** Adresse einer Seite des Übungsraums: aus den festen Routen, nicht aus den Daten der Seite */
+export const adresse = (seite: 'intern' | 'ueben' | 'protokoll' | 'konto' | 'anmelden') => url(daten.lang === 'en' ? 'en' : 'de', seite);
 export const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document): T => {
   const el = r.querySelector<T>(s);
   if (!el) throw new Error(`Übungsraum: ${s} fehlt`);
@@ -37,7 +40,7 @@ export async function starten(aufbauen: (ctx: { speicher: Speicher; stand: Stand
     let speicher: Speicher | null = new BrowserSpeicher();
     if (daten.kontoAktiv && !imEditor) {
       speicher = await (await import('./konto')).kontoSpeicher();
-      if (!speicher) return location.replace(daten.urls.anmelden);
+      if (!speicher) return location.replace(adresse('anmelden'));
     }
     const stand = await speicher.laden();
     pfadZeigen(planVon(stand.lektion).lektion);
@@ -87,11 +90,13 @@ export function tageZeigen(eintraege: Eintrag[]) {
   const t = daten.texte.heute;
   const tage = zweiWochen(eintraege, heute());
   const hoechste = Math.max(20, ...tage.map((x) => x.minuten));
-  $('[data-tage]').innerHTML = tage.map(({ tag, minuten }, i) => {
-    const name = wochentag(tag).replace('.', '');
-    return `<div class="${minuten ? 'voll' : 'leer'}${i === 13 ? ' heute' : ''}" title="${datumListe(tag)}: ${fuellen(t.min, { n: minuten })}">`
-      + `<i${minuten ? ` style="height:${Math.max(12, Math.round((minuten / hoechste) * 100))}px"` : ''}></i><span>${name}</span></div>`;
-  }).join('');
+  $('[data-tage]').replaceChildren(...tage.map(({ tag, minuten }, i) => {
+    const strich = neu('i');
+    if (minuten) strich.style.height = `${Math.max(12, Math.round((minuten / hoechste) * 100))}px`;
+    const el = neu('div', `${minuten ? 'voll' : 'leer'}${i === 13 ? ' heute' : ''}`, strich, neu('span', '', wochentag(tag).replace('.', '')));
+    el.title = `${datumListe(tag)}: ${fuellen(t.min, { n: minuten })}`;
+    return el;
+  }));
   const geuebt = tage.filter((x) => x.minuten).length;
   $('[data-tage-text]').textContent = geuebt ? fuellen(t.wochen_text, { tage: geuebt }) : t.wochen_leer;
 }

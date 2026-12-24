@@ -17,6 +17,7 @@ Das Gerüst stammt aus der Website des TanzNetzDresden e.V. und folgt denselben 
 | Seitenwechsel mit Vorausladen und `@view-transition` | `astro.config.mjs` (prefetch), Kopf in `Base.astro` |
 | Weiches Scrollen (Lenis) und Animations-Basis (GSAP, ScrollTrigger, SplitText) | `src/scripts/`, siehe [Bewegung](#bewegung) |
 | JSON in `<script>` nur mit `jsonImHtml()` | `src/lib/json-im-html.ts` |
+| Daten im Browser als Text einsetzen (`textContent`, `neu()`), nicht über `innerHTML`; Adressen aus den festen Routen | `src/scripts/intern/plan.ts`, Test `tests/sicherheit.spec.ts` |
 | Urhebernennung der Gestaltung (Fuß, Impressum, `<meta name="designer">`) | `src/settings/gestaltung.ts` |
 | Tests: jede Seite lädt ohne Fehler, ohne externe Anfragen, ohne seitliches Scrollen, axe (WCAG 2.1 AA), Computer und Handy | `tests/site.spec.ts`, `playwright.config.ts` |
 | CI und Veröffentlichung auf GitHub Pages | `docs/github-workflows/` (Vorlagen, von Hand nach `.github/workflows/`) |
