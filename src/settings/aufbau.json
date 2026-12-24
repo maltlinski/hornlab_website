@@ -9,9 +9,9 @@
     ],
     "listen": {
       "einstiege": [
-        "profi",
         "ambi",
-        "selbst"
+        "selbst",
+        "profi"
       ],
       "prinzip": [
         "luft",
