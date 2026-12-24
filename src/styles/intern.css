@@ -6,6 +6,8 @@
 .intern { --leiste-leise: color-mix(in srgb, var(--ink-inverse) 78%, transparent);
   display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 .intern--voll { grid-template-columns: minmax(0, 1fr); }
+/* Platz am Ende, damit Horni unten rechts nichts verdeckt */
+.intern:not(.intern--voll) #inhalt { padding-bottom: 104px; }
 .intern :is(h1, h2, p, ol, dl, dd, blockquote, fieldset) { margin: 0; padding: 0; border: 0; min-width: 0; }
 .intern ol { list-style: none; }
 :where(.intern) :where(button, input, textarea) { font: inherit; color: inherit; }
@@ -198,7 +200,7 @@
   .leiste__link--kurs { display: flex !important; }
   .meldung { bottom: 88px; }
 }
-body:has(.ueben) .bearbeiten-knopf { display: none; }
+body:has(.ueben) :is(.bearbeiten-knopf, .horni) { display: none; }
 @media (max-width: 760px) {
   .strich { gap: 5px; } .strich span { height: 24px; }
   .inhaltsliste { grid-template-columns: 1fr; gap: var(--space-4); }

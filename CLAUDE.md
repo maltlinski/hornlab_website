@@ -10,6 +10,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
   (`ink`, `surface-inverse`); klar wie eine Vektorgrafik, Striche mit runden Enden. Logo: `src/components/ui/Logo.astro` (Pfade).
   Logo-Animation: Ablauf `src/lib/logo-ablauf.ts`, Auftakt der Startseite `src/scripts/auftakt.ts`, Hover `logo-animation.ts`;
   Bild im Tab: `src/components/TabIcon.astro`.
+- Maskottchen Horni unten rechts: `src/components/Horni.astro` (Menü als Popover), Liste und Stile `src/lib/horni.ts`, Abspielen
+  `src/scripts/horni.ts`, Zeichnungen `design/system/assets/Horni/`; darf als einziges von selbst schweben. Siehe
+  `docs/entwicklung.md#horni`, Test `tests/horni.spec.ts`.
 - Bausteine (`src/components/ui/`) nutzen die Klassen `hl-*` aus `design/system/components/bundle.css`; neue Bausteine
   zuerst im Designsystem anlegen.
 - Zweisprachig (de ohne Präfix, en unter /en/): Inhalt in `src/views/`, Seiten in `src/pages/` + `src/pages/en/`.

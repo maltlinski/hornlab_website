@@ -1,0 +1,70 @@
+---
+/**
+ * Horni unten rechts auf jeder Seite: schwebt, und ein Klick öffnet das Menü mit seinen Animationen (src/lib/horni.ts,
+ * docs/entwicklung.md#horni). Das Menü ist ein natives Popover (Escape, Klick daneben und Fokus macht der Browser);
+ * es bleibt beim Auswählen offen, damit man mehrere Animationen nacheinander ansehen kann.
+ * Im Website-Editor, ohne Skripte und beim Drucken ausgeblendet, ebenso in der laufenden Übung (intern.css).
+ */
+import ruhe from '../../design/system/assets/Horni/schleife/linie-ruhe.svg?raw';
+import { getLang, tr } from '../lib/i18n';
+import { HORNI, HORNI_STIL } from '../lib/horni';
+import { texte } from '../lib/texte';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'allgemein', 'horni');
+const sr = tr(lang, { de: { oeffnen: 'Horni: Animationen auswählen' }, en: { oeffnen: 'Horni: choose an animation' } });
+const name = (id: string) => t[id.replaceAll('-', '_') as keyof typeof t];
+---
+<div class="horni" data-horni>
+  <button class="horni__figur" type="button" popovertarget="horni-menue" aria-label={sr.oeffnen}>
+    <span class="horni__buehne" data-horni-buehne aria-hidden="true">
+      <span data-ruhe><template shadowrootmode="open"><style is:inline set:html={HORNI_STIL}></style><Fragment set:html={ruhe} /></template></span>
+    </span>
+  </button>
+  <div class="horni__menue" id="horni-menue" popover role="group" aria-labelledby="horni-titel" data-horni-menue data-lenis-prevent>
+    <p class="horni__titel" id="horni-titel">{t.titel}</p>
+    <p class="horni__still">{t.standbilder}</p>
+    <ul>
+      {HORNI.map(({ id }) => <li><button type="button" data-horni-spielt={id} aria-pressed="false">{name(id)}</button></li>)}
+    </ul>
+  </div>
+</div>
+<script>
+  import '../scripts/horni';
+</script>
+
+<style>
+  .horni { --horni-breite: 132px; --horni-unten: var(--space-3); }
+  .horni__figur {
+    position: fixed; z-index: 40; right: var(--space-3); bottom: var(--horni-unten); width: var(--horni-breite); aspect-ratio: 450 / 436;
+    padding: 0; border: 0; background: none; border-radius: var(--radius-xl); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  /* heller Rand um den Fokusring: Horni steht auch auf dem schwarzen Fuß */
+  .horni__figur:focus-visible { box-shadow: 0 0 0 6px var(--surface-raised); }
+  .horni__buehne { display: block; position: absolute; inset: 0; pointer-events: none; }
+
+  .horni__menue {
+    position: fixed; inset: auto var(--space-4) calc(var(--horni-unten) + var(--horni-breite) + var(--space-3)) auto; margin: 0;
+    box-sizing: border-box; width: min(368px, calc(100vw - 2 * var(--space-4)));
+    max-height: calc(100dvh - var(--horni-unten) - var(--horni-breite) - 2 * var(--space-4)); overflow: auto; overscroll-behavior: contain;
+    padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-lg);
+  }
+  .horni__titel { font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 24px; padding: 0 var(--space-3) var(--space-2); }
+  .horni__still { display: none; font-size: 15px; line-height: 22px; color: var(--ink-muted); padding: 0 var(--space-3) var(--space-3); }
+  .horni__menue ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); }
+  .horni__menue li button {
+    width: 100%; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: inherit;
+    font: inherit; font-size: 15px; line-height: 20px; text-align: left; cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .horni__menue li button:hover { background: var(--surface-sunken); }
+  .horni__menue li button[aria-pressed='true'] { background: var(--action-soft); color: var(--action-ink); }
+
+  @media (max-width: 720px) { .horni { --horni-breite: 104px; } }
+  @media (prefers-reduced-motion: reduce) { .horni__still { display: block; } }
+  /* Übungsraum schmal: über den Reitern am unteren Rand */
+  @media (max-width: 960px) { :global(body:has(.leiste)) .horni { --horni-unten: calc(80px + env(safe-area-inset-bottom)); } }
+  :global(html:not(.js)) .horni, :global(html[data-bearbeiten]) .horni { display: none; }
+  @media print { .horni { display: none; } }
+</style>

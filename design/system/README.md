@@ -107,7 +107,7 @@ Regeln:
 
 - Bewegung erklärt, sie schmückt nicht. Animationen zeigen Luftströme, Zungenhub, Druckaufbau, und zwar langsam: `duration-explain` mit `ease-in-out`.
 - Interface-Übergänge: `duration-fast` für Farbe, `duration-base` für Hover und Tabs, `duration-slow` für den Lernpfad; Kurve `ease-standard`, Erscheinen mit `ease-out`.
-- Nichts bewegt sich von selbst, außer ein Video läuft. `prefers-reduced-motion` schaltet alle Übergänge ab; Erklär-Animationen zeigen dann den Endzustand mit Pfeilen.
+- Nichts bewegt sich von selbst, außer ein Video läuft. Einzige Ausnahme ist das Maskottchen Horni, das in Ruhe leicht schwebt (`assets/Horni`). `prefers-reduced-motion` schaltet alle Übergänge ab; Erklär-Animationen zeigen dann den Endzustand mit Pfeilen.
 
 ## Zustände
 
