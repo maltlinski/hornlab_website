@@ -136,14 +136,21 @@ test('Horni von sich aus: etwa jede Minute eine Animation, schläft bei Stille e
   await expect.poll(() => spielt(page)).toMatch(STILL);
 });
 
-test('Horni liest einen längeren Text im Bild mit und hört auf, wenn er weg ist', async ({ page }) => {
+test('Horni liest einen längeren Text im Bild mit und behält die Brille danach auf', async ({ page }) => {
   await schonDa(page);
   await page.goto('/methode/');
   // der erste längere Text, in die Mitte geholt
   await page.evaluate(() => [...document.querySelectorAll('main p')].find((p) => p.textContent!.trim().length > 200)!.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(() => spielt(page), { timeout: 12000 }).toBe('liest');
   await page.evaluate(() => { document.querySelectorAll<HTMLElement>('main p, main li, main dd').forEach((el) => { el.style.display = 'none'; }); });
-  await expect.poll(() => spielt(page), { timeout: 5000 }).toBe('ruhe');
+  // Text weg: Die Augen ruhen, die Brille bleibt auf; ohne Neues steckt er sie irgendwann weg
+  const klasse = () => page.locator('[data-horni-buehne] > *').last().evaluate((el) => el.shadowRoot!.querySelector('svg')!.getAttribute('class'));
+  await expect.poll(klasse, { timeout: 7000 }).toContain('hl-halt');
+  await page.waitForTimeout(3000);
+  expect(await spielt(page)).toBe('liest');
+  await page.evaluate(() => { const echt = Date.now; Date.now = () => echt() + 60_000; });
+  await expect.poll(klasse, { timeout: 12000, intervals: [100] }).toContain('hl-weg');
+  await expect.poll(() => spielt(page), { timeout: 4000 }).toBe('ruhe');
 });
 
 test('Horni springt nicht hoch, wenn die Maus zu ihm kommt; Streicheln mag er', async ({ page }) => {

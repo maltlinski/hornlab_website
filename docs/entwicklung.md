@@ -130,7 +130,7 @@ Ausnahme von „nichts bewegt sich von selbst“. Ein Klick öffnet ein Menü mi
 | Video zu Ende, Übung (ohne Schmerz) ins Protokoll gespeichert | geschafft |
 | DJ-Pult: Start, lauter, höher, ohne Technik | spielt, Luftmenge, Luftgeschwindigkeit, Kieks |
 | Ansatzmodell: höherer Ton | Luftgeschwindigkeit |
-| ein Text ab 110 Zeichen steht 2 s im Bild | setzt die Brille auf und liest mit, jeden Text einmal, etwa im Lesetempo; danach nickt er |
+| ein Text ab 110 Zeichen steht 2 s im Bild | holt die Brille aus dem Schallbecher und liest mit, jeden Text einmal, etwa im Lesetempo; danach nickt er. Die Brille bleibt auf, auch beim Scrollen und bei Gesten, bis 40 s nichts Neues zu lesen ist (12 s, wenn eine Animation ansteht oder er müde ist); dann steckt er sie wieder weg |
 | alle 8 bis 16 s in der Ruhe | eine Geste: umsehen, zwinkern, Kopf neigen, wiegen, kurzer Ausflug nach links und zurück |
 | alle 45 bis 90 s, über Seitenwechsel hinweg gezählt | eine Animation aus `VON_SELBST`, nie zweimal dieselbe nacheinander |
 | ein Video läuft | schaut zum Video, sonst nichts |

@@ -24,7 +24,8 @@ export const HORNI = [
   { id: 'luftgeschwindigkeit' },
   { id: 'kieks', einmal: true },
   { id: 'wasser', einmal: true },
-  { id: 'liest' },
+  // so lange liest er im Menü, danach steckt er die Brille weg (BRILLE_WEG in horni.ts)
+  { id: 'liest', ende: 9500 },
   { id: 'denkt-nach' },
   { id: 'schlaeft' },
   { id: 'laedt' },

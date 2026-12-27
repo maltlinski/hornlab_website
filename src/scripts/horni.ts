@@ -4,7 +4,8 @@
  *
  * - Menü: spielt die gewählte Animation. Einmal-Animationen laufen bis zu ihrem Ende, Schleifen einige volle Durchgänge
  *   lang, danach kehrt er in die Ruhe zurück.
- * - Mitlesen: Bleibt ein längerer Text im Bild stehen, setzt er die Brille auf und liest ihn mit, jeden einmal.
+ * - Mitlesen: Bleibt ein längerer Text im Bild stehen, holt er die Brille aus dem Schallbecher und liest ihn mit, jeden
+ *   einmal. Die Brille bleibt auf, bis länger nichts mehr zu lesen ist, dann steckt er sie wieder weg.
  * - Gesten: alle paar Sekunden eine Kleinigkeit (umsehen, zwinkern, Kopf neigen, wiegen, kurzer Ausflug zur Seite).
  * - Animationen von sich aus: etwa jede Minute eine aus VON_SELBST (src/lib/horni.ts).
  * - Anlässe (ANLAESSE, ebenda): Begrüßung, Video zu Ende, DJ-Pult … Skripte rufen ihn mit rufeHorni().
@@ -27,6 +28,14 @@ const GESTE_PAUSE = 8_000;
 /** Mitlesen: so lange steht die Seite still, bevor er anfängt; ab so vielen Zeichen lohnt sich ein Text */
 const LESEN_NACH = 2_000;
 const LESEN_AB = 110;
+/** zwischen zwei Texten muss die Seite so lange stehen */
+const WEITER_NACH = 700;
+/** die Brille bleibt auf: so lange nach dem letzten Text; steht etwas anderes an, wenigstens so lange */
+const BRILLE_BLEIBT = 40_000;
+const BRILLE_MINDESTENS = 12_000;
+/** Zeichnung „liest“: bis die Brille sitzt, bis sie wieder weg ist */
+const BRILLE_AUF = 3_000;
+const BRILLE_WEG = 1_350;
 /** so lange ohne Eingabe, dann schläft er ein */
 const MUEDE = 150_000;
 /** so lange war der Tab im Hintergrund, dann grüßt er wieder */
@@ -110,7 +119,19 @@ async function spielen(id: HorniId, bleiben = false): Promise<void> {
   if (ruhe) return;
   if (bleiben) return;
   naechsteMerken(id);
-  timer = window.setTimeout(() => void spielen(RUHE), spieldauer(mitId(id), animationen));
+  timer = window.setTimeout(() => void (id === 'liest' ? brilleWeg() : spielen(RUHE)), spieldauer(mitId(id), animationen));
+}
+
+/** Brille zurück in den Schallbecher, dann Ruhe */
+async function brilleWeg(): Promise<void> {
+  const meiner = lauf;
+  const svg = buehne!.lastElementChild?.shadowRoot?.querySelector('svg');
+  if (motionOk() && svg) {
+    blicken();
+    svg.classList.add('hl-weg');
+    await warten(BRILLE_WEG);
+  }
+  if (meiner === lauf) await spielen(RUHE);
 }
 
 /* ---------- Blick und Gesten ---------- */
@@ -198,7 +219,7 @@ function begleiten() {
   let fortSeit = 0;
   let geste = false;
   let gesteUm = Date.now() + GESTE_PAUSE;
-  let letzteGeste = '';
+  let letzteGeste: (typeof LAUNEN)[number] | '' = '';
 
   const schlaeft = () => bleibt && spielt === 'schlaeft';
   /** frei für etwas, das niemand im Menü gewählt hat */
@@ -244,12 +265,25 @@ function begleiten() {
     buehne!.style.visibility = '';
   };
 
+  /** ab und zu eine Geste, nie zweimal dieselbe nacheinander */
+  const spielerei = (jetzt: number) => {
+    if (jetzt < gesteUm) return;
+    const auswahl = LAUNEN.filter((g) => g !== letzteGeste);
+    letzteGeste = auswahl[Math.floor(Math.random() * auswahl.length)];
+    void machen(letzteGeste);
+  };
+
   /* ---------- Mitlesen ---------- */
   const texte = [...document.querySelectorAll<HTMLElement>('main :is(p, li, dd, blockquote)')]
     .filter((el) => el.textContent!.trim().length >= LESEN_AB && !el.querySelector('p, li, dd') && !el.closest('[data-videoplayer], form, [aria-live]'));
   const gelesen = new Set<HTMLElement>();
   let text: HTMLElement | null = null;
   let textBis = 0;
+  let gelesenUm = 0;
+  let packtWeg = false;
+  let brilleUm = 0;
+  /** Augen wandern über die Zeilen oder ruhen */
+  const augen = (wandern: boolean) => buehne!.lastElementChild?.shadowRoot?.querySelector('svg')?.classList.toggle('hl-halt', !wandern);
   const imBlick = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     const mitte = r.top + r.height / 2;
@@ -261,22 +295,45 @@ function begleiten() {
     if (!text) return false;
     gelesen.add(text);
     // etwa so schnell, wie man selbst liest
-    textBis = Date.now() + Math.max(4_000, Math.min(16_000, text.textContent!.trim().split(/\s+/).length * 260));
+    textBis = Date.now() + Math.max(5_000, Math.min(20_000, text.textContent!.trim().split(/\s+/).length * 300));
     return true;
   };
-  const lesen = (jetzt: number) => {
-    const da = !!text && imBlick(text);
-    if (da && jetzt < textBis) {
-      const r = text!.getBoundingClientRect();
-      if (jetzt > blickBis) blickZu(r.left + r.width / 2, r.top + r.height / 2);
+  const anfangen = async (jetzt: number) => {
+    // erst wenn die Brille sitzt, wandert der Blick zum Text
+    textBis += BRILLE_AUF;
+    brilleUm = jetzt + BRILLE_AUF;
+    blicken(0, 0, BRILLE_AUF);
+    await spielen('liest', true);
+  };
+  const wegstecken = async () => {
+    text = null;
+    packtWeg = true;
+    await brilleWeg();
+    packtWeg = false;
+  };
+  /** ein Takt mit Brille; `faellig`: es steht etwas anderes an */
+  const lesen = (jetzt: number, faellig: boolean) => {
+    if (packtWeg || jetzt < brilleUm) return;
+    if (text) {
+      const fertig = jetzt >= textBis;
+      if (!fertig && imBlick(text)) {
+        const r = text.getBoundingClientRect();
+        if (jetzt > blickBis) blickZu(r.left + r.width / 2, r.top + r.height / 2);
+        return;
+      }
+      text = null;
+      gelesenUm = eingabe = jetzt;
+      if (fertig && weiterlesen()) return;
+      augen(false);
+      blicken();
+      if (fertig) void machen('nicken');
       return;
     }
-    // eine eigene Animation ist fällig: die kommt zwischen zwei Texten dran
-    if (da && jetzt < naechste!.um && weiterlesen()) return;
-    text = null;
-    eingabe = jetzt;
-    blicken();
-    void spielen(RUHE).then(() => { if (da && spielt === RUHE) void machen('nicken'); });
+    if (geste) return;
+    if (jetzt - gescrollt > WEITER_NACH && weiterlesen()) { augen(true); return; }
+    if (jetzt - gelesenUm > (faellig ? BRILLE_MINDESTENS : BRILLE_BLEIBT)) return void wegstecken();
+    if (jetzt > blickBis) blicken();
+    spielerei(jetzt);
   };
 
   /* ---------- Hinschauen ---------- */
@@ -293,11 +350,11 @@ function begleiten() {
     if (wechsel >= 3) { strich.wechsel = 0; anlass('gestreichelt'); }
   };
   const schauen = (e: PointerEvent) => {
-    if (aus || !motionOk() || geste) return;
+    if (aus || !motionOk() || geste || packtWeg || Date.now() < brilleUm) return;
     // beim Lesen lässt er sich nur stören, wenn man nah an ihn herankommt
     const r = buehne!.getBoundingClientRect();
     const nah = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 170;
-    if (spielt === RUHE || (spielt === 'liest' && nah)) blickZu(e.clientX, e.clientY, 2500);
+    if (spielt === RUHE || (spielt === 'liest' && (!text || nah))) blickZu(e.clientX, e.clientY, 2500);
   };
 
   const wach = () => {
@@ -323,9 +380,9 @@ function begleiten() {
     if (!frei()) return;
     const video = [...document.querySelectorAll('video')].find((v) => !v.paused);
     if (spielt === 'liest') {
-      if (!video && !schreibt()) return lesen(jetzt);
-      text = null;
-      return void spielen(RUHE);
+      if (!video && !schreibt()) return lesen(jetzt, jetzt >= naechste!.um || jetzt - eingabe > MUEDE);
+      if (!packtWeg && jetzt >= brilleUm) void wegstecken();
+      return;
     }
     if (schlaeft() || geste) return;
     if (video) {
@@ -340,11 +397,8 @@ function begleiten() {
       const auswahl = VON_SELBST.filter((id) => id !== naechste!.zuletzt);
       return void spielen(auswahl[Math.floor(Math.random() * auswahl.length)]);
     }
-    if (jetzt - gescrollt > LESEN_NACH && weiterlesen()) return void spielen('liest', true);
-    if (jetzt < gesteUm) return;
-    const auswahl = LAUNEN.filter((g) => g !== letzteGeste);
-    letzteGeste = auswahl[Math.floor(Math.random() * auswahl.length)];
-    void machen(letzteGeste as (typeof LAUNEN)[number]);
+    if (jetzt - gescrollt > LESEN_NACH && weiterlesen()) return void anfangen(jetzt);
+    spielerei(jetzt);
   }, 1000);
 
   void ankunft();
