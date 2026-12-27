@@ -1,6 +1,6 @@
 ---
 /**
- * Horni unten rechts auf jeder Seite: schwebt, reagiert ab und zu auf das, was passiert, und ein Klick öffnet das Menü mit seinen Animationen (src/lib/horni.ts,
+ * Horni unten rechts auf jeder Seite: schwebt, liest mit, reagiert auf das, was passiert, und ein Klick öffnet das Menü mit seinen Animationen (src/lib/horni.ts,
  * docs/entwicklung.md#horni). Das Menü ist ein natives Popover (Escape, Klick daneben und Fokus macht der Browser);
  * es bleibt beim Auswählen offen, damit man mehrere Animationen nacheinander ansehen kann.
  * Im Website-Editor, ohne Skripte und beim Drucken ausgeblendet, ebenso in der laufenden Übung (intern.css).
@@ -18,7 +18,7 @@ const name = (id: string) => t[id.replaceAll('-', '_') as keyof typeof t];
 <div class="horni" data-horni>
   <button class="horni__figur" type="button" popovertarget="horni-menue" aria-label={sr.oeffnen}>
     <span class="horni__buehne" data-horni-buehne aria-hidden="true">
-      <span data-ruhe><template shadowrootmode="open"><style is:inline set:html={HORNI_STIL}></style><Fragment set:html={ruhe} /></template></span>
+      <span data-ruhe data-schwebt><template shadowrootmode="open"><style is:inline set:html={HORNI_STIL}></style><Fragment set:html={ruhe} /></template></span>
     </span>
   </button>
   <div class="horni__menue" id="horni-menue" popover role="group" aria-labelledby="horni-titel" data-horni-menue data-lenis-prevent>

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { ANLAESSE, HORNI, VON_SELBST } from '../src/lib/horni';
 
 // Horni, das Maskottchen unten rechts (src/components/Horni.astro): schwebt, spielt auf Wunsch eine Animation und
-// kehrt danach von selbst in die Ruhe zurück. Zu wenigen Anlässen und ab und zu tut er von sich aus etwas.
+// kehrt danach von selbst in die Ruhe zurück. Von sich aus liest er mit, macht kleine Gesten und reagiert auf Anlässe.
 
 const RUHT = '[data-horni-buehne] > [data-ruhe]';
 
@@ -11,12 +11,14 @@ const RUHT = '[data-horni-buehne] > [data-ruhe]';
 const NAMEN: Record<string, string> = {
   'Grüßt': 'gruesst', 'Zeichnet sich': 'zeichnet-sich', 'Kiekst': 'kieks', 'Geschafft': 'geschafft', 'Ruhe': 'ruhe', 'Schläft': 'schlaeft',
   'Spielt': 'spielt', 'Im Takt': 'im-takt', 'Denkt nach': 'denkt-nach', 'Wasser ausleeren': 'wasser', 'Lugt hervor': 'lugt-hervor',
-  'Luft mehr': 'luftmenge', 'Luft schneller': 'luftgeschwindigkeit',
+  'Luft mehr': 'luftmenge', 'Luft schneller': 'luftgeschwindigkeit', 'Liest': 'liest',
 };
 const spielt = async (page: Page) => {
   const name = await page.locator('[data-horni-buehne] > *').last().evaluate((el) => el.shadowRoot!.querySelector('svg')!.getAttribute('aria-label')!);
   return NAMEN[name.replace('Maskottchen Linie: ', '')] ?? name;
 };
+/** still für sich: ruht oder liest mit */
+const STILL = /^(ruhe|liest)$/;
 /** nicht die erste Seite im Tab: keine Begrüßung, die nächste eigene Aktion ist weit weg */
 const schonDa = (page: Page) => page.addInitScript(() => {
   if (!sessionStorage.getItem('hornlab-horni-naechste')) sessionStorage.setItem('hornlab-horni-naechste', JSON.stringify({ um: Date.now() + 9e8 }));
@@ -87,10 +89,10 @@ test('Horni stört nicht: nicht in der laufenden Übung und nicht im Website-Edi
 test('Horni grüßt auf der ersten Seite im Tab, auf der nächsten nicht mehr', async ({ page }) => {
   await page.goto('/kurs/');
   await expect.poll(() => spielt(page), { timeout: 5000 }).toBe(ANLAESSE.ankunft);
-  await expect.poll(() => spielt(page), { timeout: 8000 }).toBe('ruhe');
+  await expect.poll(() => spielt(page), { timeout: 8000 }).toMatch(STILL);
   await page.goto('/wiki/');
   await page.waitForTimeout(2500);
-  expect(await spielt(page)).toBe('ruhe');
+  expect(await spielt(page)).toMatch(STILL);
 });
 
 test('Horni zeichnet sich nach dem Auftakt der Startseite, wie das Logo', async ({ page }) => {
@@ -111,28 +113,50 @@ test('Horni reagiert: Seite nicht gefunden, DJ-Pult', async ({ page }) => {
   await expect.poll(() => spielt(page)).toBe(ANLAESSE.lauter);
 });
 
-test('Horni ist zurückhaltend: ab und zu eine Aktion, schläft bei Stille ein und wacht bei einer Eingabe auf', async ({ page }) => {
+test('Horni von sich aus: etwa jede Minute eine Animation, schläft bei Stille ein und wacht bei einer Eingabe auf', async ({ page }) => {
   await page.clock.install();
   await schonDa(page);
-  await page.goto('/kurs/');
-  await page.evaluate(() => sessionStorage.setItem('hornlab-horni-naechste', JSON.stringify({ um: Date.now() + 100_000, zuletzt: 'wasser' })));
+  await page.goto('/intern/');
+  await page.evaluate(() => sessionStorage.setItem('hornlab-horni-naechste', JSON.stringify({ um: Date.now() + 40_000, zuletzt: 'wasser' })));
   await page.reload();
-  await page.clock.runFor(90_000);
-  expect(await spielt(page)).toBe('ruhe');
-  await page.clock.runFor(15_000);
-  await expect.poll(() => spielt(page)).not.toBe('ruhe');
-  const aktion = await spielt(page);
+  await page.clock.runFor(30_000);
+  expect(await spielt(page)).toMatch(STILL);
+  // Uhr vorstellen, bis etwas kommt; Gesten laufen in echter Zeit und dürfen vorher zu Ende gehen
+  let aktion = '';
+  await expect.poll(async () => { await page.clock.runFor(500); return (aktion = await spielt(page)); }, { timeout: 15_000, intervals: [150] }).not.toMatch(STILL);
   expect(VON_SELBST).toContain(aktion);
   expect(aktion).not.toBe('wasser');
   await page.clock.runFor(10_000);
-  await expect.poll(() => spielt(page)).toBe('ruhe');
-  // die nächste liegt mindestens zwei Minuten entfernt; vorher ist er eingeschlafen
-  await page.clock.runFor(60_000);
-  await expect.poll(() => spielt(page)).toBe('schlaeft');
-  await page.clock.runFor(60_000);
-  expect(await spielt(page)).toBe('schlaeft');
+  await expect.poll(() => spielt(page)).toMatch(STILL);
+
+  await page.evaluate(() => sessionStorage.setItem('hornlab-horni-naechste', JSON.stringify({ um: Date.now() + 9e8 })));
+  await page.reload();
+  await expect.poll(async () => { await page.clock.runFor(10_000); return spielt(page); }, { timeout: 20_000, intervals: [300] }).toBe('schlaeft');
   await page.keyboard.press('Shift');
-  await expect.poll(() => spielt(page)).toBe('ruhe');
+  await expect.poll(() => spielt(page)).toMatch(STILL);
+});
+
+test('Horni liest einen längeren Text im Bild mit und hört auf, wenn er weg ist', async ({ page }) => {
+  await schonDa(page);
+  await page.goto('/methode/');
+  // der erste längere Text, in die Mitte geholt
+  await page.evaluate(() => [...document.querySelectorAll('main p')].find((p) => p.textContent!.trim().length > 200)!.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(() => spielt(page), { timeout: 12000 }).toBe('liest');
+  await page.evaluate(() => { document.querySelectorAll<HTMLElement>('main p, main li, main dd').forEach((el) => { el.style.display = 'none'; }); });
+  await expect.poll(() => spielt(page), { timeout: 5000 }).toBe('ruhe');
+});
+
+test('Horni springt nicht hoch, wenn die Maus zu ihm kommt; Streicheln mag er', async ({ page }) => {
+  await schonDa(page);
+  await page.goto('/intern/konto/');
+  const figur = page.locator('.horni__figur');
+  const r = (await figur.boundingBox())!;
+  const y = r.y + r.height / 2;
+  await page.mouse.move(r.x + 20, y);
+  const oben = await page.locator('[data-horni-buehne]').evaluate((el) => el.getAnimations().length + el.parentElement!.getAnimations().length);
+  expect(oben).toBe(0);
+  for (const x of [100, 20, 100, 20, 100, 20]) await page.mouse.move(r.x + x, y, { steps: 3 });
+  await expect.poll(() => spielt(page)).toBe(ANLAESSE.gestreichelt);
 });
 
 test('Horni schaut hin, und der Schalter im Menü stellt alles ab, was er von selbst tut', async ({ page }) => {
@@ -147,7 +171,7 @@ test('Horni schaut hin, und der Schalter im Menü stellt alles ab, was er von se
   await expect.poll(bewegt).toBe(0);
   // gilt auch auf der nächsten Seite, selbst wo er sonst reagiert; auf Klick spielt er weiter
   await page.goto('/gibt-es-nicht/');
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3500);
   expect(await spielt(page)).toBe('ruhe');
   expect(await bewegt()).toBe(0);
   await page.locator('.horni__figur').click();
@@ -171,7 +195,7 @@ test('Horni freut sich mit: Video zu Ende, Übung gespeichert, aber nicht bei Sc
   await page.goto(`/intern/protokoll/#neu-${weh}`);
   await expect(page.locator('[data-eintraege] li')).toHaveCount(2);
   await page.waitForTimeout(700);
-  expect(await spielt(page)).toBe('ruhe');
+  expect(await spielt(page)).toMatch(STILL);
   await page.goto('/kurs/');
   await page.goto(`/intern/protokoll/#neu-${gut}`);
   await expect.poll(() => spielt(page)).toBe(ANLAESSE.geschafft);

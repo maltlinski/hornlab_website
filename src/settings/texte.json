@@ -157,6 +157,10 @@
             "de": "Leert das Wasser",
             "en": "Empties the water"
           },
+          "liest": {
+            "de": "Liest",
+            "en": "Reads"
+          },
           "denkt_nach": {
             "de": "Denkt nach",
             "en": "Thinks"

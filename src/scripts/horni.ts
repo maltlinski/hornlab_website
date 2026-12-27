@@ -1,12 +1,15 @@
 /**
- * Verhalten von Horni (src/components/Horni.astro). Er ist ein stiller Begleiter: meist schwebt er nur und schaut
- * dorthin, wo sich Maus oder Finger bewegen.
+ * Verhalten von Horni (src/components/Horni.astro): ein verspielter Begleiter, der schwebt und dorthin schaut, wo sich
+ * Maus oder Finger bewegen.
  *
  * - Menü: spielt die gewählte Animation. Einmal-Animationen laufen bis zu ihrem Ende, Schleifen einige volle Durchgänge
  *   lang, danach kehrt er in die Ruhe zurück.
- * - Anlässe (ANLAESSE in src/lib/horni.ts): Begrüßung, Video zu Ende, DJ-Pult … Skripte rufen ihn mit rufeHorni().
- * - Von sich aus tut er alle zwei bis drei Minuten etwas (VON_SELBST), nie während ein Video läuft oder jemand schreibt.
- *   Passiert länger nichts, schläft er ein, bis sich wieder etwas rührt.
+ * - Mitlesen: Bleibt ein längerer Text im Bild stehen, setzt er die Brille auf und liest ihn mit, jeden einmal.
+ * - Gesten: alle paar Sekunden eine Kleinigkeit (umsehen, zwinkern, Kopf neigen, wiegen, kurzer Ausflug zur Seite).
+ * - Animationen von sich aus: etwa jede Minute eine aus VON_SELBST (src/lib/horni.ts).
+ * - Anlässe (ANLAESSE, ebenda): Begrüßung, Video zu Ende, DJ-Pult … Skripte rufen ihn mit rufeHorni().
+ * - Läuft ein Video, schaut er nur zu; schreibt jemand, ist er still. Passiert länger nichts, schläft er ein, bis sich
+ *   wieder etwas rührt.
  * - Der Schalter im Menü stellt alles ab, was er nicht auf Klick tut, auch das Schweben. „Bewegung reduzieren“ ebenso;
  *   das Menü zeigt dann Standbilder.
  *
@@ -18,8 +21,12 @@ import { horniHoert } from './horni-ruf';
 
 /** Schleifen spielen mindestens so lange, Standbilder stehen so lange (ms) */
 const MINDESTENS = 4400;
-/** Pause bis zur nächsten eigenen Aktion: zwischen PAUSE und 1,5 × PAUSE */
-const PAUSE = 120_000;
+/** Pause bis zur nächsten eigenen Animation: zwischen PAUSE und 2 × PAUSE, bis zur nächsten Geste ebenso */
+const PAUSE = 45_000;
+const GESTE_PAUSE = 8_000;
+/** Mitlesen: so lange steht die Seite still, bevor er anfängt; ab so vielen Zeichen lohnt sich ein Text */
+const LESEN_NACH = 2_000;
+const LESEN_AB = 110;
 /** so lange ohne Eingabe, dann schläft er ein */
 const MUEDE = 150_000;
 /** so lange war der Tab im Hintergrund, dann grüßt er wieder */
@@ -44,8 +51,8 @@ const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('[data-horni-sp
 let lauf = 0;
 let timer = 0;
 let spielt: HorniId = RUHE;
-/** von selbst eingeschlafen (nicht im Menü gewählt) */
-let schlaeft = false;
+/** liest oder schläft von sich aus: läuft, bis etwas anderes kommt (nicht im Menü gewählt) */
+let bleibt = false;
 let aus = false;
 
 /* ---------- Abspielen ---------- */
@@ -54,6 +61,7 @@ function zeigen(svg: string, ruhe: boolean): Animation[] {
   const alt = [...buehne!.children] as HTMLElement[];
   const neu = document.createElement('span');
   neu.toggleAttribute('data-ruhe', ruhe);
+  neu.toggleAttribute('data-schwebt', ruhe || spielt === 'liest');
   neu.toggleAttribute('data-still', ruhe && aus);
   neu.attachShadow({ mode: 'open' }).innerHTML = `<style>${HORNI_STIL}</style>${svg}`;
   buehne!.append(neu);
@@ -87,28 +95,89 @@ async function spielen(id: HorniId, bleiben = false): Promise<void> {
   const ruhe = id === RUHE;
   clearTimeout(timer);
   spielt = id;
-  schlaeft = bleiben;
+  bleibt = bleiben;
   let svg: string;
   try {
     // die Ruhe gleich mitladen: ohne sie käme er nicht zurück
     [svg] = await Promise.all([laden(mitId(id)), laden(mitId(RUHE))]);
   } catch {
-    if (meiner === lauf) spielt = vorher; // keine Verbindung: alles bleibt, wie es ist
+    if (meiner === lauf) { spielt = vorher; bleibt = false; } // keine Verbindung: alles bleibt, wie es ist
     return;
   }
   if (meiner !== lauf) return;
   knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(!ruhe && k.dataset.horniSpielt === id)));
   const animationen = zeigen(svg, ruhe);
   if (ruhe) return;
+  if (bleiben) return;
   naechsteMerken(id);
-  if (!bleiben) timer = window.setTimeout(() => void spielen(RUHE), spieldauer(mitId(id), animationen));
+  timer = window.setTimeout(() => void spielen(RUHE), spieldauer(mitId(id), animationen));
 }
 
-/** kleiner Hüpfer: wenn die Maus zu ihm kommt und beim Aufwachen */
-function huepfen() {
-  if (aus || !motionOk() || spielt !== RUHE) return;
-  buehne!.animate({ translate: ['0 0', '0 -14px', '0 0', '0 -4px', '0 0'] }, { duration: dauer('slow') * 1700, easing: 'ease-in-out' });
+/* ---------- Blick und Gesten ---------- */
+/** bis dahin gilt der Blick, danach darf ihn der nächste Takt neu setzen */
+let blickBis = 0;
+function blicken(x = 0, y = 0, halten = 0) {
+  if (aus) x = y = 0;
+  buehne!.style.setProperty('--blick-x', `${x.toFixed(1)}px`);
+  buehne!.style.setProperty('--blick-y', `${y.toFixed(1)}px`);
+  blickBis = Date.now() + halten;
 }
+/** zu einem Punkt im Fenster schauen */
+function blickZu(px: number, py: number, halten = 0) {
+  const r = buehne!.getBoundingClientRect();
+  const anteil = (d: number) => Math.max(-1, Math.min(1, d / 320));
+  blicken(14 * anteil(px - r.left - r.width * 0.4), 10 * anteil(py - r.top - r.height * 0.6), halten);
+}
+
+const warten = (ms: number) => new Promise<void>((weiter) => { setTimeout(weiter, ms); });
+const SANFT = 'cubic-bezier(.45, 0, .55, 1)';
+/** laufende Gesten, damit der Schalter sie anhalten kann */
+let gesten: Animation[] = [];
+function regen(el: Element | null | undefined, bilder: PropertyIndexedKeyframes, duration: number): Promise<unknown> {
+  if (!el) return Promise.resolve();
+  const a = el.animate(bilder, { duration, easing: SANFT });
+  gesten.push(a);
+  return a.finished.catch(() => {}).finally(() => { gesten = gesten.filter((x) => x !== a); });
+}
+const koerper = () => buehne!.lastElementChild?.shadowRoot?.querySelector('.hl-breathe');
+const neigen = (grad: number[], ms: number) => regen(koerper(), { rotate: grad.map((g) => `${g}deg`) }, ms);
+
+/** Kleinigkeiten in der Ruhe: der Körper neigt sich um seinen Fuß, beim Ausflug gleitet die ganze Figur */
+const GESTEN = {
+  async umsehen() {
+    blicken(-14, -3, 1100); await warten(1100);
+    blicken(13, -4, 1000); await warten(1000);
+    blicken();
+  },
+  async zwinkern() {
+    const auge = koerper()?.querySelectorAll('.hl-blink')[1];
+    await Promise.all([neigen([0, 5, 5, 0], 1100), regen(auge, { scale: ['1 1', '1 1', '1 .1', '1 .1', '1 1', '1 1'] }, 1100)]);
+  },
+  async neugierig() {
+    blicken(-12, -8, 1800);
+    await neigen([0, -9, -9, -9, 0], 2000);
+    blicken();
+  },
+  wiegen: () => neigen([0, -6, 6, -6, 6, 0], 3200),
+  async ausflug() {
+    const figur = buehne!.parentElement!;
+    const ich = figur.getBoundingClientRect();
+    // bis kurz vor den Knopf „Seite bearbeiten“ links unten
+    const links = document.querySelector('.bearbeiten-knopf')?.getBoundingClientRect().right ?? 0;
+    const weit = Math.min(190, innerWidth * 0.25, ich.left - links - 16) * (0.6 + 0.4 * Math.random());
+    if (weit < 40) return GESTEN.wiegen();
+    blicken(-14, 0, 3000);
+    const weg = regen(figur, { translate: ['0 0', `${-weit}px 0`, `${-weit}px 0`, '0 0'], offset: [0, 0.3, 0.68, 1] }, 6800);
+    void neigen([0, -8, 0, 0, 0, 0, 0, 8, 0], 6800);
+    await warten(3000); blicken(4, -8, 1400);
+    await warten(1400); blicken(14, 0, 2400);
+    await weg;
+    blicken();
+  },
+  /** nach dem Lesen: verstanden */
+  nicken: () => neigen([0, 7, 0, 6, 0], 1300),
+};
+const LAUNEN = ['umsehen', 'zwinkern', 'neugierig', 'wiegen', 'ausflug'] as const;
 
 /* ---------- Was er sich merkt ---------- */
 function naechsteLesen(): { um: number; zuletzt?: string } | null {
@@ -116,7 +185,7 @@ function naechsteLesen(): { um: number; zuletzt?: string } | null {
 }
 let naechste = naechsteLesen();
 function naechsteMerken(zuletzt?: string) {
-  naechste = { um: Date.now() + PAUSE * (1 + Math.random() / 2), zuletzt };
+  naechste = { um: Date.now() + PAUSE * (1 + Math.random()), zuletzt };
   try { sessionStorage.setItem(NAECHSTE, JSON.stringify(naechste)); } catch { /* gesperrt: dann gilt es nur auf dieser Seite */ }
 }
 
@@ -125,19 +194,28 @@ function begleiten() {
   const html = document.documentElement;
   const gehabt = new Set<Anlass>();
   let eingabe = Date.now();
+  let gescrollt = Date.now();
   let fortSeit = 0;
+  let geste = false;
+  let gesteUm = Date.now() + GESTE_PAUSE;
+  let letzteGeste = '';
 
+  const schlaeft = () => bleibt && spielt === 'schlaeft';
   /** frei für etwas, das niemand im Menü gewählt hat */
-  const frei = () => !aus && motionOk() && !document.hidden && (spielt === RUHE || schlaeft)
+  const frei = () => !aus && motionOk() && !document.hidden && (spielt === RUHE || bleibt)
     && !menue!.matches(':popover-open') && buehne!.getClientRects().length > 0;
-  /** gerade braucht jemand Ruhe: Video läuft oder es wird geschrieben */
-  const beschaeftigt = () => [...document.querySelectorAll('video')].some((v) => !v.paused)
-    || !!document.activeElement?.matches('textarea, select, input:not([type=range], [type=checkbox], [type=radio])');
+  const schreibt = () => !!document.activeElement?.matches('textarea, select, input:not([type=range], [type=checkbox], [type=radio])');
 
   const anlass = (was: Anlass) => {
-    if (!frei() || (gehabt.has(was) && was !== 'geschafft')) return;
+    const immer = was === 'geschafft' || was === 'gestreichelt';
+    if (!frei() || (gehabt.has(was) && !immer)) return;
     gehabt.add(was);
     void spielen(ANLAESSE[was]);
+  };
+  const machen = async (was: keyof typeof GESTEN) => {
+    if (geste) return;
+    geste = true;
+    try { await GESTEN[was](); } finally { geste = false; gesteUm = Date.now() + GESTE_PAUSE * (1 + Math.random()); }
   };
 
   const ankunft = async () => {
@@ -166,28 +244,70 @@ function begleiten() {
     buehne!.style.visibility = '';
   };
 
-  /* Blick */
-  let blickTimer = 0;
-  const blicken = (x = 0, y = 0) => {
-    buehne!.style.setProperty('--blick-x', `${x.toFixed(1)}px`);
-    buehne!.style.setProperty('--blick-y', `${y.toFixed(1)}px`);
+  /* ---------- Mitlesen ---------- */
+  const texte = [...document.querySelectorAll<HTMLElement>('main :is(p, li, dd, blockquote)')]
+    .filter((el) => el.textContent!.trim().length >= LESEN_AB && !el.querySelector('p, li, dd') && !el.closest('[data-videoplayer], form, [aria-live]'));
+  const gelesen = new Set<HTMLElement>();
+  let text: HTMLElement | null = null;
+  let textBis = 0;
+  const imBlick = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const mitte = r.top + r.height / 2;
+    return r.height > 0 && mitte > 60 && mitte < innerHeight - 40 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  };
+  /** nächsten ungelesenen Text im Bild anfangen */
+  const weiterlesen = (): boolean => {
+    text = texte.find((el) => !gelesen.has(el) && imBlick(el)) ?? null;
+    if (!text) return false;
+    gelesen.add(text);
+    // etwa so schnell, wie man selbst liest
+    textBis = Date.now() + Math.max(4_000, Math.min(16_000, text.textContent!.trim().split(/\s+/).length * 260));
+    return true;
+  };
+  const lesen = (jetzt: number) => {
+    const da = !!text && imBlick(text);
+    if (da && jetzt < textBis) {
+      const r = text!.getBoundingClientRect();
+      if (jetzt > blickBis) blickZu(r.left + r.width / 2, r.top + r.height / 2);
+      return;
+    }
+    // eine eigene Animation ist fällig: die kommt zwischen zwei Texten dran
+    if (da && jetzt < naechste!.um && weiterlesen()) return;
+    text = null;
+    eingabe = jetzt;
+    blicken();
+    void spielen(RUHE).then(() => { if (da && spielt === RUHE) void machen('nicken'); });
+  };
+
+  /* ---------- Hinschauen ---------- */
+  /** Streicheln: die Richtung wechselt über ihm mehrmals kurz nacheinander */
+  let strich = { x: 0, richtung: 0, wechsel: 0, um: 0 };
+  const streicheln = (e: PointerEvent) => {
+    const jetzt = Date.now();
+    if (jetzt - strich.um > 700) strich = { x: e.clientX, richtung: 0, wechsel: 0, um: jetzt };
+    const weg = e.clientX - strich.x;
+    if (Math.abs(weg) < 12) return;
+    const richtung = Math.sign(weg);
+    const wechsel = strich.wechsel + Number(!!strich.richtung && richtung !== strich.richtung);
+    strich = { x: e.clientX, richtung, wechsel, um: jetzt };
+    if (wechsel >= 3) { strich.wechsel = 0; anlass('gestreichelt'); }
   };
   const schauen = (e: PointerEvent) => {
-    if (aus || !motionOk() || spielt !== RUHE) return;
+    if (aus || !motionOk() || geste) return;
+    // beim Lesen lässt er sich nur stören, wenn man nah an ihn herankommt
     const r = buehne!.getBoundingClientRect();
-    const anteil = (d: number) => Math.max(-1, Math.min(1, d / 320));
-    blicken(14 * anteil(e.clientX - r.left - r.width * 0.4), 10 * anteil(e.clientY - r.top - r.height * 0.6));
-    clearTimeout(blickTimer);
-    blickTimer = window.setTimeout(blicken, 2500);
+    const nah = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 170;
+    if (spielt === RUHE || (spielt === 'liest' && nah)) blickZu(e.clientX, e.clientY, 2500);
   };
 
   const wach = () => {
     eingabe = Date.now();
-    if (schlaeft) void spielen(RUHE).then(huepfen);
+    if (schlaeft()) void spielen(RUHE).then(() => { if (spielt === RUHE) void machen('umsehen'); });
   };
   for (const typ of ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const) addEventListener(typ, wach, { passive: true });
   for (const typ of ['pointermove', 'pointerdown'] as const) addEventListener(typ, schauen, { passive: true });
-  buehne!.parentElement!.addEventListener('pointerenter', huepfen);
+  addEventListener('scroll', () => { gescrollt = Date.now(); }, { passive: true });
+  buehne!.parentElement!.addEventListener('pointermove', streicheln);
   // Ereignisse am Video steigen nicht auf, darum hier beim Absteigen abfangen
   for (const typ of ['play', 'pause', 'ended'] as const) document.addEventListener(typ, wach, true);
   document.addEventListener('ended', () => anlass('geschafft'), true);
@@ -197,13 +317,35 @@ function begleiten() {
     wach();
   });
 
+  /* ---------- Takt ---------- */
   setInterval(() => {
-    if (!frei() || schlaeft || beschaeftigt()) return;
-    if (Date.now() - eingabe > MUEDE) return void spielen('schlaeft', true);
-    if (Date.now() < naechste!.um) return;
-    const auswahl = VON_SELBST.filter((id) => id !== naechste!.zuletzt);
-    void spielen(auswahl[Math.floor(Math.random() * auswahl.length)]);
-  }, 5000);
+    const jetzt = Date.now();
+    if (!frei()) return;
+    const video = [...document.querySelectorAll('video')].find((v) => !v.paused);
+    if (spielt === 'liest') {
+      if (!video && !schreibt()) return lesen(jetzt);
+      text = null;
+      return void spielen(RUHE);
+    }
+    if (schlaeft() || geste) return;
+    if (video) {
+      const r = video.getBoundingClientRect();
+      if (jetzt > blickBis) blickZu(r.left + r.width / 2, r.top + r.height / 2);
+      return;
+    }
+    if (jetzt > blickBis) blicken();
+    if (schreibt()) return;
+    if (jetzt - eingabe > MUEDE) { blicken(); return void spielen('schlaeft', true); }
+    if (jetzt >= naechste!.um) {
+      const auswahl = VON_SELBST.filter((id) => id !== naechste!.zuletzt);
+      return void spielen(auswahl[Math.floor(Math.random() * auswahl.length)]);
+    }
+    if (jetzt - gescrollt > LESEN_NACH && weiterlesen()) return void spielen('liest', true);
+    if (jetzt < gesteUm) return;
+    const auswahl = LAUNEN.filter((g) => g !== letzteGeste);
+    letzteGeste = auswahl[Math.floor(Math.random() * auswahl.length)];
+    void machen(letzteGeste as (typeof LAUNEN)[number]);
+  }, 1000);
 
   void ankunft();
   horniHoert(anlass);
@@ -213,6 +355,11 @@ if (buehne && menue && schalter) {
   const schalten = (neuAus: boolean) => {
     aus = neuAus;
     schalter.setAttribute('aria-checked', String(!aus));
+    if (aus) {
+      gesten.forEach((a) => a.cancel());
+      blicken();
+      if (bleibt) void spielen(RUHE);
+    }
     buehne.querySelectorAll('[data-ruhe]').forEach((el) => el.toggleAttribute('data-still', aus));
   };
   try { schalten(localStorage.getItem(SCHALTER) === 'aus'); } catch { /* gesperrt: dann bleibt er an */ }
