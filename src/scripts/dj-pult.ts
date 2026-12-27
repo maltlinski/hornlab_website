@@ -5,21 +5,17 @@
  *   Wert, ohne zieht er den anderen zu 80 % mit.
  * - „Start“: Die Teller laufen, das Fenster zeigt die Welle, dazu ein synthetischer Ton (Web Audio, lädt nichts).
  *   Aus, sobald das Pult aus dem Bild oder der Tab in den Hintergrund geht.
- * - Breit führt das Scrollen durch die Erklärung (GSAP): Je Schritt drehen sich die Teller passend zum Text. Steht das
- *   Scrollen, steht auch das Pult. Läuft der Ton, ist die Erklärung zu hören.
- * - Schmal führt es sich stattdessen einmal selbst vor, stumm, sobald es im Bild und noch unberührt ist (15 s).
- *   Jede Berührung beendet das.
- * - „Bewegung reduzieren“ und Website-Editor: Das Pult steht ruhig da und ändert sich nur auf Eingabe.
+ * - Einmal führt es sich kurz selbst vor, stumm, sobald es im Bild und noch unberührt ist: erst lauter, dann höher.
+ *   Jede Berührung beendet das. Am Scrollen hängt sonst nichts.
+ * - „Bewegung reduzieren“ und Website-Editor: keine Vorführung, das Pult ändert sich nur auf Eingabe.
  */
-import { gsap, ERKLAEREN, motionOk } from './gsap';
+import { motionOk } from './bewegung';
 
 type Teller = 'laut' | 'hoch';
 type Texte = Record<'getrennt' | 'gekoppelt' | 'anfang' | 'lauter' | 'hoeher' | 'ohne_technik' | 'mit_technik' | 'nur_lautstaerke' | 'nur_tonhoehe', string>;
 
 /** Pause vor der Vorführung (ms) */
 const WARTEN = 900;
-/** Führung beim Scrollen: dieselbe Bedingung wie in DjPult.astro (Pult steht fest, Schritte sind bildschirmhoch) */
-const BREIT = '(min-width: 901px) and (min-height: 640px)';
 const KOPPLUNG = 0.8;
 
 const mische = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -41,8 +37,8 @@ export function initDjPult(): void {
     return {
       el, bogen: q('[data-pult-bogen]', el), knopf: q('[data-pult-knopf]', el), marke: q('[data-pult-marke]', el),
       griff: q<HTMLElement>('[data-pult-griff]', el), regler: q<HTMLInputElement>('[data-pult-regler]', el),
-      /** gezeigter Wert, gewünschter Wert (0 bis 1), Drehung der Platte in Grad: mit dem Ton, mit dem Scrollen */
-      ist: 0.45, soll: 0.45, winkel: -35, schub: 0,
+      /** gezeigter Wert, gewünschter Wert (0 bis 1), Drehung der Platte in Grad */
+      ist: 0.45, soll: 0.45, winkel: -35,
     };
   };
   const decks = { laut: deck('laut'), hoch: deck('hoch') };
@@ -68,10 +64,6 @@ export function initDjPult(): void {
   let timer = 0;
   let ton: { ctx: AudioContext; osz: OscillatorNode; filter: BiquadFilterNode; pegel: GainNode } | null = null;
   let hoerbar = false;
-  /** Führung beim Scrollen: wie weit die Welle im Fenster zu sehen ist, ihre Lage, der Schritt */
-  const scrollen = { welle: 0, phase: 0 };
-  let gefuehrt = false;
-  let schrittNr = -2;
 
   const sagen = (text: string, el = status) => { if (el.textContent !== text) el.textContent = text; };
   const blass = (id?: Teller) => { for (const d of [laut, hoch]) d.el.classList.toggle('is-blass', !!id && d === decks[id]); };
@@ -82,14 +74,14 @@ export function initDjPult(): void {
       d.bogen.setAttribute('d', `M${punkt(0).join(' ')}A102 102 0 ${d.ist * 270 > 180 ? 1 : 0} 1 ${x} ${y}`);
       d.knopf.setAttribute('cx', x);
       d.knopf.setAttribute('cy', y);
-      d.marke.setAttribute('transform', `rotate(${((d.winkel + d.schub) % 360).toFixed(1)} 120 116)`);
+      d.marke.setAttribute('transform', `rotate(${(d.winkel % 360).toFixed(1)} 120 116)`);
     }
     laut.marke.style.strokeWidth = mische(5, 32, laut.ist).toFixed(1);
-    const hub = Math.max(lauf, scrollen.welle) * (4 + 23 * laut.ist) * (1 + 0.3 * druck);
+    const hub = lauf * (4 + 23 * laut.ist) * (1 + 0.3 * druck);
     const wellen = 1 + 2.6 * hoch.ist;
     let d = '';
     for (let x = 14; x <= 126; x += 3) {
-      const y = 36 + Math.max(-27, Math.min(27, hub * Math.sin(2 * Math.PI * ((wellen * (x - 14)) / 112 - phase - scrollen.phase))));
+      const y = 36 + Math.max(-27, Math.min(27, hub * Math.sin(2 * Math.PI * ((wellen * (x - 14)) / 112 - phase))));
       d += `${d ? 'L' : 'M'}${x} ${y.toFixed(1)}`;
     }
     welle.setAttribute('d', d);
@@ -103,15 +95,12 @@ export function initDjPult(): void {
     sagen(technik ? t.getrennt : t.gekoppelt, stand);
   }
 
-  /** 1 lauter · 2 höher · 3 ohne Technik gekoppelt · 4 mit Technik getrennt; am Ende stehen beide Teller wie am Anfang */
+  /** erst lauter, dann höher; am Ende stehen beide Teller wieder wie am Anfang */
   function vorfuehren(s: number) {
-    technik = !(s > 6.6 && s < 10.2);
-    const zug = 0.6 * weich((s - 7.2) / 1.1) - 0.6 * weich((s - 8.7) / 1.1);
-    laut.soll = mische(0.3, 0.85, weich((s - 0.8) / 1.5)) - 0.4 * weich((s - 2.5) / 0.7) - zug * 0.55
-      + 0.35 * weich((s - 8.7) / 1.1) * (1 - weich((s - 10.4) / 0.8));
-    hoch.soll = mische(0.35, 0.85, weich((s - 4) / 1.5)) - zug - 0.4 * weich((s - 11) / 1.2);
-    sagen(s < 3.4 ? t.lauter : s < 6.6 ? t.hoeher : s < 10.2 ? t.ohne_technik : t.mit_technik);
-    blass(s < 3.4 ? 'hoch' : s < 6.6 ? 'laut' : undefined);
+    laut.soll = 0.45 + 0.45 * (weich((s - 0.5) / 0.9) - weich((s - 2) / 0.8));
+    hoch.soll = 0.45 + 0.45 * (weich((s - 3.1) / 0.9) - weich((s - 4.6) / 0.8));
+    sagen(s < 2.9 ? t.lauter : t.hoeher);
+    blass(s < 2.9 ? 'hoch' : s < 5.5 ? 'laut' : undefined);
   }
 
   function schritt(jetzt: number) {
@@ -119,10 +108,10 @@ export function initDjPult(): void {
     zuletzt = jetzt;
     if (vorfuehrung !== null) {
       vorfuehrung += dt;
-      if (vorfuehrung > 0.3 && vorfuehrung < 12.6 && !an) { an = true; druck = 1; }
+      if (vorfuehrung > 0.2 && vorfuehrung < 5.5 && !an) { an = true; druck = 1; }
       vorfuehren(vorfuehrung);
-      if (vorfuehrung > 12.6) an = false;
-      if (vorfuehrung > 15) vorfuehrungAus();
+      if (vorfuehrung > 5.5) an = false;
+      if (vorfuehrung > 6.2) vorfuehrungAus();
       abgleichen();
     }
     for (const d of [laut, hoch]) {
@@ -267,86 +256,12 @@ export function initDjPult(): void {
     });
   }
 
-  /** neuer Schritt der Erklärung: Text hervorheben, Technik schalten, Satz unter dem Pult; vor dem ersten (-1) ist noch alles neutral */
-  const schritte = [...pult.querySelectorAll<HTMLElement>('[data-pult-schritt]')];
-  const SAETZE = [t.lauter, t.hoeher, t.ohne_technik, t.mit_technik, t.anfang];
-  function schrittZeigen(nr: number) {
-    if (nr === schrittNr) return;
-    schrittNr = nr;
-    schritte.forEach((el, i) => el.classList.toggle('is-aktiv', i === Math.max(nr, 0)));
-    blass(nr === 0 ? 'hoch' : nr === 1 ? 'laut' : undefined);
-    technik = nr !== 2;
-    status.setAttribute('aria-live', 'off'); // der Text des Schritts sagt es schon
-    sagen(SAETZE[nr] ?? t.anfang);
-  }
-
-  function fuehren() {
-    gefuehrt = true;
-    pult!.classList.add('is-gefuehrt');
-    const ablauf = q<HTMLElement>('[data-pult-ablauf]');
-    const buehne = q<HTMLElement>('[data-pult-buehne]');
-    const weg = () => schritte[0].offsetHeight;
-    // Zeit der Timeline = Schritte: erst der Weg, bis der erste Schritt in der Mitte steht, dann je Schritt 1
-    const auf = buehne.offsetHeight / weg();
-    const mitte = (i: number) => auf + i;
-    const ende = mitte(schritte.length - 1);
-    const tl = gsap.timeline({
-      defaults: { ease: ERKLAEREN },
-      scrollTrigger: {
-        trigger: ablauf, start: 'top bottom', end: () => `+=${buehne.offsetHeight + (schritte.length - 1) * weg()}`,
-        scrub: 0.4, invalidateOnRefresh: true,
-      },
-      onUpdate: () => {
-        schrittZeigen(tl.time() < auf - 0.3 ? -1 : Math.max(0, Math.min(schritte.length - 1, Math.floor(tl.time() - auf + 0.5))));
-        fertig();
-      },
-    });
-    /** Werte an festen Stellen, dazwischen weich; davor und danach bleibt stehen, was jemand selbst eingestellt hat */
-    const kurve = (ziel: object, name: string, punkte: [number, number][]) => punkte.slice(1).forEach(([bis, wert], i) => {
-      const [von, davor] = punkte[i];
-      tl.fromTo(ziel, { [name]: davor }, { [name]: wert, duration: bis - von, immediateRender: false }, von);
-    });
-
-    const [m1, m2, m3, m4] = [0, 1, 2, 3].map(mitte);
-    kurve(laut, 'soll', [[m1 - 0.3, 0.45], [m1 - 0.08, 0.2], [m1 + 0.3, 0.9], [m1 + 0.46, 0.45]]);
-    kurve(hoch, 'soll', [[m2 - 0.38, 0.45], [m2 - 0.18, 0.2], [m2 + 0.28, 0.9], [m2 + 0.46, 0.45]]);
-    // gekoppelt: beide Teller machen denselben Weg
-    kurve(hoch, 'soll', [[m3 - 0.36, 0.45], [m3 - 0.08, 0.9], [m3 + 0.26, 0.12], [m3 + 0.46, 0.45]]);
-    kurve(laut, 'soll', [[m3 - 0.36, 0.45], [m3 - 0.08, 0.81], [m3 + 0.26, 0.18], [m3 + 0.46, 0.45]]);
-    // getrennt: hoch und leise, dann tief und laut
-    kurve(hoch, 'soll', [[m4 - 0.36, 0.45], [m4 - 0.08, 0.88], [m4 + 0.24, 0.15], [m4 + 0.46, 0.45]]);
-    kurve(laut, 'soll', [[m4 - 0.36, 0.45], [m4 - 0.08, 0.15], [m4 + 0.24, 0.88], [m4 + 0.46, 0.45]]);
-
-    // Teller und Welle laufen mit dem Scrollen, nicht von selbst
-    const dreh = ende - 0.4;
-    kurve(scrollen, 'welle', [[m1 - 0.5, 0], [m1 - 0.3, 1], [m4 + 0.4, 1], [m4 + 0.6, 0]]);
-    tl.fromTo(laut, { schub: 0 }, { schub: 900, duration: dreh, ease: 'none' }, 0)
-      .fromTo(hoch, { schub: 0 }, { schub: 1260, duration: dreh, ease: 'none' }, 0)
-      .fromTo(scrollen, { phase: 0 }, { phase: 5, duration: dreh, ease: 'none' }, 0)
-      .set({}, {}, ende);
-
-    return () => {
-      gefuehrt = false;
-      schrittNr = -2;
-      pult!.classList.remove('is-gefuehrt');
-      schritte.forEach((el) => el.classList.remove('is-aktiv'));
-      Object.assign(scrollen, { welle: 0, phase: 0 });
-      for (const d of [laut, hoch]) Object.assign(d, { soll: 0.45, schub: 0 });
-      technik = true;
-      blass();
-      sagen(t.anfang);
-      fertig();
-    };
-  }
-
-  if (motionOk()) gsap.matchMedia().add(BREIT, fuehren);
-
   new IntersectionObserver(([e]) => {
     clearTimeout(timer);
     if (!e.isIntersecting) return still();
-    if (e.intersectionRatio < 0.5 || gefuehrt || beruehrt || vorfuehrung !== null || !motionOk()) return;
+    if (e.intersectionRatio < 0.5 || beruehrt || vorfuehrung !== null || !motionOk()) return;
     timer = window.setTimeout(() => {
-      if (gefuehrt || beruehrt || document.hidden) return;
+      if (beruehrt || document.hidden) return;
       beruehrt = true; // nur einmal
       status.setAttribute('aria-live', 'off');
       vorfuehrung = 0;

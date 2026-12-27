@@ -4,8 +4,8 @@
  * (Luftgeschwindigkeit). Mit Technik lassen sie sich getrennt drehen, ohne zieht der eine den anderen mit. „Start“
  * schaltet einen Ton dazu, das Fenster in der Mitte zeigt seine Welle.
  *
- * Breit steht das Pult rechts fest, während links die Erklärung in fünf Schritten vorbeiscrollt; je Schritt drehen
- * sich die Teller passend zum Text. Schmal führt es sich einmal selbst vor, die Erklärung steht darunter.
+ * Breit stehen Überschrift und Erklärung (drei kurze Absätze) links neben dem Pult, alles auf einem Bildschirm; schmal
+ * steht die Erklärung darunter. Das Pult führt sich einmal kurz selbst vor.
  * Verhalten: src/scripts/dj-pult.ts (findet die Teile über data-pult-*). Texte: texte.json → startseite → pult.
  *
  * Bedient wird mit Maus und Finger auf dem Teller, mit der Tastatur über zwei unsichtbare Regler darunter.
@@ -25,23 +25,19 @@ const TELLER = [
   { id: 'laut', name: t.lautstaerke, zusatz: t.luftmenge, von: t.leise, bis: t.laut },
   { id: 'hoch', name: t.tonhoehe, zusatz: t.luftgeschwindigkeit, von: t.tief, bis: t.hoch },
 ] as const;
-// art: Zeichen über dem Titel, zwei Striche in den Farben der Teller (allein, verbunden, getrennt)
-const SCHRITTE = [
-  { art: 'laut', titel: t.schritt1_titel, text: t.schritt1_text },
-  { art: 'hoch', titel: t.schritt2_titel, text: t.schritt2_text },
-  { art: 'gekoppelt', titel: t.schritt3_titel, text: t.schritt3_text },
-  { art: 'getrennt', titel: t.schritt4_titel, text: t.schritt4_text },
-  { art: 'du', titel: t.schritt5_titel, text: t.schritt5_text },
+// art: Zeichen über dem Titel, zwei Striche in den Farben der Teller (allein, beide)
+const PUNKTE = [
+  { art: 'laut', titel: t.punkt1_titel, text: t.punkt1_text },
+  { art: 'hoch', titel: t.punkt2_titel, text: t.punkt2_text },
+  { art: 'getrennt', titel: t.punkt3_titel, text: t.punkt3_text },
 ] as const;
 ---
 <div class="pult" data-pult data-texte={JSON.stringify(fuerSkript)}>
-  <div class="abschnitt__kopf" data-einblenden>
+  <div class="abschnitt__kopf pult__kopf" data-einblenden>
     <span class="eyebrow">{t.eyebrow}</span>
     <h2 class="heading-2" id="pult">{t.titel}</h2>
     <p class="lead">{t.lead}</p>
   </div>
-  <div class="pult__ablauf" data-pult-ablauf>
-  <div class="pult__buehne" data-pult-buehne>
   <div class="pult__rahmen" role="group" aria-labelledby="pult" data-einblenden>
   <div class="pult__geraet" data-pult-geraet>
     {TELLER.map(({ id, name, zusatz, von, bis }) => (
@@ -87,51 +83,39 @@ const SCHRITTE = [
   </div>
   <p class="pult__status" aria-live="polite" data-pult-status>{t.anfang}</p>
   </div>
-  </div>
-  <ol class="pult__schritte">
-    {SCHRITTE.map(({ art, titel, text }) => (
-      <li class="pult__schritt" data-pult-schritt>
+  <ul class="pult__punkte" data-einblenden>
+    {PUNKTE.map(({ art, titel, text }) => (
+      <li class="pult__punkt">
         <span class={`pult__zeichen pult__zeichen--${art}`} aria-hidden="true"></span>
         <h3 class="heading-3">{titel}</h3>
         <p class="body">{text}</p>
       </li>
     ))}
-  </ol>
-  </div>
+  </ul>
 </div>
 
 <style>
-  .pult { --pult-strich: 3px solid var(--ink); }
-  .pult__ablauf { display: grid; gap: var(--space-7); }
+  .pult { --pult-strich: 3px solid var(--ink); display: grid; gap: var(--space-6); }
+  .pult__kopf { margin: 0; }
   .pult__rahmen { container-type: inline-size; display: grid; gap: 20px; width: 100%; max-width: 640px; margin-inline: auto; }
 
-  .pult__schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
-  .pult__schritt { display: grid; gap: var(--space-3); align-content: center; max-width: 46ch; }
-  .pult__schritt .body { color: var(--ink-muted); }
+  .pult__punkte { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+  .pult__punkt { display: grid; gap: var(--space-2); max-width: 52ch; }
+  .pult__punkt .body { color: var(--ink-muted); }
   /* zwei Striche mit runden Enden: links Lautstärke, rechts Tonhöhe */
   .pult__zeichen { display: flex; gap: 14px; }
   .pult__zeichen::before, .pult__zeichen::after { content: ''; width: 36px; height: 8px; border-radius: var(--radius-pill); }
   .pult__zeichen::before { background: var(--brass); }
   .pult__zeichen::after { background: var(--air); }
   .pult__zeichen--laut::after, .pult__zeichen--hoch::before { background: var(--line-strong); }
-  .pult__zeichen--gekoppelt { gap: 0; }
-  .pult__zeichen--gekoppelt::before { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
-  .pult__zeichen--gekoppelt::after { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
 
   @media (min-width: 901px) {
-    .pult__ablauf { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); }
-    .pult__buehne { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: calc(var(--kopf-hoehe) + var(--space-5)); }
-    .pult__schritte { grid-column: 1; grid-row: 1; gap: var(--space-7); }
+    /* links Kopf und Erklärung als ein Block, rechts das Pult auf halber Höhe daneben */
+    .pult { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-8); }
+    .pult__rahmen { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+    .pult__punkte { grid-column: 1; grid-row: 2; }
   }
-  /* Führung beim Scrollen (dieselbe Bedingung in dj-pult.ts): das Pult steht in der Mitte, je Schritt fast ein Bildschirm */
-  @media (min-width: 901px) and (min-height: 640px) {
-    :global(.bewegung) .pult__ablauf { --pult-blick: calc(100svh - var(--kopf-hoehe)); --pult-weg: 76svh; }
-    :global(.bewegung) .pult__buehne { top: var(--kopf-hoehe); height: var(--pult-blick); display: grid; align-items: center; }
-    :global(.bewegung) .pult__schritte { gap: 0; padding-block: calc((var(--pult-blick) - var(--pult-weg)) / 2); }
-    :global(.bewegung) .pult__schritt { min-height: var(--pult-weg); }
-  }
-  .pult.is-gefuehrt .pult__schritt { opacity: 0.25; transition: opacity var(--duration-slow) var(--ease-standard); }
-  .pult.is-gefuehrt .pult__schritt.is-aktiv { opacity: 1; }
+
   .pult svg { display: block; width: 100%; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .pult button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 

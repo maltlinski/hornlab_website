@@ -78,7 +78,7 @@ nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen
 | Logo mit der Maus: das Zeichen zeichnet sich einmal neu, der Name bleibt stehen | `src/scripts/logo-animation.ts`, Ablauf als Rechnung `src/lib/logo-ablauf.ts` | 2,6 s |
 | Auftritt der Köpfe (Startseite, `PageIntro`, Lektion): Rubrik, Titel Wort für Wort, dann der Rest | `src/scripts/auftritt.ts`, `data-kopf-auftritt` / `-vor` / `-titel` / `-folgt` | `AUFTRITT` |
 | Bildfläche der Startseite: Raster erscheint, Viertelbögen zeichnen sich vom Schallbecher aus, die Treppe der Naturtöne steigt (Strich über stroke-dashoffset) | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
-| DJ-Pult: zeigt beim Scrollen je Schritt der Erklärung, was die Teller tun; schmal eine Vorführung | `src/scripts/dj-pult.ts`, `DjPult.astro` | mit dem Scrollen; 15 s |
+| DJ-Pult: führt sich einmal kurz selbst vor (lauter, dann höher) | `src/scripts/dj-pult.ts`, `DjPult.astro` | 6 s |
 | Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
 | Lernpfad füllt sich Station für Station; Luft-Icon im Spür-Moment zeichnet sich | `data-zeichnen` → Klasse `is-in`, CSS in `PathProgress.astro` und `global.css` | duration-slow / duration-explain |
 | Mundraum: Zungenhub, Luftstrom, 45°-Achse; „Noch einmal ansehen“ | `src/scripts/mundraum.ts`, `Mundraum.astro` | duration-explain |
@@ -100,20 +100,18 @@ mit seiner eigenen Animation (Logo-README), sonst keine Effekte.
 
 Eigener Abschnitt der Startseite unter dem Kopf (`src/components/sections/DjPult.astro`, Verhalten `src/scripts/dj-pult.ts`,
 Id `pult` in `aufbau.json`, nicht duplizierbar): das Horn als Pult mit zwei Tellern, Lautstärke (Luftmenge, Orange) und
-Tonhöhe (Luftgeschwindigkeit, Blau). Texte in `texte.json` → `startseite` → `pult`: Kopf, fünf Schritte der Erklärung,
+Tonhöhe (Luftgeschwindigkeit, Blau). Texte in `texte.json` → `startseite` → `pult`: Kopf, drei Absätze Erklärung,
 Beschriftungen und die Sätze unter dem Pult.
 
-- **Breit** (`BREIT` im Skript, dieselbe Bedingung im CSS): Das Pult steht rechts fest (`position: sticky`), links ziehen die
-  Schritte vorbei. Eine Timeline hängt am Scrollen (`scrub`), ihre Zeit zählt in Schritten. `kurve()` legt fest,
-  wann welcher Teller wohin dreht. Steht das Scrollen, steht das Pult.
-- **Schmal:** Das Pult führt sich einmal stumm vor (15 s, bis zur ersten Berührung),
-  die Schritte stehen als Text darunter.
+- **Aufbau:** breit links Überschrift und Erklärung, rechts das Pult, alles auf einem Bildschirm; schmal untereinander.
+  Am Scrollen hängt keine Bewegung (außer dem Einblenden wie überall).
+- **Vorführung:** einmal, stumm, 6 s, sobald das Pult im Bild ist: erst lauter, dann höher. Jede Berührung beendet sie.
 - **Teller drehen:** Maus, Finger oder Pfeiltasten (unsichtbare Regler). 270 Grad sind der ganze Bereich. Mit dem Finger
   scrollt senkrechtes Wischen über den Teller die Seite, außer am runden Knopf auf der Bahn.
 - **Technik:** getrennt ändert sich nur der eine Wert, gekoppelt zieht er den anderen zu 80 % mit.
 - **Start:** Die Teller laufen, dazu ein synthetischer Ton (Web Audio, nur nach einem Klick). Er geht aus, sobald das Pult
-  aus dem Bild oder der Tab in den Hintergrund geht. Scrollt man mit Ton weiter, ist die Erklärung zu hören.
-- **„Bewegung reduzieren“** und Website-Editor: keine Führung, keine Vorführung, alle Schritte normal zu lesen.
+  aus dem Bild oder der Tab in den Hintergrund geht.
+- **„Bewegung reduzieren“** und Website-Editor: keine Vorführung.
 
 Test: `tests/dj-pult.spec.ts`.
 

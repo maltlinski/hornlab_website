@@ -81,8 +81,7 @@ test('DJ-Pult: Start schaltet den Ton ein, außerhalb des Bildes geht er aus', a
   expect(errors).toEqual([]);
 });
 
-test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hält es an', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'breit führt stattdessen das Scrollen');
+test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hält es an', async ({ page }) => {
   await page.goto('/methode/');
   await page.goto('/');
   const { pult, start, status, texte } = teile(page);
@@ -98,45 +97,31 @@ test('DJ-Pult: führt sich einmal selbst vor, ein Druck auf das Stoppzeichen hä
   await expect(start).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('DJ-Pult: breit führt das Scrollen durch die Erklärung, das Pult bleibt dabei stehen', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'schmal führt sich das Pult selbst vor');
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+test('DJ-Pult: breit passen Überschrift, Erklärung und Pult auf einen Bildschirm, Scrollen bewegt nichts', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'schmal steht die Erklärung unter dem Pult');
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/methode/');
   await page.goto('/');
-  const { pult, laut, hoch, start, technik, status, texte } = teile(page);
-  const t = await texte();
-  await expect(page.locator('html')).toHaveClass(/\bbewegung-bereit\b/);
-  const schritte = pult.locator('[data-pult-schritt]');
-  const saetze = [t.lauter, t.hoeher, t.ohne_technik, t.mit_technik, t.anfang];
-  for (const [i, satz] of saetze.entries()) {
-    await schritte.nth(i).evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const kopf = document.querySelector('.site-header')!.getBoundingClientRect().height;
-      window.scrollBy({ top: r.top + r.height / 2 - (innerHeight + kopf) / 2, behavior: 'instant' });
-    });
-    await expect(schritte.nth(i)).toHaveClass(/\bis-aktiv\b/);
-    await expect(status).toHaveText(satz);
-    await expect(technik).toHaveAttribute('aria-checked', String(i !== 2));
-    await expect(pult.locator('[data-pult-geraet]')).toBeInViewport({ ratio: 0.95 });
-  }
-  await expect(laut).toHaveValue('45');
-  await expect(hoch).toHaveValue('45');
-  // stumm: Ton nur auf Knopfdruck, und dann bleibt stehen, was man einstellt
-  await expect(start).toHaveAttribute('aria-pressed', 'false');
+  const { pult, laut, hoch, start } = teile(page);
+  const platz = await page.evaluate(() => innerHeight - document.querySelector('.site-header')!.getBoundingClientRect().height);
+  expect((await pult.boundingBox())!.height).toBeLessThanOrEqual(platz);
+  // selbst angehalten: danach bleibt beim Weiterscrollen alles stehen
+  await start.click();
+  await start.click();
   await laut.focus();
   await page.keyboard.press('End');
+  await page.mouse.wheel(0, 200);
+  await page.waitForTimeout(1500);
   await expect(laut).toHaveValue('100');
-  await expect(status).toHaveText(t.nur_lautstaerke);
-  expect(errors).toEqual([]);
+  await expect(hoch).toHaveValue('45');
+  await expect(start).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('DJ-Pult: bei „Bewegung reduzieren“ keine Führung und keine Vorführung', async ({ page }) => {
+test('DJ-Pult: bei „Bewegung reduzieren“ keine Vorführung', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const { pult, start } = teile(page);
   await pult.locator('[data-pult-geraet]').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
-  await expect(pult).not.toHaveClass(/\bis-gefuehrt\b/);
   await page.waitForTimeout(2000);
   await expect(start).toHaveAttribute('aria-pressed', 'false');
 });
