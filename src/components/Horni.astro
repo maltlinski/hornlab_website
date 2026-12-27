@@ -1,6 +1,6 @@
 ---
 /**
- * Horni unten rechts auf jeder Seite: schwebt, und ein Klick öffnet das Menü mit seinen Animationen (src/lib/horni.ts,
+ * Horni unten rechts auf jeder Seite: schwebt, reagiert ab und zu auf das, was passiert, und ein Klick öffnet das Menü mit seinen Animationen (src/lib/horni.ts,
  * docs/entwicklung.md#horni). Das Menü ist ein natives Popover (Escape, Klick daneben und Fokus macht der Browser);
  * es bleibt beim Auswählen offen, damit man mehrere Animationen nacheinander ansehen kann.
  * Im Website-Editor, ohne Skripte und beim Drucken ausgeblendet, ebenso in der laufenden Übung (intern.css).
@@ -27,6 +27,7 @@ const name = (id: string) => t[id.replaceAll('-', '_') as keyof typeof t];
     <ul>
       {HORNI.map(({ id }) => <li><button type="button" data-horni-spielt={id} aria-pressed="false">{name(id)}</button></li>)}
     </ul>
+    <button class="horni__schalter" type="button" role="switch" aria-checked="true" data-horni-schalter><span>{t.von_selbst}</span><i></i></button>
   </div>
 </div>
 <script>
@@ -41,7 +42,8 @@ const name = (id: string) => t[id.replaceAll('-', '_') as keyof typeof t];
   }
   /* heller Rand um den Fokusring: Horni steht auch auf dem schwarzen Fuß */
   .horni__figur:focus-visible { box-shadow: 0 0 0 6px var(--surface-raised); }
-  .horni__buehne { display: block; position: absolute; inset: 0; pointer-events: none; }
+  /* Blickrichtung: setzt horni.ts, gilt in der Zeichnung */
+  .horni__buehne { --blick-x: 0px; --blick-y: 0px; display: block; position: absolute; inset: 0; pointer-events: none; }
 
   .horni__menue {
     position: fixed; inset: auto var(--space-4) calc(var(--horni-unten) + var(--horni-breite) + var(--space-3)) auto; margin: 0;
@@ -61,8 +63,18 @@ const name = (id: string) => t[id.replaceAll('-', '_') as keyof typeof t];
   .horni__menue li button:hover { background: var(--surface-sunken); }
   .horni__menue li button[aria-pressed='true'] { background: var(--action-soft); color: var(--action-ink); }
 
+  .horni__schalter {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 48px;
+    margin-top: var(--space-2); padding: var(--space-2) var(--space-3) 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit;
+    font: inherit; font-size: 15px; line-height: 20px; text-align: left; cursor: pointer;
+  }
+  .horni__schalter i { flex: none; box-sizing: border-box; width: 44px; height: 26px; padding: 3px; border: 2px solid var(--ink); border-radius: var(--radius-pill); transition: background-color var(--duration-base) var(--ease-standard); }
+  .horni__schalter i::before { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard); }
+  .horni__schalter[aria-checked='true'] i { background: var(--ink); }
+  .horni__schalter[aria-checked='true'] i::before { background: var(--surface-raised); transform: translateX(18px); }
+
   @media (max-width: 720px) { .horni { --horni-breite: 104px; } }
-  @media (prefers-reduced-motion: reduce) { .horni__still { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .horni__still { display: block; } .horni__schalter { display: none; } }
   /* Übungsraum schmal: über den Reitern am unteren Rand */
   @media (max-width: 960px) { :global(body:has(.leiste)) .horni { --horni-unten: calc(80px + env(safe-area-inset-bottom)); } }
   :global(html:not(.js)) .horni, :global(html[data-bearbeiten]) .horni { display: none; }

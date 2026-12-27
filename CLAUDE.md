@@ -13,7 +13,8 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
 - DJ-Pult auf der Startseite (Abschnitt `pult`): `src/components/sections/DjPult.astro` + `src/scripts/dj-pult.ts`, Texte
   `startseite → pult`; Erklärung neben dem Pult, einmal eine kurze stumme Vorführung, nichts am Scrollen. Siehe `docs/entwicklung.md#dj-pult`, Test `tests/dj-pult.spec.ts`.
 - Maskottchen Horni unten rechts: `src/components/Horni.astro` (Menü als Popover), Liste und Stile `src/lib/horni.ts`, Abspielen
-  `src/scripts/horni.ts`, Zeichnungen `design/system/assets/Horni/`; darf als einziges von selbst schweben. Siehe
+  und Verhalten `src/scripts/horni.ts`, Zeichnungen `design/system/assets/Horni/`; darf sich als einziges von selbst bewegen, aber zurückhaltend.
+  Anlässe `ANLAESSE` in `src/lib/horni.ts`, Bescheid geben mit `rufeHorni()` aus `src/scripts/horni-ruf.ts`. Siehe
   `docs/entwicklung.md#horni`, Test `tests/horni.spec.ts`.
 - Bausteine (`src/components/ui/`) nutzen die Klassen `hl-*` aus `design/system/components/bundle.css`; neue Bausteine
   zuerst im Designsystem anlegen.

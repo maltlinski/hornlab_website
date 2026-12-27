@@ -10,6 +10,7 @@
  * - „Bewegung reduzieren“ und Website-Editor: keine Vorführung, das Pult ändert sich nur auf Eingabe.
  */
 import { motionOk } from './bewegung';
+import { rufeHorni } from './horni-ruf';
 
 type Teller = 'laut' | 'hoch';
 type Texte = Record<'getrennt' | 'gekoppelt' | 'anfang' | 'lauter' | 'hoeher' | 'ohne_technik' | 'mit_technik' | 'nur_lautstaerke' | 'nur_tonhoehe', string>;
@@ -194,6 +195,8 @@ export function initDjPult(): void {
     const dieser = decks[id];
     const anderer = decks[id === 'laut' ? 'hoch' : 'laut'];
     const neu = grenze(wert);
+    if (!technik) rufeHorni('ohne_technik');
+    else if (neu > dieser.soll) rufeHorni(id === 'laut' ? 'lauter' : 'hoeher');
     if (!technik) anderer.soll = grenze(anderer.soll + (neu - dieser.soll) * KOPPLUNG);
     dieser.soll = neu;
     sagen(!technik ? t.ohne_technik : id === 'laut' ? t.nur_lautstaerke : t.nur_tonhoehe);
@@ -205,7 +208,7 @@ export function initDjPult(): void {
     const neu = !an;
     hand();
     an = hoerbar = neu;
-    if (an) { druck = 1; tonBereit(); }
+    if (an) { druck = 1; tonBereit(); rufeHorni('ton'); }
     sagen(t.anfang);
     fertig();
   });

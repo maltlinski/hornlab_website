@@ -1,6 +1,7 @@
 /**
  * Horni, das Maskottchen (design/system/assets/Horni): welche Animationen das Auswahlmenü zeigt und wie die
- * Zeichnungen auf der Website aussehen. Figur und Menü: src/components/Horni.astro, Abspielen: src/scripts/horni.ts.
+ * Zeichnungen auf der Website aussehen, wozu er was spielt. Figur und Menü: src/components/Horni.astro, Verhalten:
+ * src/scripts/horni.ts.
  * Neue Animation: SVG ins Designsystem (design:import), hier eintragen, Name in texte.json → allgemein → horni.
  */
 export interface HorniAnimation {
@@ -31,12 +32,36 @@ export const HORNI = [
   { id: 'zeichnet-sich', einmal: true },
   { id: RUHE },
 ] as const satisfies readonly HorniAnimation[];
+export type HorniId = (typeof HORNI)[number]['id'];
+
+/** Anlässe auf der Website und was Horni dazu spielt, je Seitenaufruf einmal (geschafft: jedes Mal) */
+export const ANLAESSE = {
+  /** erste Seite im Tab; kommt sie mit dem Auftakt des Logos, zeichnet sich Horni stattdessen selbst */
+  ankunft: 'gruesst',
+  auftakt: 'zeichnet-sich',
+  /** der Tab war länger im Hintergrund */
+  zurueck: 'gruesst',
+  /** Seite nicht gefunden */
+  verirrt: 'kieks',
+  /** Video zu Ende gesehen, Übung ins Protokoll gespeichert */
+  geschafft: 'geschafft',
+  /** DJ-Pult und Ansatzmodell */
+  ton: 'spielt',
+  lauter: 'luftmenge',
+  hoeher: 'luftgeschwindigkeit',
+  ohne_technik: 'kieks',
+} as const satisfies Record<string, HorniId>;
+export type Anlass = keyof typeof ANLAESSE;
+
+/** was er ab und zu von sich aus tut */
+export const VON_SELBST = ['im-takt', 'spielt', 'denkt-nach', 'wasser', 'lugt-hervor'] as const satisfies readonly HorniId[];
 
 /**
  * Stile im Schatten-Baum jeder Zeichnung. Die Klassen der Dateien (hl-*) heißen in jeder anders und wie Bausteine des
  * Designsystems, darum bekommt jede Zeichnung ihren eigenen Schatten-Baum. Die Dateien bleiben, wie sie sind; hier
  * werden ihre Farben zu Tokens (dunkles Theme) und der Körper bekommt eine Fläche, damit das Gesicht lesbar bleibt.
- * In Ruhe schwebt Horni: der Körper hebt sich, der Schatten am Boden wird kleiner.
+ * In Ruhe schwebt Horni (der Körper hebt sich, der Schatten am Boden wird kleiner) und schaut dorthin, wo gerade etwas
+ * passiert: Augen und Mund rücken um --blick-x/-y. data-still: Horni soll sich nicht von selbst bewegen.
  */
 export const HORNI_STIL = `
 :host { display: block; position: absolute; inset: 0; }
@@ -51,6 +76,10 @@ svg { display: block; width: 100%; height: 100%; }
 circle[fill='#fff'] { fill: var(--surface-raised); }
 :host([data-ruhe]) .hl-breathe { animation: hl-breathe 3.8s ease-in-out infinite, schweben 6s ease-in-out infinite; }
 :host([data-ruhe]) svg > ellipse { animation: schatten 6s ease-in-out infinite; }
+:host([data-ruhe]) .hl-blink { translate: var(--blick-x) var(--blick-y); }
+:host([data-ruhe]) .hl-breathe > path:last-child { translate: calc(var(--blick-x) * .6) calc(var(--blick-y) * .6); }
+:host([data-ruhe]) :is(.hl-blink, .hl-breathe > path:last-child) { transition: translate .4s ease-out; }
+:host([data-still]) * { animation: none !important; }
 @keyframes schweben { 50% { translate: 0 -30px; } }
 @keyframes schatten { 50% { scale: .78 1; } }
 `;

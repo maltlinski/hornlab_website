@@ -7,4 +7,4 @@ Das Maskottchen von hornlab: ein Horn aus einem Strich mit Gesicht. Der Name wir
 
 Farben: #DE9A38 (`brass`), #438AC3 (`air`), Gesicht #2B2420 (auf der Website `ink`), Schreck beim Kieks #B9532E (auf der Website `danger`). Auf der Website bekommt der Körper eine Fläche in `surface-raised`, damit das Gesicht über jedem Inhalt lesbar bleibt.
 
-Horni ist die eine Figur, die sich von selbst bewegen darf: In Ruhe schwebt und blinzelt er, alles andere spielt nur auf Wunsch. Bei „Bewegung reduzieren“ steht er still. Nicht verzerren, spiegeln oder umfärben.
+Horni ist die eine Figur, die sich von selbst bewegen darf: Meist schwebt er nur, blinzelt und schaut hin. Zu wenigen Anlässen (Begrüßung, geschafft, Kieks) und alle paar Minuten spielt er eine Animation, nie neben einem laufenden Video. Das lässt sich abschalten. Bei „Bewegung reduzieren“ steht er still. Nicht verzerren, spiegeln oder umfärben.

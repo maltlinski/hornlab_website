@@ -121,6 +121,10 @@
             "de": "Dein Gerät reduziert Bewegung. Horni zeigt Standbilder.",
             "en": "Your device reduces motion. Horni shows still images."
           },
+          "von_selbst": {
+            "de": "Bewegt sich von selbst",
+            "en": "Moves on its own"
+          },
           "gruesst": {
             "de": "Grüßt",
             "en": "Says hello"

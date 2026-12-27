@@ -15,6 +15,7 @@
  */
 import daten from '../lib/ansatzmodell-daten.json';
 import { motionOk } from './bewegung';
+import { rufeHorni } from './horni-ruf';
 
 type Texte = Record<'nullpunkt' | 'halbton' | 'halbtoene' | 'klingend' | 'am_nullpunkt' | 'unter' | 'ueber' | 'abspielen' | 'pause' | 'nochmal', string>;
 type Modus = 'tonhoehe' | 'uebergang';
@@ -360,6 +361,7 @@ export function initAnsatzmodell(): void {
 
   /* ---------- Bedienung ---------- */
   function tonSetzen(p: number): void {
+    if (p > ton) rufeHorni('hoeher');
     ton = Math.max(0, Math.min(MAX, Math.round(p)));
     ziel = bildFuer(ton);
     if (!bewegung) {

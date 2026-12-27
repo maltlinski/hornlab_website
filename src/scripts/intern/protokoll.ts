@@ -1,5 +1,6 @@
 /** Protokoll: Einträge als Liste, Löschen mit Rückgängig, zwei Wochen als Striche. */
 import { sortiert, type Eintrag } from '../../lib/ueben';
+import { rufeHorni } from '../horni-ruf';
 import { $, daten, datumListe, fuellen, starten, tageZeigen } from './start';
 
 const t = daten.texte.protokoll;
@@ -67,5 +68,7 @@ void starten(({ speicher, stand }) => {
   }
   aeltere.addEventListener('click', () => { anzahl += STUFE; zeichnen(); liste.children[anzahl - STUFE]?.querySelector('button')?.focus(); });
   zeichnen();
+  // frisch gespeicherte Übung: Horni freut sich mit, aber nicht über einen Eintrag mit Schmerz
+  if (eintraege.some((e) => e.id === neu && e.minuten && !e.schmerz)) rufeHorni('geschafft');
   if (neu) history.replaceState(null, '', location.pathname);
 });

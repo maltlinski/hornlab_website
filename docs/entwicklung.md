@@ -117,15 +117,35 @@ Test: `tests/dj-pult.spec.ts`.
 
 ## Horni
 
-Das Maskottchen unten rechts auf jeder Seite (`src/components/Horni.astro`, eingebunden in `Base.astro`). In Ruhe schwebt
-und blinzelt es – die eine Ausnahme von „nichts bewegt sich von selbst“. Ein Klick öffnet ein Menü mit seinen
-Animationen; jede spielt einmal (Schleifen einige Durchgänge, mindestens 4,4 s), danach kehrt Horni in die Ruhe zurück.
+Das Maskottchen unten rechts auf jeder Seite (`src/components/Horni.astro`, eingebunden in `Base.astro`). Es ist ein
+stiller Begleiter: Meist schwebt es, blinzelt und schaut dorthin, wo sich Maus oder Finger bewegen – die eine Ausnahme von
+„nichts bewegt sich von selbst“. Ein Klick öffnet ein Menü mit seinen Animationen; jede spielt einmal (Schleifen einige
+Durchgänge, mindestens 4,4 s), danach kehrt Horni in die Ruhe zurück.
+
+| Wann | Was Horni tut |
+|---|---|
+| erste Seite im Tab | grüßt; nach dem Auftakt der Startseite zeichnet er sich wie das Logo |
+| Tab war über 5 min im Hintergrund | grüßt |
+| Seite nicht gefunden | Kieks |
+| Video zu Ende, Übung (ohne Schmerz) ins Protokoll gespeichert | geschafft |
+| DJ-Pult: Start, lauter, höher, ohne Technik | spielt, Luftmenge, Luftgeschwindigkeit, Kieks |
+| Ansatzmodell: höherer Ton | Luftgeschwindigkeit |
+| alle 2 bis 3 min, über Seitenwechsel hinweg gezählt | eine Animation aus `VON_SELBST`, nie zweimal dieselbe nacheinander |
+| 2,5 min keine Eingabe | schläft, bis sich etwas rührt |
+| Maus kommt zu ihm | kleiner Hüpfer |
+
+- Anlässe und Auswahl stehen in `src/lib/horni.ts` (`ANLAESSE`, `VON_SELBST`), die Zeiten oben in `src/scripts/horni.ts`. Ein
+  Skript meldet einen Anlass mit `rufeHorni('…')` (`src/scripts/horni-ruf.ts`), eine Seite mit `data-horni-anlass="…"`.
+- Damit es nicht zu viel wird: jeder Anlass einmal je Seitenaufruf (außer „geschafft“), nur aus der Ruhe heraus, nicht bei
+  offenem Menü. Von sich aus tut er nichts, solange ein Video läuft oder jemand schreibt.
+- Schalter „Bewegt sich von selbst“ im Menü: aus heißt, Horni steht ganz still und spielt nur auf Klick (WCAG 2.2.2).
+  Gemerkt im Browser (`localStorage` „hornlab-horni“).
 
 - Zeichnungen: `design/system/assets/Horni/` (`schleife/`, `einmal/`), unverändert wie geliefert. Welche im Menü stehen und
   in welcher Reihenfolge: `HORNI` in `src/lib/horni.ts`; Namen in `texte.json` → `allgemein` → `horni` (Id mit Unterstrichen).
 - Jede Zeichnung bekommt einen eigenen Schatten-Baum: Die Klassen in den Dateien heißen in jeder anders und wie Bausteine des
   Designsystems (`hl-*`). `HORNI_STIL` macht dort aus den festen Farben Tokens und füllt den Körper mit `surface-raised`.
-- Verhalten: `src/scripts/horni.ts`. Die Zeichnungen lädt es erst, wenn das Menü aufgeht; in der Seite steht nur die Ruhe.
+- Verhalten: `src/scripts/horni.ts`. Die Zeichnungen lädt es erst, wenn sie gebraucht werden; in der Seite steht nur die Ruhe.
 - „Bewegung reduzieren“: Horni steht still und zeigt Standbilder, das Menü sagt das dazu.
 - Ausgeblendet in der laufenden Übung (dort liegt „Weiter“ an der Stelle), im Website-Editor, beim Drucken, ohne Skripte.
   Fuß und Übungsraum lassen unten Platz, damit er nichts verdeckt. Test: `tests/horni.spec.ts`.
