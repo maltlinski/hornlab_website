@@ -3,7 +3,7 @@
 - id: zungendichtung
   begriff: "Zungendichtung"
   begriff_en: "Tongue seal"
-  text: "Die Zungenränder liegen an den oberen Backenzähnen an und trennen den hinteren vom vorderen Mundraum. So bleibt der Druck konstant."
+  text: "Die Zungenränder liegen an den oberen Backenzähnen an und bilden so einen dichten Luftkanal."
   text_en: "The edges of the tongue rest against the upper molars and separate the back of the oral cavity from the front. This keeps the pressure constant."
   siehe: [mundraum, achse-45]
 - id: mundraum
