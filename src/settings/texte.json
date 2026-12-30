@@ -216,6 +216,58 @@
           }
         }
       },
+      "gravitation": {
+        "texte": {
+          "eyebrow": {
+            "de": "Physik statt Zufall",
+            "en": "Physics, not chance"
+          },
+          "titel": {
+            "de": "So sicher wie die Gravitation",
+            "en": "As certain as gravity"
+          },
+          "lead": {
+            "de": "Was du loslässt, fällt. Und wenn der Mundraum dicht ist und Luft strömt, schwingt der Ton.",
+            "en": "What you let go of falls. And when the oral cavity is sealed and air flows, the note sounds."
+          },
+          "wenn1": {
+            "de": "Losgelassen",
+            "en": "Let go"
+          },
+          "dann1": {
+            "de": "Der Schlüssel fällt.",
+            "en": "The key falls."
+          },
+          "wenn2": {
+            "de": "Abgedichtet",
+            "en": "Sealed"
+          },
+          "dann2": {
+            "de": "Der Ton schwingt.",
+            "en": "The note sounds."
+          },
+          "schluss": {
+            "de": "Beides kann physikalisch gar nicht anders. Auf dieser Grundlage ist die ganze Methode aufgebaut.",
+            "en": "Physically, neither can do anything else. The whole method is built on this foundation."
+          },
+          "methode": {
+            "de": "So dichtet die Zunge ab",
+            "en": "How the tongue seals"
+          },
+          "anfang": {
+            "de": "Greif den Schlüssel und lass ihn los.",
+            "en": "Grab the key and let it go."
+          },
+          "gefallen": {
+            "de": "{n} von {n} gefallen.",
+            "en": "{n} out of {n} fell."
+          },
+          "nochmal": {
+            "de": "Noch einmal",
+            "en": "Once more"
+          }
+        }
+      },
       "pult": {
         "texte": {
           "eyebrow": {

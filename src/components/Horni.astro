@@ -78,5 +78,8 @@ const name = (id: string) => t[id.replaceAll('-', '_') as keyof typeof t];
   /* Übungsraum schmal: über den Reitern am unteren Rand */
   @media (max-width: 960px) { :global(body:has(.leiste)) .horni { --horni-unten: calc(80px + env(safe-area-inset-bottom)); } }
   :global(html:not(.js)) .horni, :global(html[data-bearbeiten]) .horni { display: none; }
+  /* Pause, solange er im Abschnitt „gravitation“ der Startseite selbst auf der Bühne steht (gravitation.ts) */
+  .horni__figur { transition: opacity var(--duration-slow) var(--ease-standard), visibility var(--duration-slow); }
+  :global(html[data-horni-weg]) .horni:not(:has(:focus-visible, :popover-open)) .horni__figur { opacity: 0; visibility: hidden; }
   @media print { .horni { display: none; } }
 </style>

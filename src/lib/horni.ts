@@ -14,6 +14,8 @@ export interface HorniAnimation {
 }
 
 export const RUHE = 'ruhe';
+/** localStorage: „aus“, wenn sich Horni nicht von selbst bewegen soll (Schalter im Menü) */
+export const HORNI_SCHALTER = 'hornlab-horni';
 
 export const HORNI = [
   { id: 'gruesst', einmal: true },

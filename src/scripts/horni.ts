@@ -16,7 +16,7 @@
  *
  * Zeichnungen lädt das Skript erst, wenn sie gebraucht werden.
  */
-import { ANLAESSE, HORNI, HORNI_STIL, RUHE, VON_SELBST, type Anlass, type HorniAnimation, type HorniId } from '../lib/horni';
+import { ANLAESSE, HORNI, HORNI_SCHALTER, HORNI_STIL, RUHE, VON_SELBST, type Anlass, type HorniAnimation, type HorniId } from '../lib/horni';
 import { dauer, motionOk } from './bewegung';
 import { horniHoert } from './horni-ruf';
 
@@ -42,8 +42,6 @@ const MUEDE = 150_000;
 const FORT = 300_000;
 /** erst nach dem Auftritt der Seite grüßen */
 const ANKOMMEN = 1200;
-/** localStorage: „aus“, wenn er sich nicht von selbst bewegen soll */
-const SCHALTER = 'hornlab-horni';
 /** sessionStorage: wann er wieder etwas tut und was er zuletzt tat, über Seitenwechsel hinweg */
 const NAECHSTE = 'hornlab-horni-naechste';
 
@@ -223,7 +221,7 @@ function begleiten() {
 
   const schlaeft = () => bleibt && spielt === 'schlaeft';
   /** frei für etwas, das niemand im Menü gewählt hat */
-  const frei = () => !aus && motionOk() && !document.hidden && (spielt === RUHE || bleibt)
+  const frei = () => !aus && motionOk() && !document.hidden && !html.hasAttribute('data-horni-weg') && (spielt === RUHE || bleibt)
     && !menue!.matches(':popover-open') && buehne!.getClientRects().length > 0;
   const schreibt = () => !!document.activeElement?.matches('textarea, select, input:not([type=range], [type=checkbox], [type=radio])');
 
@@ -416,10 +414,10 @@ if (buehne && menue && schalter) {
     }
     buehne.querySelectorAll('[data-ruhe]').forEach((el) => el.toggleAttribute('data-still', aus));
   };
-  try { schalten(localStorage.getItem(SCHALTER) === 'aus'); } catch { /* gesperrt: dann bleibt er an */ }
+  try { schalten(localStorage.getItem(HORNI_SCHALTER) === 'aus'); } catch { /* gesperrt: dann bleibt er an */ }
   schalter.addEventListener('click', () => {
     schalten(!aus);
-    try { if (aus) localStorage.setItem(SCHALTER, 'aus'); else localStorage.removeItem(SCHALTER); } catch { /* gilt nur auf dieser Seite */ }
+    try { if (aus) localStorage.setItem(HORNI_SCHALTER, 'aus'); else localStorage.removeItem(HORNI_SCHALTER); } catch { /* gilt nur auf dieser Seite */ }
   });
   for (const knopf of knoepfe) knopf.addEventListener('click', () => void spielen(knopf.dataset.horniSpielt as HorniId));
   menue.addEventListener('beforetoggle', () => HORNI.forEach((a) => void laden(a).catch(() => {})), { once: true });

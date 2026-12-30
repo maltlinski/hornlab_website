@@ -10,6 +10,9 @@ Stand: Mockup. Sprache der Inhalte und Kommentare: Deutsch. Technik übernommen 
   (`ink`, `surface-inverse`); klar wie eine Vektorgrafik, Striche mit runden Enden. Logo: `src/components/ui/Logo.astro` (Pfade).
   Logo-Animation: Ablauf `src/lib/logo-ablauf.ts`, Auftakt der Startseite `src/scripts/auftakt.ts`, Hover `logo-animation.ts`;
   Bild im Tab: `src/components/TabIcon.astro`.
+- „So sicher wie die Gravitation“ auf der Startseite (Abschnitt `gravitation`): Horni lässt einen Schlüssel fallen, man kann ihn
+  selbst greifen. `src/components/sections/Gravitation.astro` + `src/scripts/gravitation.ts`, Fallphysik `src/lib/fallen.ts`,
+  Formen `src/lib/schluessel.ts`. Siehe `docs/entwicklung.md#gravitation`, Test `tests/gravitation.spec.ts`.
 - DJ-Pult auf der Startseite (Abschnitt `pult`): `src/components/sections/DjPult.astro` + `src/scripts/dj-pult.ts`, Texte
   `startseite → pult`; Erklärung neben dem Pult, einmal eine kurze stumme Vorführung, nichts am Scrollen. Siehe `docs/entwicklung.md#dj-pult`, Test `tests/dj-pult.spec.ts`.
 - Maskottchen Horni unten rechts: `src/components/Horni.astro` (Menü als Popover), Liste und Stile `src/lib/horni.ts`, Abspielen

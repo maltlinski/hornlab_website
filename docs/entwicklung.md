@@ -78,6 +78,7 @@ nichts: kein weiches Scrollen, alles steht sofort da, Erklär-Animationen zeigen
 | Logo mit der Maus: das Zeichen zeichnet sich einmal neu, der Name bleibt stehen | `src/scripts/logo-animation.ts`, Ablauf als Rechnung `src/lib/logo-ablauf.ts` | 2,6 s |
 | Auftritt der Köpfe (Startseite, `PageIntro`, Lektion): Rubrik, Titel Wort für Wort, dann der Rest | `src/scripts/auftritt.ts`, `data-kopf-auftritt` / `-vor` / `-titel` / `-folgt` | `AUFTRITT` |
 | Bildfläche der Startseite: Raster erscheint, Viertelbögen zeichnen sich vom Schallbecher aus, die Treppe der Naturtöne steigt (Strich über stroke-dashoffset) | `src/scripts/cover.ts`, `Cover.astro` | duration-explain |
+| Hornis Schlüssel: rutscht vom Mundstück, fällt, der Ton schwingt; „Noch einmal“ | `src/scripts/gravitation.ts`, `Gravitation.astro` | 5 s |
 | DJ-Pult: führt sich einmal kurz selbst vor (lauter, dann höher) | `src/scripts/dj-pult.ts`, `DjPult.astro` | 6 s |
 | Einblenden beim Scrollen (Karten, Abschnittsköpfe, Listen) | `src/scripts/einblenden.ts`, `data-einblenden` | 16 px, gestaffelt |
 | Lernpfad füllt sich Station für Station; Luft-Icon im Spür-Moment zeichnet sich | `data-zeichnen` → Klasse `is-in`, CSS in `PathProgress.astro` und `global.css` | duration-slow / duration-explain |
@@ -96,9 +97,30 @@ erlaubt ist). Damit hält `global.css` die Teile, die auftreten (`data-kopf-*`, 
 (`from`/`fromTo`) oder an `.bewegung` gebunden, Test in `tests/bewegung.spec.ts`. Das Logo bewegt sich nur
 mit seiner eigenen Animation (Logo-README), sonst keine Effekte.
 
+## Gravitation
+
+Abschnitt der Startseite gleich unter dem Kopf (`src/components/sections/Gravitation.astro`, Verhalten
+`src/scripts/gravitation.ts`, Id `gravitation` in `aufbau.json`, nicht duplizierbar). Er zeigt den Satz „So sicher wie die
+Gravitation“: Ein losgelassener Schlüssel fällt immer, und ein abgedichteter Mundraum mit Luftstrom lässt den Ton schwingen.
+Der Vergleich gilt der Physik, nicht dem Lernerfolg. Texte in `texte.json` → `startseite` → `gravitation`.
+
+- **Ablauf:** einmal, sobald die Szene im Bild ist, etwa 5 s. Horni neigt sich, der Schlüssel rutscht vom Mundstück und
+  fällt, im Querschnitt hebt sich die Zunge. Beim Aufschlag schwingen Boden und Ton, dann spielt Horni. Am Scrollen
+  hängt nichts. „Noch einmal“ spielt es erneut ab.
+- **Selbst loslassen:** Den Schlüssel kann man mit Maus oder Finger greifen, eine Hand hält ihn, er pendelt und lässt sich
+  werfen. Der Satz darunter zählt mit. Neben dem Schlüssel scrollt der Finger die Seite wie immer.
+- **Fallphysik:** `src/lib/fallen.ts` (starrer Körper mit Stoß und Reibung, reine Rechnung). Formen von Schlüssel, Hand,
+  Zunge und Welle: `src/lib/schluessel.ts`. Horni kommt aus `linie-ruhe.svg` des Designsystems.
+- **Nur ein Horni:** Solange die Szene im Bild ist, blendet sich der Horni unten rechts aus (`data-horni-weg` an `<html>`),
+  außer sein Menü ist offen.
+- **„Bewegung reduzieren“**, Website-Editor und ohne Skript: Endzustand aus dem HTML. Steht Hornis Schalter „Bewegt sich von
+  selbst“ auf aus, läuft die Szene nur auf Knopfdruck oder wenn man den Schlüssel greift.
+
+Test: `tests/gravitation.spec.ts`.
+
 ## DJ-Pult
 
-Eigener Abschnitt der Startseite unter dem Kopf (`src/components/sections/DjPult.astro`, Verhalten `src/scripts/dj-pult.ts`,
+Eigener Abschnitt der Startseite unter der Gravitation (`src/components/sections/DjPult.astro`, Verhalten `src/scripts/dj-pult.ts`,
 Id `pult` in `aufbau.json`, nicht duplizierbar): das Horn als Pult mit zwei Tellern, Lautstärke (Luftmenge, Orange) und
 Tonhöhe (Luftgeschwindigkeit, Blau). Texte in `texte.json` → `startseite` → `pult`: Kopf, drei Absätze Erklärung,
 Beschriftungen und die Sätze unter dem Pult.
@@ -150,7 +172,7 @@ Ausnahme von „nichts bewegt sich von selbst“. Ein Klick öffnet ein Menü mi
   Designsystems (`hl-*`). `HORNI_STIL` macht dort aus den festen Farben Tokens und füllt den Körper mit `surface-raised`.
 - Verhalten: `src/scripts/horni.ts`. Die Zeichnungen lädt es erst, wenn sie gebraucht werden; in der Seite steht nur die Ruhe.
 - „Bewegung reduzieren“: Horni steht still und zeigt Standbilder, das Menü sagt das dazu.
-- Ausgeblendet in der laufenden Übung (dort liegt „Weiter“ an der Stelle), im Website-Editor, beim Drucken, ohne Skripte.
+- Ausgeblendet in der laufenden Übung (dort liegt „Weiter“ an der Stelle), neben der Szene [Gravitation](#gravitation), im Website-Editor, beim Drucken, ohne Skripte.
   Fuß und Übungsraum lassen unten Platz, damit er nichts verdeckt. Test: `tests/horni.spec.ts`.
 
 ## Bausteine
@@ -161,10 +183,11 @@ deren Stile direkt aus `design/system/components/bundle.css` kommen: `Logo`, `Bu
 `design/system/components/<Name>/README.md`.
 
 `VideoPlayer` ist noch nicht im Designsystem (dort nachtragen), siehe [Videoplayer](#videoplayer). Ebenso das
-`Ansatzmodell` und das `DjPult` (`src/components/sections/`), siehe [Ansatzmodell](#ansatzmodell) und [DJ-Pult](#dj-pult).
+`Ansatzmodell`, das `DjPult` und die `Gravitation` (`src/components/sections/`), siehe [Ansatzmodell](#ansatzmodell),
+[DJ-Pult](#dj-pult) und [Gravitation](#gravitation).
 
 `src/components/sections/`: `Header`, `Footer`, `PageIntro` (Kopf der Unterseiten), `Cover` (Bildfläche im Hero nach
-dem Cover des Designsystems), `DjPult`, `Mundraum` (Skizze des Querschnitts, bis die Illustration aus dem Branding kommt).
+dem Cover des Designsystems), `Gravitation`, `DjPult`, `Mundraum` (Skizze des Querschnitts, bis die Illustration aus dem Branding kommt).
 
 ## Videoplayer
 

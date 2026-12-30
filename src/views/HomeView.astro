@@ -1,6 +1,6 @@
 ---
 /**
- * Startseite: Hero (eine Hauptaktion), das DJ-Pult mit Erklärung, drei Einstiege, die Methode in drei Sätzen mit Spür-Moment,
+ * Startseite: Hero (eine Hauptaktion), Hornis fallender Schlüssel, das DJ-Pult mit Erklärung, drei Einstiege, die Methode in drei Sätzen mit Spür-Moment,
  * die vier Phasen, der Lernpfad. Methode vor Person: keine Gesichter, keine Namen.
  */
 import Page from '../layouts/Page.astro';
@@ -12,6 +12,7 @@ import PhaseTag from '../components/ui/PhaseTag.astro';
 import LessonCard from '../components/ui/LessonCard.astro';
 import PathProgress from '../components/ui/PathProgress.astro';
 import Cover from '../components/sections/Cover.astro';
+import Gravitation from '../components/sections/Gravitation.astro';
 import DjPult from '../components/sections/DjPult.astro';
 import Block from '../components/Block.astro';
 import Felder from '../components/Felder.astro';
@@ -52,8 +53,16 @@ const ICONS = { luft: 'air', zunge: 'tongue-seal', winkel: 'angle-45' } as const
     </div>
   </section>
 
-  {bloecke('startseite', 'abschnitte', ['pult', 'einstiege', 'prinzip', 'phasen', 'pfad'] as const).map(({ id, vorlage, aus }) => {
+  {bloecke('startseite', 'abschnitte', ['gravitation', 'pult', 'einstiege', 'prinzip', 'phasen', 'pfad'] as const).map(({ id, vorlage, aus }) => {
     // Kopien („einstiege--2“) sehen aus wie ihre Vorlage und haben eigene Texte (src/lib/aufbau.ts)
+    if (vorlage === 'gravitation') {
+      return (
+        <Block seite="startseite" liste="abschnitte" id={id} aus={aus} fest tag="section" class="abschnitt abschnitt--luft" aria-labelledby="gravitation">
+          <div class="wrap"><Gravitation /></div>
+          <Felder seite="startseite" abschnitt={id} />
+        </Block>
+      );
+    }
     if (vorlage === 'pult') {
       return (
         <Block seite="startseite" liste="abschnitte" id={id} aus={aus} fest tag="section" class="abschnitt abschnitt--sunken" aria-labelledby="pult">
@@ -183,6 +192,8 @@ const ICONS = { luft: 'air', zunge: 'tongue-seal', winkel: 'angle-45' } as const
     .hero__inner { grid-template-columns: 1fr; }
     .hero__bild { max-width: 420px; }
   }
+
+  .abschnitt--luft { background: var(--air-soft); overflow: clip; }
 
   .prinzipien { list-style: none; margin: 0; padding: 0; }
   .prinzip { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }

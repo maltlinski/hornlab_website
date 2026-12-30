@@ -1,7 +1,7 @@
 /**
  * Bewegung jeder Seite, einmal geladen von Base.astro: Auftakt mit dem Logo (nur Startseite, beim ersten Aufrufen),
  * Logo beim Darüberfahren, weiches Scrollen, Auftritt der Köpfe, Einblenden beim
- * Scrollen, Bildfläche und DJ-Pult der Startseite, Erklär-Animation Mundraum. Jeder Teil prüft selbst, ob es auf der Seite
+ * Scrollen, Bildfläche, Hornis Schlüssel und DJ-Pult der Startseite, Erklär-Animation Mundraum. Jeder Teil prüft selbst, ob es auf der Seite
  * etwas für ihn gibt, und tut bei „Bewegung reduzieren“ nichts.
  *
  * Zum Schluss die Klasse „bewegung-bereit“: ab dann gibt global.css die Teile frei, die bis zum Start des Skripts
@@ -14,6 +14,7 @@ import { initAuftritt } from './auftritt';
 import { initEinblenden } from './einblenden';
 import { initCover } from './cover';
 import { initDjPult } from './dj-pult';
+import { initGravitation } from './gravitation';
 import { initMundraum } from './mundraum';
 
 const versuchen = (teil: () => void) => {
@@ -29,7 +30,7 @@ let gestartet = false;
 const starten = () => {
   if (gestartet) return;
   gestartet = true;
-  [initSmoothScroll, initAuftritt, initCover, initDjPult, initEinblenden, initMundraum].forEach(versuchen);
+  [initSmoothScroll, initAuftritt, initCover, initGravitation, initDjPult, initEinblenden, initMundraum].forEach(versuchen);
   document.documentElement.classList.add('bewegung-bereit');
 };
 versuchen(initLogoHover);

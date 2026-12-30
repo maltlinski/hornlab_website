@@ -1,0 +1,165 @@
+---
+/**
+ * „So sicher wie die Gravitation“, Startseite unter dem Kopf: Ein Schlüssel hängt an Hornis Mundstück. Horni neigt sich, der
+ * Schlüssel rutscht ab und fällt; daneben dichtet im Querschnitt die Zunge ab. Schlägt der Schlüssel auf, schwingt der
+ * Ton. Danach können Besucher:innen den Schlüssel selbst aufheben: eine Hand hält ihn, losgelassen fällt er wieder.
+ *
+ * Verhalten: src/scripts/gravitation.ts (findet die Teile über data-grav-*), Fallphysik src/lib/fallen.ts, Formen
+ * src/lib/schluessel.ts. Texte: texte.json → startseite → gravitation. Im HTML steht der Endzustand: Er gilt ohne Skript,
+ * bei „Bewegung reduzieren“ und im Website-Editor. Nur einmal je Seite (feste ids).
+ * Horni kommt aus derselben Datei wie der unten rechts (design/system/assets/Horni); der macht so lange Pause.
+ * Neuer Baustein, noch nicht im Designsystem: dort als „Gravitation“ nachtragen.
+ */
+import ruhe from '../../../design/system/assets/Horni/schleife/linie-ruhe.svg?raw';
+import Button from '../ui/Button.astro';
+import { getLang, tr, url } from '../../lib/i18n';
+import { FINGER, KONTUR, SCHLUESSEL, fingerPfad, tonPfad, zungenPfad, type Finger } from '../../lib/schluessel';
+import { texte } from '../../lib/texte';
+
+const lang = getLang(Astro);
+const t = texte(lang, 'startseite', 'gravitation');
+const sr = tr(lang, {
+  de: {
+    horni: 'Das Maskottchen Horni lässt einen Schlüssel von seinem Mundstück rutschen. Der Schlüssel fällt zu Boden, Horni spielt einen Ton.',
+    mund: 'Querschnitt des Mundraums: Die Zunge liegt an den oberen Backenzähnen, die Luft strömt zum Mundstück, der Ton schwingt.',
+  },
+  en: {
+    horni: 'The mascot Horni lets a key slide off his mouthpiece. The key falls to the floor and Horni plays a note.',
+    mund: 'Cross-section of the oral cavity: the tongue rests against the upper molars, air flows to the mouthpiece, the note sounds.',
+  },
+});
+// Horni ohne Schatten und Schweben: Körper und Gesicht getrennt, damit das Gesicht dem Schlüssel nachschauen kann
+const figur = ruhe.match(/<g class="hl-breathe"[^>]*>([\s\S]*)<\/g>/)?.[1] ?? '';
+const gesichtAb = figur.indexOf('<path class="hl-blink"');
+if (gesichtAb < 0) throw new Error('Gravitation.astro: Hornis Gesicht (hl-blink) nicht gefunden, linie-ruhe.svg hat sich geändert');
+const koerper = figur.slice(0, gesichtAb);
+const gesicht = figur.slice(gesichtAb).replace(/<path class="hl-blink" style="[^"]*"/g, '<path data-grav-auge');
+
+// Klang aus dem Schallbecher: drei Viertelbögen
+const bogen = (r: number) => {
+  const [x, y, a, b] = [318, 210, (-78 * Math.PI) / 180, (-12 * Math.PI) / 180];
+  return `M${(x + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(x + r * Math.cos(b)).toFixed(1)} ${(y + r * Math.sin(b)).toFixed(1)}`;
+};
+const finger = (f: Finger) => ({ f, d: fingerPfad(f, 0), b: FINGER[f].breite });
+const HINTEN = (['klein', 'ring', 'mittel'] as const).map(finger);
+const daumen = finger('daumen');
+const zeige = finger('zeige');
+const { anfang, gefallen } = t;
+---
+<div class="grav" data-grav data-texte={JSON.stringify({ anfang, gefallen })}>
+  <div class="abschnitt__kopf grav__kopf" data-einblenden>
+    <span class="eyebrow">{t.eyebrow}</span>
+    <h2 class="display-l" id="gravitation">{t.titel}</h2>
+    <p class="lead">{t.lead}</p>
+  </div>
+
+  <div class="grav__buehne">
+    <svg class="grav__horni" data-grav-buehne viewBox="0 0 640 600" role="img" aria-label={sr.horni}>
+      <path class="g-boden" data-grav-boden d="M8 566H632" />
+      <g data-grav-horni transform="translate(150 62) scale(.92) rotate(5 172 320)">
+        {[92, 138, 184].map((r) => <path class="g-klang" data-grav-klang d={bogen(r)} />)}
+        <Fragment set:html={koerper} />
+        <g data-grav-gesicht><Fragment set:html={gesicht} /></g>
+      </g>
+      <g class="g-hand" data-grav-hand>
+        {HINTEN.map(({ f, d, b }) => <><path class="g-kontur" data-grav-finger={f} stroke-width={b + 2 * KONTUR} d={d} /><path class="g-haut" data-grav-finger={f} stroke-width={b} d={d} /></>)}
+        <path class="g-kontur" data-grav-finger="daumen" stroke-width={daumen.b + 2 * KONTUR} d={daumen.d} />
+        <path class="g-ballen" d="M36 -122C40 -150 66 -166 92 -170L150 -214L206 -150L152 -96C142 -72 120 -52 96 -52C84 -52 74 -60 70 -72C52 -84 36 -100 36 -122Z" />
+        <path class="g-haut" data-grav-finger="daumen" stroke-width={daumen.b} d={daumen.d} />
+      </g>
+      <path class="g-schluessel" data-grav-schluessel transform="translate(106.8 534.6) rotate(-79.9) scale(.7) translate(0 -80)" d={SCHLUESSEL} />
+      <g class="g-hand" data-grav-hand>
+        <path class="g-kontur" data-grav-finger="zeige" stroke-width={zeige.b + 2 * KONTUR} d={zeige.d} />
+        <path class="g-haut" data-grav-finger="zeige" stroke-width={zeige.b} d={zeige.d} />
+        <path class="g-haut" stroke-width={zeige.b} d="M60 -126L110 -132" />
+        <path class="g-falte" d="M96 -96C104 -88 106 -78 102 -68" />
+        <path class="g-aermel" d="M152 -226L216 -152L916 -758L852 -832Z" />
+        <path class="g-buendchen" d="M142 -222L212 -140" />
+      </g>
+      <circle class="g-griff" data-grav-griff r="78" cx="107" cy="535" />
+    </svg>
+    <div class="grav__leiste" data-nur-mit-bewegung>
+      <p class="grav__status" aria-live="polite" data-grav-status>{t.anfang}</p>
+      <Button variant="secondary" size="s" data-grav-nochmal>{t.nochmal}</Button>
+    </div>
+  </div>
+
+  <div class="grav__vergleich">
+    <div class="grav__karte">
+      <svg class="grav__mund" viewBox="112 40 440 340" role="img" aria-label={sr.mund}>
+        <path class="g-kopf" d="M262 -10C270 26 282 52 300 80L346 138C356 152 348 164 330 164C322 166 322 174 330 180C346 190 350 200 344 210H338V232H344C350 242 346 254 332 260C326 266 328 274 332 284C340 312 316 336 280 342C240 350 226 370 222 430H40V-10Z" />
+        <path class="g-mundraum" d="M338 210C306 208 296 164 244 152C190 142 142 158 132 210C126 260 128 330 124 430H166V352C256 346 322 310 334 262L338 232Z" />
+        <path class="g-zunge" data-grav-zunge d={zungenPfad(1)} />
+        <rect class="g-zahn" x="206" y="146" width="23" height="25" rx="6" /><rect class="g-zahn" x="233" y="149" width="23" height="25" rx="6" />
+        <path class="g-mundstueck" d="M336 208H382Q396 208 400 214L408 221L400 228Q396 234 382 234H336Z" />
+        <path class="g-luft" data-grav-luft pathLength="100" d="M144 424C142 340 128 214 170 184C214 158 262 176 290 202C306 216 322 221 384 221" />
+        <path class="g-luft" data-grav-ton d={tonPfad(22, 0)} />
+      </svg>
+      <dl class="grav__saetze">
+        <div><dt>{t.wenn1}</dt><dd class="heading-4">{t.dann1}</dd></div>
+        <div><dt>{t.wenn2}</dt><dd class="heading-4">{t.dann2}</dd></div>
+      </dl>
+    </div>
+    <p class="body grav__schluss">{t.schluss}</p>
+    <Button variant="quiet" icon="arrow" href={`${url(lang, 'methode')}#mundraum`}>{t.methode}</Button>
+  </div>
+</div>
+
+<style>
+  .grav { display: grid; gap: var(--space-6); }
+  .grav__kopf { margin: 0; gap: var(--space-4); }
+  .grav__vergleich { display: grid; gap: var(--space-4); justify-items: start; align-content: start; }
+  @media (min-width: 901px) {
+    /* links Aussage und Querschnitt, rechts Horni über beide Zeilen */
+    .grav { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-8); }
+    .grav__buehne { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+    .grav__vergleich { grid-column: 1; grid-row: 2; }
+  }
+
+  .grav svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  /* auch quer auf dem Handy ganz im Bild */
+  .grav__horni { max-width: 640px; max-height: 85svh; margin-inline: auto; }
+  /* breit reicht der Arm bis an den Rand des Abschnitts (HomeView.astro schneidet ihn dort ab) */
+  @media (min-width: 901px) { .grav .grav__horni { overflow: visible; } }
+  .grav path { stroke-linecap: round; stroke-linejoin: round; }
+
+  .grav__leiste { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); max-width: 640px; min-height: var(--control-m); margin: var(--space-4) auto 0; }
+  .grav__leiste :global(.hl-btn) { flex: none; }
+  .grav__status { font-family: var(--font-display); font-weight: 500; }
+
+  .grav__karte { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; width: 100%; max-width: 520px; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  /* die Zeichnung geht über ihren Ausschnitt hinaus und endet erst am Rand der Karte */
+  .grav .grav__mund { overflow: visible; }
+  .grav__saetze { display: grid; gap: var(--space-4); margin: 0; padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); }
+  .grav__saetze dt { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .grav__saetze dd { margin: 0; }
+  .grav__vergleich > :global(.hl-btn) { margin-left: calc(-1 * var(--space-3)); }
+  .grav__schluss { color: var(--ink-muted); }
+
+  .g-boden, .g-klang, .g-luft, .g-schluessel, .g-kontur, .g-haut, .g-falte { fill: none; }
+  .g-boden { stroke: var(--ink); stroke-width: 4; }
+  .g-klang { stroke: var(--air); stroke-width: 13; }
+  .g-schluessel { stroke: var(--action); stroke-width: 15; }
+  /* Horni wie in HORNI_STIL (src/lib/horni.ts): feste Farben der Datei werden Tokens */
+  .grav__horni :global([stroke='#DE9A38']) { stroke: var(--brass); fill: var(--surface-raised); }
+  .grav__horni :global([stroke='#2B2420']) { stroke: var(--ink); }
+
+  .g-hand { visibility: hidden; pointer-events: none; }
+  .g-kontur, .g-falte, .g-ballen, .g-buendchen { stroke: var(--ink); }
+  .g-haut { stroke: var(--surface-raised); }
+  .g-ballen { fill: var(--surface-raised); stroke-width: 4; }
+  .g-falte { stroke-width: 4; }
+  .g-buendchen { stroke-width: 15; }
+  .g-aermel { fill: var(--brass); }
+  /* nur der Schlüssel fängt den Finger ab, daneben scrollt die Seite */
+  .g-griff { display: none; fill: transparent; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .grav.ist-bereit .g-griff { display: block; }
+  .g-griff.ist-gehalten { cursor: grabbing; }
+
+  .g-kopf { fill: var(--surface); stroke: var(--ink); stroke-width: 5; }
+  .g-mundraum { fill: var(--air-soft); stroke: var(--ink); stroke-width: 5; }
+  .g-zunge { fill: var(--action-soft); stroke: var(--ink); stroke-width: 5; }
+  .g-zahn { fill: var(--surface-raised); stroke: var(--ink); stroke-width: 4; }
+  .g-mundstueck { fill: var(--brass); }
+  .g-luft { stroke: var(--air); stroke-width: 9; }
+</style>
